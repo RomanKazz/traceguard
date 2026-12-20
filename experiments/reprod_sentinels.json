@@ -1,0 +1,11 @@
+{
+  "id": "reprod-confirmation-sentinels-v1",
+  "parent_sha256": "6c9ac6babcd96c905052d4c2811b95b330515e9b72eb1b3d51b2686b8dc3d739",
+  "source": "https://doi.org/10.5281/zenodo.8123115",
+  "reference": "https://www.csl.sri.com/users/gehani/papers/CSET-2023.Ransomware.pdf",
+  "metadata_sha256": "532c125986a14177fe7ac65de3a1f3a4910723817510c7c9a1cb8a6daddb4c7c",
+  "flags_sha256": "d1467ac604ac276b5577ea49a8256443daf8c9cbfc0ed09f558135ecca5597d3",
+  "timing": "Additional descriptive analysis decided after examining the metadata distribution and pilot, before reading confirmation process events or scores. No change to inclusion, detectors or thresholds.",
+  "coding": "Match the same central directory IDs as reprod_catalog.csv. From the authors' summary.csv encode each positive numeric delta.density as 1, zero as 0 and File Empty as unknown. Do not interpret magnitude. Verify counts 279, 117, 9 across 405 records.",
+  "analysis": "Report signal and data coverage separately for positive and zero density change of sentinel files annotated by the data provider. This field is never a model input. It cannot establish encryption, benign activity, damage prevented or a causal link to a particular process."
+}
