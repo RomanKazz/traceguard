@@ -3,7 +3,7 @@
 # Bounded ETW observation. No process intervention or user-supplied documents.
 [CmdletBinding()]
 param(
-    [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest','moveStress')][string]$Phase = 'demo',
+    [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest','moveStress','moveMatched')][string]$Phase = 'demo',
     [ValidateRange(1,12)][int]$Slot = 1,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
     [switch]$ExportStudy
@@ -44,6 +44,10 @@ if ($activity) {
         $extra = "$project\experiments\activity_stress.json"
         $stress = Get-Content -Raw -LiteralPath $extra | ConvertFrom-Json
         $names = $stress.stress
+    }
+    if ($Phase -eq 'moveMatched') {
+        $extra = "$project\experiments\activity_matched.json"
+        $names = (Get-Content -Raw -LiteralPath $extra | ConvertFrom-Json).matched
     }
     if ($Phase -in @('moveDemo','moveSmoke')) { $names = $names[0..2] }
     foreach ($task in $names) {
@@ -94,11 +98,12 @@ if ($scored) {
 $build = @('LiveAi','ContextFixtures')
 $activityHash = $null
 $comparison = $null
+$candidate = $null
 $options = @()
 if ($activity) {
     $mode = '--activity-record'
     $options = @('-p:EnableSourceControlManagerQueries=false','-p:IncludeSourceRevisionInInformationalVersion=false')
-    if ($Phase -in @('moveTest','moveDemo','moveStress')) {
+    if ($Phase -in @('moveTest','moveDemo','moveStress','moveMatched')) {
         $held = Get-Content -Raw -LiteralPath "$project\experiments\activity_freeze.json" | ConvertFrom-Json
         Copy-Item -LiteralPath "$project\experiments\activity_forest.json" -Destination "$output\activity-model.json"
         $activityHash = Get-FileDigest "$output\activity-model.json"
@@ -111,6 +116,15 @@ if ($activity) {
             if ($Phase -eq 'moveStress' -and ($stress.freeze_sha256 -cne $comparison -or
                 $stress.model_sha256 -cne $activityHash -or $stress.plan_sha256 -cne $held.plan_sha256)) {
                 throw 'Models changed after the first test'
+            }
+        }
+        if ($Phase -in @('moveMatched','moveDemo')) {
+            $mix = Get-Content -Raw -LiteralPath "$project\experiments\activity_mixed_freeze.json" | ConvertFrom-Json
+            Copy-Item -LiteralPath "$project\experiments\activity_mixed_forest.json" -Destination "$output\activity-mixed.json"
+            $candidate = Get-FileDigest "$output\activity-mixed.json"
+            if ($candidate -cne $mix.model_sha256 -or $mix.plan_sha256 -cne $held.plan_sha256 -or
+                ($Phase -eq 'moveMatched' -and (Get-FileDigest $extra) -cne $mix.matched_plan_sha256)) {
+                throw 'Mixed model or paired protocol changed'
             }
         }
         $mode = '--activity-demo'
@@ -181,10 +195,10 @@ $record = [ordered]@{
     collector=(Get-FileDigest "$output\LiveAi\TraceGuard.LiveAi.dll")
 }
 if ($activity) {
-    if (!$info.activity_enabled -or $info.activity_forest -cne $activityHash -or
+    if (!$info.activity_enabled -or $info.activity_forest -cne $activityHash -or $info.activity_mixed -cne $candidate -or
         $info.activity_comparison -cne $comparison) { throw 'Unexpected activity collector' }
     $record.plan = Get-FileDigest $challenge
-    if ($Phase -eq 'moveStress') { $record.plan = Get-FileDigest $extra }
+    if ($Phase -in @('moveStress','moveMatched')) { $record.plan = Get-FileDigest $extra }
     $record.fixture = Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll"
     $record.powershell = Get-FileDigest $PSCommandPath
 } elseif ($Phase -eq 'benign') {
@@ -225,9 +239,11 @@ if ($Phase -eq 'moveDemo') {
         $scores = @($rows | Where-Object { $_.pid -eq $case.pid -and $_.start -eq $found[0].start })
         $forest = $scores | Where-Object { $_.alert } | Select-Object -First 1
         $tree = $scores | Where-Object { $_.treeAlert } | Select-Object -First 1
+        $mixed = $scores | Where-Object { $_.mixedAlert } | Select-Object -First 1
         [pscustomobject]@{task=$case.job; rows=$case.rows; retained=$case.retained; evaluations=$scores.Count;
             alert=($null -ne $forest); timely=($null -ne $forest -and $forest.published -lt $case.last);
             tree_alert=($null -ne $tree); tree_timely=($null -ne $tree -and $tree.published -lt $case.last)
+            mixed_alert=($null -ne $mixed); mixed_timely=($null -ne $mixed -and $mixed.published -lt $case.last)
         } | ConvertTo-Json -Compress
     }
 }

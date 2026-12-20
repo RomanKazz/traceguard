@@ -106,11 +106,14 @@ sealed class MoveActivity {
 sealed class ActivityLog(string output, StreamingForest? model) : IDisposable {
     readonly StreamingForest? tree = model!=null && File.Exists(Path.Combine(output,"activity-comparison.json"))
         ? new StreamingForest(Path.Combine(output,"activity-comparison.json"), activity:true, comparisonTo:model.Hash) : null;
+    readonly StreamingForest? candidate = model!=null && File.Exists(Path.Combine(output,"activity-mixed.json"))
+        ? new StreamingForest(Path.Combine(output,"activity-mixed.json"),activity:true) : null;
     readonly StreamWriter log = new(new FileStream(Path.Combine(output,"activity-decisions.jsonl"),
         FileMode.CreateNew, FileAccess.Write, FileShare.Read)) { AutoFlush=true };
     public int Count { get; private set; }
     public string? Hash => model?.Hash;
     public string? ComparisonHash => tree?.Hash;
+    public string? CandidateHash => candidate?.Hash;
 
     public void Observe(int pid, long start, MoveActivity trace, long[] e, long received) {
         trace.Add(e);
@@ -121,9 +124,11 @@ sealed class ActivityLog(string output, StreamingForest? model) : IDisposable {
         bool? alert=model==null ? null : score>=model.Threshold;
         double? treeScore=tree?.Score(vector);
         bool? treeAlert=tree==null ? null : treeScore>=tree.Threshold;
+        double? mixedScore=candidate?.Score(vector);
+        bool? mixedAlert=candidate==null ? null : mixedScore>=candidate.Threshold;
         long decided=Stopwatch.GetTimestamp();
         log.WriteLine(JsonSerializer.Serialize(new {
-            pid, start, index, received, decided, vector, score, alert, treeScore, treeAlert
+            pid, start, index, received, decided, vector, score, alert, treeScore, treeAlert, mixedScore, mixedAlert
         }));
         Published.Add(Stopwatch.GetTimestamp());
         Count++;

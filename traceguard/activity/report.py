@@ -46,7 +46,7 @@ def decision(c, classify, original):
         decisions = classify(w["x"])
         require(decisions["forest"] is w["alert"], "Different online and offline decisions")
         if c["stress"]:
-            require(decisions["tree2"] is w["tree"], "Different online and offline tree decisions")
+            require(decisions["tree2"] is w["second"], "Different online and offline tree decisions")
         for key in METHODS:
             alerts[key] |= int(decisions[key])
         for key in live:

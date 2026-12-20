@@ -65,9 +65,19 @@ def samples(session, phase, slot, model):
         "Unexpected activity metadata",
     )
     frequency = session["frequency"]
-    stress = phase == "stress"
-    plan = followup() if stress else SPEC
-    lock = load(FREEZE) if stress else None
+    stress, matched = phase == "stress", phase == "matched"
+    plan = SPEC
+    secondary = None
+    if stress:
+        plan = followup()
+        lock = load(FREEZE)
+        secondary = lock["other"]["tree2"], lock["thresholds"]["tree2"]
+    if matched:
+        from .matched import candidate, design
+
+        plan = design()
+        mixed, _ = candidate()
+        secondary = mixed["trees"], mixed["threshold"]
     jobs = plan[phase]
     raw = session["cases"]
     require(
@@ -79,16 +89,24 @@ def samples(session, phase, slot, model):
     for group, task in enumerate(jobs):
         count = SPEC["counts"][(slot - 1 + group) % 4]
         delay = SPEC["gap_ms"][(slot - 1 + 3 * group) % 4]
-        seed = plan["seed"] + 100 * slot + group + 10000 * (phase == "test")
+        seed_slot = 1 + (slot - 1) % 4 if matched else slot
+        seed = plan["seed"] + 100 * seed_slot + group + 10000 * (phase == "test")
         proofs = []
         for y, suffix in enumerate(("_ok", "_short")):
             job = task + suffix
             sample = raw[job]
             r = sample["proof"]
+            fields = {"source", "count", "delay", "seed", "rows", "retained", "exported", "helper", "marker"}
+            if matched:
+                fields.update(("variable", "logical"))
+                require(
+                    r["variable"] is (((slot - 1) // 4 + slot + group) % 2 == 1)
+                    and HEX.fullmatch(r["logical"]),
+                    "Incorrect matched variant",
+                )
             require(
                 set(sample) == {"first", "last", "events", "proof", "scores"}
-                and set(r)
-                == {"source", "count", "delay", "seed", "rows", "retained", "exported", "helper", "marker"}
+                and set(r) == fields
                 and HEX.fullmatch(r["source"])
                 and (r["count"], r["seed"], r["delay"]) == (count, seed, delay)
                 and r["helper"] is ((slot + group) % 2 == 0)
@@ -97,16 +115,18 @@ def samples(session, phase, slot, model):
                 and 20 * count <= r["rows"] <= 58 * count,
                 "Invalid activity fixture receipt",
             )
-            proofs.append((r["source"], r["rows"]))
+            proofs.append((r["source"], r["rows"], r.get("logical")))
             records, keys, saved = r["rows"], r["retained"], r["exported"]
             if y == 0:
                 valid = records == saved == keys
-            elif task == "same_size":
+            elif task == "same_size" or (matched and task in plan["fractions"]["duplicate_instead_of_one"]):
                 valid = records == saved and keys == records - count
-            elif stress and task in plan["fractions"]["one_missing_per_document"]:
+            elif (stress or matched) and task in plan["fractions"]["one_missing_per_document"]:
                 valid = keys == saved == records - count
             else:
-                half = plan["fractions"]["half"] if stress else ("quote", "columns", "sorted", "tabs")
+                half = (
+                    plan["fractions"]["half"] if stress or matched else ("quote", "columns", "sorted", "tabs")
+                )
                 factor = 2 if task in half else 4
                 valid = keys == saved and records - (factor - 1) * count <= keys * factor <= records
             require(valid, "Independent row verification failed")
@@ -136,7 +156,7 @@ def samples(session, phase, slot, model):
             # Missing ancillary events count as a measurement, not an exclusion.
             windows = []
             previous = 0
-            for (index, v), (i, value, alert, when, *tree) in zip(decisions, sample["scores"]):
+            for (index, v), (i, value, alert, when, *other) in zip(decisions, sample["scores"]):
                 require(
                     type(i) is int
                     and i == index
@@ -146,16 +166,16 @@ def samples(session, phase, slot, model):
                     "Inconsistent activity timing",
                 )
                 previous = when
-                if stress:
+                if secondary is not None:
                     require(
-                        len(tree) == 2
-                        and type(tree[0]) in (float, int)
-                        and abs(evaluate(lock["other"]["tree2"], v) - tree[0]) < 1e-12
-                        and tree[1] is (tree[0] >= lock["thresholds"]["tree2"]),
-                        "Tree score changed",
+                        len(other) == 2
+                        and type(other[0]) in (float, int)
+                        and abs(evaluate(secondary[0], v) - other[0]) < 1e-12
+                        and other[1] is (other[0] >= secondary[1]),
+                        "Secondary score changed",
                     )
                 else:
-                    require(not tree, "Unplanned score")
+                    require(not other, "Unplanned score")
                 if model is not None:
                     require(
                         type(value) in (float, int)
@@ -165,12 +185,15 @@ def samples(session, phase, slot, model):
                     )
                 else:
                     require(value is None and alert is None, "Training must not use a fitted activity model")
-                windows.append(dict(x=v, alert=alert, when=when, tree=tree[1] if stress else None))
+                windows.append(dict(x=v, alert=alert, when=when, second=other[1] if other else None))
             legacy = [v for _, _, v in forward([e for e in events if e[1] < CHILD], frequency)]
             result.append(
                 dict(
                     group=group,
                     stress=stress,
+                    variable=r.get("variable"),
+                    logical=r.get("logical"),
+                    source=r["source"],
                     session=slot,
                     job=job,
                     y=y,

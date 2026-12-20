@@ -235,7 +235,7 @@ finally {
             session_name = name, kernel_callbacks = callbacks, exported_events = exported, flush_ms=flushMs, flushes,
             local_forest=detector?.Hash,context_forest=detector?.ContextHash,
             local_scores=detector?.Count, activity_scores=detector?.ActivityCount,
-            activity_forest=detector?.ActivityHash, activity_comparison=detector?.ComparisonHash,
+            activity_forest=detector?.ActivityHash, activity_comparison=detector?.ComparisonHash, activity_mixed=detector?.CandidateHash,
             activity_enabled=activity, wakeups, watcher_errors=watcherErrors,
             filter_policy = "scoped_irp_v1", filter_seen = filter.Seen, filter_kept = filter.Kept,
             filter_pending_peak = filter.PeakPending, unnamed_writes = filter.UnnamedWrites,

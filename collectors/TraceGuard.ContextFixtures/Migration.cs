@@ -13,6 +13,7 @@ static class Migration {
     static readonly string[] Train = ["lines","quote","header","units","checked","dedup","index","columns"];
     static readonly string[] Test = ["tabs","markup","sorted","totals","verified","listing","split","same_size"];
     static readonly string[] Stress = ["strip","indentation","ids","decimal","html","sort_keys","values","archive_rows"];
+    static readonly string[] Matched = ["currency","table_cell","amount_order","decimal_mark","identifier","book","wide_text","reference"];
 
     static void Check(string path) {
         if ((File.GetAttributes(path) & FileAttributes.ReparsePoint)!=0)
@@ -38,8 +39,10 @@ static class Migration {
         parent.DeleteSubKey(name);
     }
 
-    static string[] Original(Random random, string job) {
+    static string[] Original(Random random, string job, Random? spaces) {
         var n=random.Next(20,59);
+        if (Matched.Contains(job))
+            return Enumerable.Range(0,n).Select(i=>$"R{i:D4}{new string(' ',spaces?.Next(11)??5)},{random.Next(1000,10000):D4}").ToArray();
         if (Stress.Contains(job))
             return Enumerable.Range(0,n).Select(i=>$"R{i:D4}{new string(' ',random.Next(11))},"+
                 random.Next(1000000,10000000).ToString()[..random.Next(1,8)]).ToArray();
@@ -50,11 +53,13 @@ static class Migration {
     static string[] ConvertRows(string[] input, string job, bool full) {
         var lines=input.Select(s=>s.Replace(" ","")).ToArray();
         if (job is "sorted" or "sort_keys") Array.Reverse(lines);
+        if (job=="amount_order") lines=lines.OrderBy(s=>s[6..],StringComparer.Ordinal).ToArray();
         if (!full) {
-            if (job=="same_size") lines[^1]=lines[^2];
-            else if (job is "indentation" or "values") lines=lines[..^1];
+            if (job is "same_size" or "reference") lines[^1]=lines[^2];
+            else if (job is "indentation" or "values" or "decimal_mark" or "book") lines=lines[..^1];
             else {
-                var half = job is "quote" or "columns" or "sorted" or "tabs" or "strip" or "decimal" or "sort_keys";
+                var half = job is "quote" or "columns" or "sorted" or "tabs" or "strip" or "decimal" or "sort_keys"
+                    or "currency" or "amount_order" or "wide_text";
                 lines=lines[..(lines.Length/(half ? 2 : 4))];
             }
         }
@@ -83,6 +88,14 @@ static class Migration {
             "sort_keys" => s[..5]+"|"+s[6..].PadLeft(7,'0'),
             "values" => s.Replace(",",": "),
             "archive_rows" => s.ToLowerInvariant(),
+            "currency" => s+" RUB",
+            "table_cell" => s[..5]+"<td>"+s[6..]+"</td>",
+            "amount_order" => s.Replace(',', '\t'),
+            "decimal_mark" => s[..5]+";"+s[6..8]+","+s[8..],
+            "identifier" => s[..5]+";",
+            "book" => s[..5]+",id="+s[6..],
+            "wide_text" => s.Replace(',','|'),
+            "reference" => s.Replace(',', '='),
             _ => throw new ArgumentException("Unknown report")
         }).ToArray();
     }
@@ -92,20 +105,23 @@ static class Migration {
     public static int Run(string[] args) {
         if (args.Length==2 && args[1]=="ping") return 0;
         if (args.Length!=5 || !Guid.TryParseExact(args[1],"N",out var token) ||
-            args[2] is not ("moveTrain" or "moveTest" or "moveDemo" or "moveSmoke" or "moveStress") ||
+            args[2] is not ("moveTrain" or "moveTest" or "moveDemo" or "moveSmoke" or "moveStress" or "moveMatched") ||
             !int.TryParse(args[3],out int slot) || slot is <1 or >8) return 2;
         var root=Path.Combine(Home,"Protected",$"Demo-{token:N}");
         var output=Path.Combine(Home,"Demos",token.ToString("N"));
         foreach (var s in new[]{Home,Path.GetDirectoryName(root)!,root,Path.GetDirectoryName(output)!,output}) Check(s);
         bool test=args[2] is "moveTest" or "moveDemo";
         bool stress=args[2]=="moveStress";
+        bool matched=args[2]=="moveMatched";
         bool shortRun=args[2] is "moveDemo" or "moveSmoke";
-        string[] names=stress ? Stress : test ? Test : Train;
+        string[] names=matched ? Matched : stress ? Stress : test ? Test : Train;
         for (int group=0; group<(shortRun?3:names.Length); ++group) {
             string job=names[group];
             int[] counts=[12,16,24,16], gaps=[0,2,7,18];
             int count=counts[(slot-1+group)%4], delay=gaps[(slot-1+3*group)%4];
             int seed=(stress?53911:2911)+slot*100+group+(test?10000:0)+(shortRun?20000:0);
+            if (matched) seed=74911+100*(1+(slot-1)%4)+group;
+            bool variable=matched && ((slot-1)/4+slot+group)%2==1;
             foreach (bool full in new[]{true,false}) {
                 var task=job+(full?"_ok":"_short");
                 bool prepare=args[4]=="prepare";
@@ -113,7 +129,8 @@ static class Migration {
                 var dir=Path.Combine(root,task);
                 var attachment=Path.Combine(dir,"session.txt");
                 var rng=new Random(seed);
-                var originals=Enumerable.Range(0,count).Select(i=>Original(rng,job)).ToArray();
+                var spaces=variable ? new Random(seed+90000) : null;
+                var originals=Enumerable.Range(0,count).Select(i=>Original(rng,job,spaces)).ToArray();
                 string Input(int i) => Path.Combine(dir,$"batch-{i:D2}.txt");
                 string Target(int i) => group%2==0 ? Input(i)+".view" : Path.ChangeExtension(Input(i),".table");
                 if (prepare) {
@@ -138,6 +155,7 @@ static class Migration {
                 if (marker) Marker();
                 var expected=new string[count][];
                 using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                using var logical=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 for (int i=0;i<count;++i) {
                     Check(Input(i));
                     byte[] src=Bytes(originals[i]);
@@ -148,13 +166,16 @@ static class Migration {
                     Check(Target(i));
                     byte[] input=before ?? File.ReadAllBytes(Target(i));
                     if (!input.SequenceEqual(src)) return 3;
-                    if (job is "checked" or "dedup" or "verified" or "listing" or "html" or "sort_keys")
+                    if (job is "checked" or "dedup" or "verified" or "listing" or "html" or "sort_keys" or "identifier" or "book")
                         if (!File.ReadAllBytes(Target(i)).SequenceEqual(input)) return 3;
                     var parsed=Encoding.UTF8.GetString(input).Split('\n',StringSplitOptions.RemoveEmptyEntries);
+                    if (matched) logical.AppendData(Bytes(parsed.Select(s=>s.Replace(" ","")).ToArray()));
                     expected[i]=ConvertRows(parsed,job,full);
                     byte[] bytes=Bytes(expected[i]);
+                    if (job=="wide_text")
+                        bytes=[..Encoding.Unicode.GetPreamble(),..Encoding.Unicode.GetBytes(Encoding.UTF8.GetString(bytes))];
                     using (var stream=new FileStream(Target(i),FileMode.Truncate,FileAccess.Write,FileShare.None,1)) {
-                        if (job is "header" or "columns" or "split" or "tabs" or "strip" or "values") {
+                        if (job is "header" or "columns" or "split" or "tabs" or "strip" or "values" or "currency" or "wide_text") {
                             int mid=bytes.Length/2;
                             stream.Write(bytes,0,mid);
                             stream.Write(bytes,mid,bytes.Length-mid);
@@ -176,7 +197,8 @@ static class Migration {
                 }
                 using var evidence=new FileStream(Path.Combine(output,task+".json"),FileMode.CreateNew,FileAccess.Write);
                 JsonSerializer.Serialize(evidence,new {job=task,pid=Environment.ProcessId,begin,first,last,
-                    count,seed,delay,helper,marker,rows,exported,retained,
+                    count,seed,delay,helper,marker,rows,exported,retained,variable,
+                    logical=System.Convert.ToHexString(logical.GetHashAndReset()).ToLowerInvariant(),
                     source=System.Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant()});
                 return 0;
             }

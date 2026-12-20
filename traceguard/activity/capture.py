@@ -2,7 +2,7 @@
 
 import json
 import uuid
-from .window import LOCAL, PLAN, SPEC, MODEL, FREEZE, FOLLOW, PATHS, replay
+from .window import LOCAL, PLAN, SPEC, MODEL, FREEZE, FOLLOW, MATCH_PLAN, MIXED, PATHS, replay
 from ..collection_v2 import digest
 from ..context.capture import FILES, run_guest
 from ..context.features import MODEL as ORIGINAL
@@ -12,6 +12,8 @@ from ..native_suite import load
 from ..study.models import require
 
 LEDGER = LOCAL / "attempts.json"
+PLANS = dict(stress=FOLLOW, matched=MATCH_PLAN)
+BUILDS = dict(stress="stress_build", matched="matched_build")
 PROOF = FILES + ["activity-events.jsonl", "activity-decisions.jsonl", "activity-publication.json"]
 
 
@@ -29,8 +31,9 @@ def trial(folder, phase, slot):
     frequency = info["qpc_frequency"]
     require(
         receipt["phase"] == "move" + phase.title()
-        and receipt["plan"] == digest(FOLLOW if phase == "stress" else PLAN)
+        and receipt["plan"] == digest(PLANS.get(phase, PLAN))
         and info.get("activity_comparison") == (digest(FREEZE) if phase == "stress" else None)
+        and info.get("activity_mixed") == (digest(MIXED) if phase == "matched" else None)
         and receipt["slot"] == slot
         and info["local_forest"] == load(PLAN.with_name("context.json"))["original_model_sha256"]
         and info["context_forest"] == digest(ORIGINAL)
@@ -105,6 +108,8 @@ def trial(folder, phase, slot):
             evidence = [index, r["score"], r["alert"], times[i] - start]
             if phase == "stress":
                 evidence.extend([r["treeScore"], r["treeAlert"]])
+            if phase == "matched":
+                evidence.extend([r["mixedScore"], r["mixedAlert"]])
             scores.append(evidence)
         cases[c["job"]] = dict(
             events=relative,
@@ -126,6 +131,8 @@ def trial(folder, phase, slot):
             },
             scores=scores,
         )
+        if phase == "matched":
+            cases[c["job"]]["proof"].update(variable=c["variable"], logical=c["logical"])
     require(used == set(range(len(times))), "Orphan activity decision")
     return dict(
         slot=slot,
@@ -142,6 +149,8 @@ def read():
     require(data["plan"] == digest(PLAN), "Study plan changed")
     if any(a["phase"] == "stress" for a in data["attempts"]):
         require(data.get("follow") == digest(FOLLOW), "Follow-up plan changed")
+    if any(a["phase"] == "matched" for a in data["attempts"]):
+        require(data.get("matched") == digest(MATCH_PLAN), "Matched plan changed")
     return data
 
 
@@ -161,7 +170,7 @@ def published(phase):
         require(checks(folder) == a["digests"], "Local study evidence changed")
         s = trial(folder, phase, a["slot"])
         require(
-            s["build"] == record["stress_build" if phase == "stress" else "build"],
+            s["build"] == record[BUILDS.get(phase, "build")],
             "Binary or launcher changed",
         )
         lines.append(encode(dict(attempts=attempts, **s)))
@@ -178,7 +187,12 @@ def collect(phase):
     LOCAL.mkdir(exist_ok=True)
     state = read()
     model = None if phase == "train" else frozen()[0]
-    build = "stress_build" if phase == "stress" else "build"
+    build = BUILDS.get(phase, "build")
+    if phase == "matched":
+        from .matched import candidate
+
+        candidate()
+        state.setdefault("matched", digest(MATCH_PLAN))
     if phase == "stress":
         followup()
         state.setdefault("follow", digest(FOLLOW))
