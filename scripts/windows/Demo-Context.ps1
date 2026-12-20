@@ -49,7 +49,8 @@ if ($activity) {
         $extra = "$project\experiments\activity_matched.json"
         $names = (Get-Content -Raw -LiteralPath $extra | ConvertFrom-Json).matched
     }
-    if ($Phase -in @('moveDemo','moveSmoke')) { $names = $names[0..2] }
+    if ($Phase -eq 'moveDemo') { $names = $names[0,5,7] }
+    if ($Phase -eq 'moveSmoke') { $names = $names[0..2] }
     foreach ($task in $names) {
         foreach ($ending in @('_ok','_short')) { $draft += [pscustomobject]@{task=($task+$ending)} }
     }
@@ -241,6 +242,7 @@ if ($Phase -eq 'moveDemo') {
         $tree = $scores | Where-Object { $_.treeAlert } | Select-Object -First 1
         $mixed = $scores | Where-Object { $_.mixedAlert } | Select-Object -First 1
         [pscustomobject]@{task=$case.job; rows=$case.rows; retained=$case.retained; evaluations=$scores.Count;
+            missing_ids=($case.rows-$case.retained);
             alert=($null -ne $forest); timely=($null -ne $forest -and $forest.published -lt $case.last);
             tree_alert=($null -ne $tree); tree_timely=($null -ne $tree -and $tree.published -lt $case.last)
             mixed_alert=($null -ne $mixed); mixed_timely=($null -ne $mixed -and $mixed.published -lt $case.last)

@@ -115,7 +115,9 @@ static class Migration {
         bool matched=args[2]=="moveMatched";
         bool shortRun=args[2] is "moveDemo" or "moveSmoke";
         string[] names=matched ? Matched : stress ? Stress : test ? Test : Train;
-        for (int group=0; group<(shortRun?3:names.Length); ++group) {
+        for (int group=0; group<names.Length; ++group) {
+            // The six-case demo includes a false positive and a same-size negative control.
+            if (shortRun && (test ? group is not (0 or 5 or 7) : group>=3)) continue;
             string job=names[group];
             int[] counts=[12,16,24,16], gaps=[0,2,7,18];
             int count=counts[(slot-1+group)%4], delay=gaps[(slot-1+3*group)%4];
