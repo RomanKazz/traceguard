@@ -6,7 +6,7 @@ import subprocess
 import sys
 import uuid
 
-from .features import ROOT, PLAN, PLAN_DATA, FREEZE, MODEL, DEV, replay
+from .features import ROOT, PLAN, PLAN_DATA, FREEZE, MODEL, DEV, TEST, replay
 from ..collection_v2 import digest
 from ..live_ai import atomic_json
 from ..native_suite import load
@@ -34,6 +34,19 @@ def checksums(folder):
     return [digest(folder / name) for name in FILES]
 
 
+def same_build(first, current):
+    """The SDK embeds HEAD. Only the recorded, IL-checked revision pair is interchangeable."""
+    keys = ("collector", "fixture", "powershell")
+    if all(first[k] == current[k] for k in keys):
+        return True
+    if (first["phase"], current["phase"]) != ("train", "test"):
+        return False
+    proof = load(PLAN.with_name("context_builds.json"))
+    return first["powershell"] == current["powershell"] == proof["powershell"] and all(
+        proof[batch["phase"]][k] == batch[k] for batch in (first, current) for k in ("collector", "fixture")
+    )
+
+
 def check_trial(folder, phase, slot, previous=None):
     info, batch = load(folder / "collector-summary.json"), load(folder / "cases.json")
     expected = None if phase == "train" else digest(MODEL)
@@ -54,7 +67,7 @@ def check_trial(folder, phase, slot, previous=None):
     )
     if previous:
         require(
-            all(batch[k] == previous[k] for k in ("collector", "fixture", "powershell")),
+            same_build(previous, batch),
             "Different fixture or collector within the study",
         )
     pairs = PLAN_DATA[phase]
@@ -127,6 +140,10 @@ def collect(phase, single=False):
     for a in done:
         require(a["digests"] == checksums(OUTPUT / a["id"]), "Local evidence changed")
     start = 1 + sum(a["phase"] == phase for a in done)
+    require(
+        start > PLAN_DATA[phase + "_sessions"] or not (DEV if phase == "train" else TEST).exists(),
+        "Published series already exists. Run Demo-Context.ps1 for a new independent demonstration",
+    )
     relative = ROOT.relative_to(Path.home())
     require("'" not in str(relative), "Unexpected character in shared path")
     unc = "\\\\Mac\\Home\\" + str(relative).replace("/", "\\")

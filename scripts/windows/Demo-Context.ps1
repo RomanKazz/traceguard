@@ -116,16 +116,35 @@ if ($ExportStudy) {
 }
 if ($Phase -eq 'demo') {
     $rows = @(Get-Content -LiteralPath "$output\early-decisions.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
+    $streams = @(Get-Content -LiteralPath "$output\context-events.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
     $times = [long[]](Get-Content -Raw -LiteralPath "$output\early-publication.json" | ConvertFrom-Json)
     if ($times.Count -ne $rows.Count -or $rows.Count -ne $info.local_scores) { throw 'Incomplete decision log' }
     foreach ($case in $cases) {
-        $scores = @($rows | Where-Object { $_.pid -eq $case.pid -and $_.completed -ge $case.begin -and $_.completed -le $case.last })
-        if ($scores.Count -ne ($case.count-1)) { throw 'Incomplete paired evidence' }
+        $matchesForJob = @($streams | Where-Object { $_.pid -eq $case.pid -and $_.start -le $case.begin -and
+                                $_.events[0][0] -le $case.begin -and $_.events[-1][0] -ge $case.begin })
+        if ($matchesForJob.Count -ne 1) { throw 'Ambiguous process instance' }
+        $instance = $matchesForJob[0]
+        $renames = @($instance.events | Where-Object { $_[1] -eq 3 -and $_[0] -ge $case.first -and $_[0] -le $case.last })
+        $scores = @($rows | Where-Object { $_.pid -eq $case.pid -and $_.start -eq $instance.start })
+        if ($renames.Count -ne $case.count -or $scores.Count -gt ($case.count-1)) {
+            throw 'Inconsistent process evidence'
+        }
         $priorities = @($scores | Where-Object { $_.priorityAlert })
+        $latency = $null
+        $timely = $null
+        if ($priorities.Count) {
+            $published = $times[$priorities[0].id-1]
+            $latency = [Math]::Round(($published - $case.first)*1000.0/$case.frequency,3)
+            $timely = $published -lt $case.last
+        }
+        # Descriptive flag only. Equal byte counts convey no information about
+        # whether particular records survived. Never relabel this as detection.
+        $sameSize = $scores.Count -gt 0 -and @($scores | Where-Object { $_.vector[4] -ne 1 }).Count -eq 0
         [pscustomobject]@{task=$case.job; preserved=$case.preserved; total=$case.count;
+            evaluations=$scores.Count; all_equal_volume=$sameSize;
             old_alert=(@($scores | Where-Object { $_.score -ge 0.5 }).Count -gt 0);
             context_alert=($priorities.Count -gt 0);
-            timely=($priorities.Count -gt 0 -and $times[$priorities[0].id-1] -lt $case.last)
+            alert_ms=$latency; timely=$timely
         } | ConvertTo-Json -Compress
     }
 }

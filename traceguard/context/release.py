@@ -10,7 +10,8 @@ from ..study.models import require
 def export(phase):
     require(phase in ("train", "test"), "Unsupported phase")
     ledger = read_log()["attempts"]
-    baseline = next(a for a in ledger if a["status"] == "ok")
+    baseline = next((a for a in ledger if a["status"] == "ok"), None)
+    require(baseline is not None, "No local context recordings. Use check without --local")
     first = load(OUTPUT / baseline["id"] / "cases.json")
     rows = []
     attempts = 0

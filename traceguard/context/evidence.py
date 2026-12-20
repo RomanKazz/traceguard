@@ -114,20 +114,31 @@ def inspect_model(m):
         and len(m["trees"]) == PLAN_DATA["model"]["trees"],
         "Unexpected context model",
     )
-    for tree in m["trees"]:
-        require(0 < len(tree) <= 63, "Invalid context tree length")
+    inspect_trees(m["trees"], PLAN_DATA["model"]["trees"], PLAN_DATA["model"]["max_depth"], len(NAMES))
+
+
+def inspect_trees(trees, count, depth, width):
+    require(len(trees) == count, "Invalid number of trees")
+    for tree in trees:
+        require(0 < len(tree) < 2 ** (depth + 1), "Invalid context tree length")
+        levels = {0: 0}
         for i, node in enumerate(tree):
+            require(i in levels and levels[i] <= depth, "Unreachable or too deep")
             require(
                 (len(node) == 1 and type(node[0]) in (int, float) and 0 <= node[0] <= 1)
                 or (
                     len(node) == 4
                     and type(node[0]) is int
-                    and 0 <= node[0] < len(NAMES)
+                    and 0 <= node[0] < width
+                    and type(node[1]) in (int, float)
                     and math.isfinite(node[1])
                     and all(type(j) is int and i < j < len(tree) for j in node[2:])
                 ),
                 "Invalid context tree node",
             )
+            for child in node[2:]:
+                require(child not in levels, "Shared tree node")
+                levels[child] = levels[i] + 1
 
 
 def tasks(phase, slot):
@@ -149,6 +160,12 @@ def verify_session(session, phase, slot, model=None):
     if phase == "test" and model is None:
         model = load(MODEL)
         inspect_model(model)
+    fields = {"slot", "frequency", "lost", "watcher_errors", "cases"}
+    require(
+        set(session) in (fields, fields | {"attempts"})
+        and all(type(session[k]) is int for k in fields - {"cases"}),
+        "Unexpected session data",
+    )
     freq = session["frequency"]
     require(
         session["slot"] == slot and session["lost"] == 0 and session["watcher_errors"] >= 0,
@@ -158,6 +175,12 @@ def verify_session(session, phase, slot, model=None):
     require(set(session["cases"]) == set(expected), "Missing or extra case")
     result = []
     for job, c in session["cases"].items():
+        scalar = {"count", "delay", "preserved", "seed", "begin", "first", "last"}
+        require(
+            set(c) == scalar | {"events", "scores"}
+            and all(type(c[k]) is int and 0 <= c[k] < 2**53 for k in scalar),
+            "Unexpected case data",
+        )
         group, y, n, pace, seed = expected[job]
         require(
             (c["count"], c["delay"], c["preserved"], c["seed"]) == (n, pace, n * (1 - y), seed),
@@ -187,7 +210,10 @@ def verify_session(session, phase, slot, model=None):
         for (index, x, v), row in zip(candidates, c["scores"]):
             i, base, new, alert, received, decided, published = row
             require(
-                index == i
+                type(base) in (float, int)
+                and 0 <= base <= 1
+                and all(type(k) is int and 0 <= k < 2**53 for k in (i, received, decided, published))
+                and index == i
                 and last <= received <= decided <= published
                 and events[i][0] <= received
                 and abs(original_score(original(), x) - base) < 1e-12,
@@ -221,8 +247,9 @@ def verify_session(session, phase, slot, model=None):
 
 
 def corpus(path, phase):
-    sessions = [json.loads(line) for line in path.read_text().splitlines()]
+    sessions = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     require(len(sessions) == PLAN_DATA[phase + "_sessions"], "Incomplete study")
+    require(all(type(s.get("attempts")) is int and s["attempts"] >= 1 for s in sessions), "Missing attempts")
     model = load(MODEL) if phase == "test" else None
     if model is not None:
         inspect_model(model)

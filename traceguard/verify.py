@@ -121,6 +121,8 @@ def main():
     early_report(verify=True)
     from .early.page import verify as check_early_page
     check_early_page()
+    from .context.__main__ import check as check_context
+    check_context(retrain=True, local=True)
     check_page()
     print('Проверка завершена успешно')
     return 0

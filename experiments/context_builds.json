@@ -1,0 +1,25 @@
+{
+  "powershell": "de078cbfe07f4b94f07a5202164154fa25048484f033453064e7d16791683175",
+  "collector": {
+    "methods": 253,
+    "inputs": 9,
+    "il": "1ace2b1e5db6bc48865e63c64b60f693c23e956599c3fa53f3dc64beb30649d3",
+    "sources": "f7319f23780fa293e9c7501f8114232afc463c8896ae912001414466babfff94"
+  },
+  "fixture": {
+    "methods": 31,
+    "inputs": 3,
+    "il": "12d4646e5ce4d44d2a2123f8728cc272aba2addbe19205776ad9ed87ade45829",
+    "sources": "8e4ceeb86398de9f4aaa113f4c7b6e6c0a7d5f8acd0173412d04fdc44e9b5db6"
+  },
+  "train": {
+    "info_version": "1.0.0+2f7fd62eacc857a9408443a4e0e10cf9a1974cac",
+    "collector": "add67f4bfa552d00efca1914e1df6ed82575aa663de781373dce33196008ed96",
+    "fixture": "a1211d001947f867ed76ac64b446420b69cae9f38d228fdd5057248fe81b841a"
+  },
+  "test": {
+    "info_version": "1.0.0+d5677435d9602df430114b6c90870bf844e6c995",
+    "collector": "a6eba07022034080ba5808e9fa65eb007b71769cf8000722123e8ed29cd712d7",
+    "fixture": "703638b521e228469fe8401ea79a14b1f4f65c47fb6d224f729ccc1bb8bd6e0b"
+  }
+}
