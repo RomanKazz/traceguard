@@ -8,6 +8,9 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from .public import PROJECT, RESULT, PLAN, check
+from ..api_validation import RESULTS as API_RESULTS
+from ..context.evidence import corpus, tasks
+from ..context.features import TEST, FREEZE, PLAN_DATA, RESULTS, TABLE
 from ..native_suite import load
 from ..study.models import require
 
@@ -15,7 +18,13 @@ PAGE = PROJECT / "docs/TraceGuard_early.html"
 CSV = PROJECT / "experiments/early_sessions.csv"
 TEMPLATE = Path(__file__).with_name("page.html")
 ARCHIVE = PAGE.with_name("TraceGuard_demo.zip")
-OFFLINE_FILES = (PAGE, CSV, PAGE.with_name("TraceGuard_results.html"), PAGE.with_name("TraceGuard_demo.html"))
+OFFLINE_FILES = (
+    PAGE,
+    CSV,
+    TABLE,
+    PAGE.with_name("TraceGuard_results.html"),
+    PAGE.with_name("TraceGuard_demo.html"),
+)
 GUIDE = """TraceGuard · Демонстрация без подключения к сети
 
 Распакуйте архив целиком и откройте TraceGuard_early.html в браузере.
@@ -24,6 +33,13 @@ GUIDE = """TraceGuard · Демонстрация без подключения 
 и 192 при обработке на Mac. В сеансе 8 без пауз на 32 файлах
 виден случай, когда добровольная остановка опоздала.
 Таблица early_sessions.csv содержит данные каждого из 12 сеансов.
+
+В разделе «Новые сценарии» выберите пару заданий и сдвиньте ползунок.
+В последней паре все десять признаков совпадают, а исходные записи
+сохранились только в одном задании. В таблице context_sessions.csv
+есть решения по каждому из 216 запусков этой отдельной серии.
+В разделе «Windows API» сравните результаты после 20, 50 и 100 вызовов.
+Это классификация ранее опубликованных числовых записей.
 
 Два файла относятся к более ранним экспериментам.
 TraceGuard_results.html показывает предыдущие сравнения.
@@ -36,10 +52,44 @@ TraceGuard_demo.html позволяет разобрать 39 отдельных
 """
 
 
+def context_traces():
+    """Keep actual Windows scores and selected input fractions in operation order."""
+    study = load(RESULTS)
+    traces = [{} for _ in range(study["test"]["sessions"])]
+    for c in corpus(TEST, "test"):
+        slot = c["session"]
+        _, _, n, pause, _ = tasks("test", slot)[c["job"]]
+        require(len(c["windows"]) == n - 1, "The dashboard expects one decision per rename after the first")
+        series = []
+        for w in c["windows"]:
+            series.append(
+                [
+                    round(w["score"], 6),
+                    int(w["alert"]),
+                    int(w["base"] >= 0.5),
+                    *[round(w["x"][i], 6) for i in (3, 4, 9)],
+                    int(w["published"] < c["end"]),
+                ]
+            )
+        traces[slot - 1][c["job"]] = dict(pause=pause, series=series)
+    return dict(
+        pairs=PLAN_DATA["test"],
+        traces=traces,
+        methods=study["overall"],
+        limits=load(FREEZE)["thresholds"],
+        twins=study["coincident_inputs"],
+    )
+
+
 def render():
     data = load(RESULT)
     payload = dict(
-        summary=data["summary"], sessions=data["sessions"], attempts=data["attempts"], plan=load(PLAN)
+        summary=data["summary"],
+        sessions=data["sessions"],
+        attempts=data["attempts"],
+        plan=load(PLAN),
+        context=context_traces(),
+        api=load(API_RESULTS)["summary"],
     )
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace(
         "<", "\\u003c"

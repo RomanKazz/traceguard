@@ -62,7 +62,7 @@ class PublishedEvidence(unittest.TestCase):
             self.assertIsNone(deck.testzip())
             for kind, prefix in (("slides", "slide"), ("notesSlides", "notesSlide")):
                 files = [s for s in deck.namelist() if re.fullmatch(rf"ppt/{kind}/{prefix}\d+\.xml", s)]
-                self.assertEqual(len(files), 7)
+                self.assertEqual(len(files), 9)
             self.assertTrue(
                 any(f.startswith("ppt/embeddings/") and f.endswith(".xlsx") for f in deck.namelist())
             )

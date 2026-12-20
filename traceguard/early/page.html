@@ -50,9 +50,29 @@ footer{padding:32px 0 58px;font-size:15px;color:var(--muted)}
 footer a{color:var(--green)}
 [hidden]{display:none!important}
 @media(max-width:735px){section{padding:30px 0}nav{gap:14px}nav a{font-size:14px}.choice{width:100%}.choice button{padding:8px 9px;font-size:14px}.bar{grid-template-columns:1fr auto;gap:10px;padding:9px 0}.track{grid-row:2;grid-column:span 2;height:22px}.bar b{font-size:20px}.bar span{font-size:16px}td,th{padding:10px 11px}.row{align-items:flex-start}label{flex-wrap:wrap}.takeaway{font-size:17px}table{font-size:15px;min-width:540px}}
+.pairoverview{margin-top:32px}
+.paircards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.paircards article{padding:21px 23px;border:1px solid var(--line);border-radius:8px;background:white}
+.paircards article .kicker{margin:0 0 5px}
+.paircards article:last-child .kicker{color:#8f4615}
+.paircards h4{margin:0;font-size:19px}
+.paircards .track{height:15px;margin-top:12px;border:0}
+.paircards .track:after{content:"";position:absolute;top:-4px;bottom:-4px;left:var(--threshold);width:2px;background:#102b39}
+.paircards .track i.alert{background:#a34e14}
+.paircards p{font-size:15px}
+.paircards strong{font-size:22px;color:var(--ink)}.paircards .topline{margin:16px 0 0;gap:6px}
+.paircards dl{margin:18px 0 0;font-size:15px;display:grid;grid-template-columns:auto max-content;gap:7px 14px}
+.paircards dt{color:var(--muted)}.paircards dd{text-align:right;font-weight:600;margin:0}
+.slider{display:flex;align-items:center;gap:22px;margin:17px 0}
+.slider input{flex:1;margin:0;accent-color:var(--green);height:34px;cursor:pointer}
+.slider label{min-width:212px}
+.slider input:focus-visible{outline:3px solid #e99745;outline-offset:3px}
+#context select,#api select{max-width:min(100%,85vw)}
+#api-table td:last-child{background-image:linear-gradient(to right,#08786518 var(--rate),transparent var(--rate))}
+@media(max-width:735px){.paircards{grid-template-columns:1fr;gap:12px}.paircards article{padding:15px}.slider{display:block}.slider input{width:100%;margin-top:6px}.row label{min-width:0;max-width:100%}.paircards .topline{font-size:15px}.paircards h4{font-size:17px}.paircards dl{font-size:14px}.paircards strong{font-size:19px}}
 @media print{body{font-size:13px}header,.choice,select,footer{display:none}section{break-inside:avoid;padding:18px 0}h1{font-size:30px}h2{font-size:23px}*{print-color-adjust:exact}}
 </style>
-<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Границы опыта</a></nav></div></header>
+<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Новые сценарии</a><a href="#api">Windows API</a></nav></div></header>
 <main class="wrap">
 <section id="files">
 <p class="kicker" id="kicker"></p>
@@ -90,6 +110,38 @@ footer a{color:var(--green)}
 <p>В каждом запуске меняются только специально созданные данные. Тестовые программы имитируют запись и переименование. Опыты не измеряют защиту от реальных вымогателей, троянов или эксплуатации уязвимостей.</p>
 <details><summary>Результаты всех парных запусков с паузой</summary><div class="table"><table><thead><tr><th>Сеанс</th><th>Порядок</th><th>Без остановки</th><th>На Mac</th><th>В Windows</th><th>Разница</th></tr></thead><tbody id="all"></tbody></table></div>
 <p class="small">O — наблюдение, F — остановка по сигналу с Mac, E — остановка по локальному сигналу в Windows. Каждая перестановка встречается дважды.</p></details>
+</section>
+<section id="context">
+<p class="kicker">Новая серия ETW · 128 обучающих и 216 контрольных запусков</p>
+<h2>Что изменилось, когда модель увидела чтение</h2>
+<p>Прежний детектор часто реагировал на обычный экспорт. В этой серии обе модели оценивали одни и те же процессы без регистрации экспорта и без остановки. Новый лес учитывает, читал ли процесс файл перед записью и насколько изменился объём данных.</p>
+<div class="table"><table><thead><tr><th>Метод</th><th>Обнаружено</th><th>Вовремя</th><th>Ложные тревоги</th><th>Сбал. точность</th></tr></thead><tbody id="ctx-table"></tbody></table></div>
+<p class="small">Для двух лесов время сигнала измерено в Windows. Для остальных методов выполнен пересчёт по записи. Один запуск учитывается один раз. Сбалансированная точность даёт равный вес каждому из двух классов.</p>
+<div class="pairoverview">
+<h3>Проследите, как меняется оценка в двух процессах</h3>
+<p>В каждом задании созданы новые документы. В первом процессе контрольные записи сохранились, во втором часть записей исчезла. Эту проверку выполняли отдельно после завершения работы.</p>
+<div class="row"><label>Пара заданий<select id="pair"></select></label><label>Сеанс<select id="pair-session"></select></label></div>
+<div class="slider"><label for="pair-step">Переименовано <output id="pair-count"></output></label><input id="pair-step" type="range" min="2" max="16" value="2" step="1"></div>
+<div id="pair-cards" class="paircards"></div>
+<p class="takeaway" id="pair-note" aria-live="polite"></p>
+<p class="small" id="pair-help"></p>
+</div>
+<details><summary>Откуда взялись 12 пропусков</summary>
+<p id="same-inputs"></p>
+<p>Для одинаковых входов детерминированная модель выдаёт одинаковое решение. Отсутствие сигнала в такой ситуации не гарантирует сохранность содержимого. Выберите последнюю пару в списке выше, чтобы увидеть пример.</p>
+</details>
+</section>
+<section id="api">
+<p class="kicker">Отдельное исследование · опубликованные последовательности Windows API</p>
+<h2>Что даёт порядок вызовов</h2>
+<p>В наборе Oliveira у каждой трассы есть метка и 100 числовых кодов. Одинаковые первые 20 кодов всегда оставались в одной группе. Каждая трасса попала в проверку один раз. Эти модели работают с готовыми последовательностями, их оценки не управляют процессами Windows.</p>
+<div class="row"><label>Данные для решения<select id="api-length"><option value="20">20 вызовов</option><option value="50">50 вызовов</option><option value="100" selected>100 вызовов</option><option value="limited">100 с подбором порога</option></select></label>
+<label>Проверка<select id="api-fold"><option value="0">Все пять частей</option></select></label></div>
+<p id="api-sizes" class="small"></p>
+<div class="table"><table><thead><tr><th>Метод</th><th>Обнаружено вредоносных</th><th>Ложные тревоги</th><th>Сбал. точность</th></tr></thead><tbody id="api-table"></tbody></table></div>
+<p class="takeaway" id="api-note" aria-live="polite"></p>
+<details><summary>Что означает подбор порога</summary><p>Для каждого разбиения порог выбирали внутри обучающей части. Цель — обнаружить максимум вредоносных трасс при доле ложных тревог до 5% на внутренней проверке. На новых данных эта доля может быть выше. Одиночное правило не имеет дополнительного порога.</p>
+<p>Количество вызовов не задаёт задержку в миллисекундах. Эти записи не содержат отметок времени, а качество классификации относится только к данному набору.</p></details>
 </section>
 </main>
 <footer class="wrap">Расчёты выполняются в браузере без сети. <a href="https://github.com/RomanKazz/traceguard/blob/main/docs/early.md">Открыть методику на GitHub</a></footer>
@@ -155,5 +207,80 @@ for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>{
  mode=b.dataset.mode;for(const btn of document.querySelectorAll('#modes button'))btn.setAttribute('aria-pressed',String(btn===b));update()
 };
 update();
+const pct=x=>val(100*x,2)+'%';
+const ctx=data.context, api=data.api;
+for(const [id,title] of [
+ ['previous','Исходный лес, 17 признаков'],['name_forest','Лес только по изменениям имён'],
+ ['volume','Правило по чтению и объёму'],['forest','Новый лес, 10 признаков']]){
+ const m=ctx.methods[id],pos=m.tp+m.fn,neg=m.tn+m.fp;
+ row('ctx-table',[title,frac(m.tp,pos),m.timely==null?'—':frac(m.timely,pos),frac(m.fp,neg),pct(m.balanced_accuracy)],id==='forest')
+}
+const pairTitles=[
+ ['PowerShell · регистр','Верхний регистр','Новый шаблон'],
+ ['PowerShell · переносы строк','Переносы строк','Только заголовок'],
+ ['Сохранение в JSON','Все строки в JSON','JSON без текста'],
+ ['Отступы и начало текста','Удаление отступов','Только начало файла'],
+ ['Копирование и усечение','Атомарное сохранение','Половина документа'],
+ ['Экранирование и замена','Экранирование HTML','Запись заглушки'],
+ ['Добавление заголовка','Добавление заголовка','Подмена текста'],
+ ['Сжатие пробелов','Сокращение пробелов','Шаблон без записей'],
+ ['Одинаковый объём','Смена регистра','Замена текста той же длины']
+];
+for(const [i,t] of pairTitles.entries())$('pair').add(new Option((i+1)+' · '+t[0],String(i)));
+for(const [i] of ctx.traces.entries())$('pair-session').add(new Option('№ '+(i+1),String(i)));
+const addText=(el,tag,text='',cls='')=>{
+ const item=document.createElement(tag);item.textContent=text;item.className=cls;el.append(item);return item;
+};
+function displayPair(reset=false){
+ const index=Number($('pair').value),slot=Number($('pair-session').value);
+ const jobs=ctx.pairs[index].map(name=>ctx.traces[slot][name]),slider=$('pair-step');
+ const total=jobs[0].series.length+1;
+ slider.max=total;if(reset)slider.value=2;
+ const step=Number(slider.value),limit=ctx.limits.forest;
+ $('pair-count').textContent=frac(step,total);$('pair-cards').replaceChildren();
+ for(const [i,job] of jobs.entries()){
+  const [score,alert,,read,equal,loss]=job.series[step-2],first=job.series.findIndex(w=>w[1]);
+  const article=addText($('pair-cards'),'article');
+  addText(article,'p',i?'Часть записей утрачена':'Все записи на месте','kicker');
+  addText(article,'h4',pairTitles[index][i+1]);
+  const top=addText(article,'div','','topline');
+  addText(top,'span','Оценка нового леса');addText(top,'strong',val(score,4));
+  const track=addText(article,'div','','track');
+  track.style.setProperty('--threshold',limit*100+'%');
+  const fill=addText(track,'i','',alert?'alert':'win');fill.style.width=score*100+'%';
+  const detail=addText(article,'dl');
+  for(const [label,value] of [['Прочитано перед записью',pct(read)],['Совпал объём',pct(equal)],['Среднее сокращение',pct(loss)],['Сигнал исходного леса',job.series.slice(0,step-1).some(w=>w[2])?'Есть':'Нет']]){
+    addText(detail,'dt',label);addText(detail,'dd',value)
+  }
+  addText(article,'p',first<0||first>step-2?'Новый лес пока не подал сигнал.':
+  'Первая тревога по операции № '+(first+2)+'. Запись в журнале '+(job.series[first][6]?'до завершения серии.':'после завершения серии.'));
+ }
+ const pairInfo=index===8?'Имена менялись одинаково. Число прочитанных и записанных байтов совпало в обоих заданиях. По этим признакам различить исходы невозможно.':
+ 'Пауза между документами в обоих заданиях — '+jobs[0].pause+' мс. Порог нового леса отмечен чёрной чертой на обеих шкалах.';
+ $('pair-note').textContent=pairInfo;
+ $('pair-help').textContent='Порог сигнала — '+val(limit)+'. На шкале показана оценка модели для выбранной операции. Доли вычислены за последнюю секунду. Ползунок показывает записанные события. Программы при просмотре не запускаются.';
+}
+$('pair').onchange=$('pair-session').onchange=()=>displayPair(true);
+$('pair-step').oninput=()=>displayPair();
+$('pair').value='2';displayPair(true);
+$('same-inputs').textContent='Во всех '+ctx.twins.twins+' сеансах два задания из последней пары дали одинаковые последовательности всех десяти признаков, хотя итог различался. Из-за совпадений неизбежны как минимум '+ctx.twins.unavoidable_errors+' ошибок на этой выборке.';
+const modelTitles={rule:'Одиночное правило',tree3:'Дерево глубины 3',counts:'Регрессия по частотам',pairs:'Регрессия с парами вызовов',forest:'Случайный лес'};
+for(const [i] of api.folds.entries())$('api-fold').add(new Option('Часть '+(i+1),String(i+1)));
+function displayAPI(){
+ const length=$('api-length').value,fold=Number($('api-fold').value),set=fold?api.folds[fold-1]:api.pooled;
+ const candidates=Object.keys(modelTitles).filter(m=>length!=='limited'||m!=='rule');
+ const models=candidates.map(k=>[k,set.performance[k+'_'+length]]);
+ const max=Math.max(...models.map(([,v])=>v.balanced_accuracy));
+ $('api-sizes').textContent=val(set.total)+' трасс, из них '+val(set.malware)+' вредоносных и '+val(set.benign)+' обычных. Различных начал — '+val(set.groups)+'.';
+ $('api-table').replaceChildren();
+ for(const [key,x] of models){
+  row('api-table',[modelTitles[key],frac(x.tp,set.malware),frac(x.fp,set.benign),pct(x.balanced_accuracy)],x.balanced_accuracy===max);
+  $('api-table').lastChild.style.setProperty('--rate',100*x.balanced_accuracy+'%')
+ }
+ const [key,best]=models.find(([,v])=>v.balanced_accuracy===max);
+ $('api-note').textContent='Лучший результат в этом сравнении — '+modelTitles[key].toLocaleLowerCase('ru-RU')+'. Доля обнаружений '+pct(best.malware_recall)+', доля ложных тревог '+pct(best.false_positive_rate)+'.'+(length==='limited'?' Порог подбирался только на внутренней проверке.':'')
+}
+$('api-length').onchange=$('api-fold').onchange=displayAPI;
+displayAPI();
 </script>
 </html>
