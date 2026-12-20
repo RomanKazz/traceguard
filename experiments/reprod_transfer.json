@@ -1,0 +1,15 @@
+{
+  "id": "reprod-transfer-v1",
+  "parent": "reprod-confirmation-v1",
+  "timing": "The 96 paired Windows report outcomes are known. The candidate and the recalibrated volume rule were fitted before those tests. No confirmation PML scores have been computed. This adds the recalibrated rule to the preplanned secondary check of the candidate. Keep the primary analysis unchanged.",
+  "question": "How often do the two methods calibrated on the expanded Windows training set signal on the same confirmation logs as the frozen methods?",
+  "locked_sha256": {
+    "reprod_extension.json": "6c9ac6babcd96c905052d4c2811b95b330515e9b72eb1b3d51b2686b8dc3d739",
+    "export_generalization.json": "9738291e570867decd6554f0971d4e3b3a794e404ac0abb6aa9bafb509245039",
+    "export_forest.json": "63bd00032d774ac51116a7f92a05a93c9beb9ff2a23c882ae357a997a7903325",
+    "export_freeze.json": "acfb4c3fccb36ff340814746bcf18f1605065d52b2027699c095c340f981f7c2",
+    "export_results.json": "e17d160bffc852e4319134d7ae062a245286ea49088b28b62221a1ba5c65dbc7"
+  },
+  "report": "Use the identical 89 members and log status from the primary analysis. Compare forest with candidate and volume with recalibrated volume on the evaluable logs only. Report both, first-only, second-only, neither, alerts and bounds including unresolved logs. No-gate logs are negative. Keep all changes in both directions. No threshold tuning.",
+  "limits": "Differences in the number of alarms are descriptive. These records cannot determine the cost of false alerts or the files that could have been saved. Do not select or refit methods from these outcomes."
+}

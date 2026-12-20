@@ -1,4 +1,4 @@
-"""Independent offline check against a small preselected set of REPROD Process Monitor logs."""
+"""Pilot study and shared offline scoring for fixed REPROD Process Monitor logs."""
 
 import argparse
 import csv
@@ -7,6 +7,7 @@ import json
 import math
 import re
 from collections import Counter
+from itertools import zip_longest
 
 from .collection_v2 import digest
 from .context.evidence import evaluate, inspect_model, original, encode
@@ -50,6 +51,7 @@ def check_selection(plan, manifest):
         ),
         "Recording selection differs from the frozen protocol",
     )
+    return eligible
 
 
 def evaluate_instance(row, model, volume):
@@ -118,14 +120,19 @@ def analyze(lines, plan, manifest):
         "Frozen models changed",
     )
     require(
-        [a["member"] for a in lines] == [a["member"] for a in manifest["logs"]] == plan["members"]
-        and len(set(plan["members"])) == 6,
+        [a["member"] for a in manifest["logs"]] == plan["members"]
+        and len(set(plan["members"])) == len(plan["members"]) > 0,
         "Different set or order of log records",
     )
     records = []
-    for evidence, meta in zip(lines, manifest["logs"]):
+    for evidence, meta in zip_longest(lines, manifest["logs"]):
         require(
-            set(evidence) == {"member", "sha256", "instances"}
+            evidence is not None
+            and meta is not None
+            and set(evidence) == {"member", "sha256", "instances"}
+            and type(evidence["member"]) is int
+            and evidence["member"] == meta["member"]
+            and isinstance(evidence["instances"], list)
             and evidence["sha256"] == meta["sha256"]
             and re.fullmatch(r"[a-f0-9]{64}", meta["sha256"]),
             "Log digest mismatch",

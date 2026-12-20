@@ -34,6 +34,32 @@ def rename_detail(src, dst, duplicate=None):
 
 
 class RecordAdapter(unittest.TestCase):
+    def test_offsets_cross_four_gib_in_both_directions(self):
+        bound = 2**32
+        expected = [936, bound + 200, bound - 400, bound + 400]
+        table = b"".join(x.to_bytes(5, "little") for x in expected)
+        self.assertEqual(list(pml.offsets(table, 4, 936, bound + 452)), expected)
+        for bad in (table[:-1], table + b"\0", bytes(5) + table[5:], table[:-1] + b"\x02"):
+            with self.assertRaises(ValueError):
+                list(pml.offsets(bad, 4, 936, bound + 452))
+        with self.assertRaises(ValueError):
+            list(pml.offsets(table, 4, 936, bound + 451))
+
+    def test_short_name_only_when_identifier_assignment_is_invariant(self):
+        src = r"c:\test\original.txt"
+        dst = r"c:\path\documents\copy.txt"
+        raw = r"c:\path\docume~1\copy.txt"
+        aliases = Counter()
+        self.assertEqual(pml.rename_target(rename_detail(src, raw, dst), src, aliases), dst)
+        mapping = {src: 1, dst: 2}
+        records = [[0, pml.RENAME, 1, 2, 0, 0]]
+        self.assertTrue(pml.unambiguous_targets(aliases, mapping, records))
+        self.assertFalse(pml.unambiguous_targets(aliases, {**mapping, raw: 3}, records))
+        self.assertFalse(pml.unambiguous_targets(aliases, mapping, records + [[1, pml.READ, 2, 0, 1, 0]]))
+        for invalid in ("d" + dst[1:], dst + "x", dst.replace("doc", "abc"), dst.replace("path", "..")):
+            with self.assertRaises(ValueError):
+                pml.rename_target(rename_detail(src, raw, invalid), src, Counter())
+
     def test_requires_matching_normalized_destinations(self):
         src = r"C:\test\вход.txt"
         dst = src + ".md"
@@ -48,6 +74,16 @@ class RecordAdapter(unittest.TestCase):
         self.assertIsNone(pml.local("file.txt"))
         self.assertIsNone(pml.local("\\\\host\\share"))
         self.assertEqual(pml.local("\\??\\C:\\X.TXT"), "c:\\x.txt")
+
+    def test_adjacent_compact_name_is_verified(self):
+        src, dst = r"C:\test\source", r"C:\test\output.txt"
+        prefix = rename_detail(src, dst)[: -(len(packed_string(dst)) + 4)]
+        compact = struct.pack("<H", len(dst) | 0x8000) + dst.encode("ascii")
+        for data in (prefix + compact, prefix + packed_string(dst) + bytes(4)):
+            self.assertEqual(pml.rename_target(data, src), dst.lower())
+        for data in (prefix + compact[:-2], prefix + packed_string("C:\\other")):
+            with self.assertRaises(ValueError):
+                pml.rename_target(data, src)
 
     def test_all_users_requires_three_consistent_paths(self):
         src = r"C:\ProgramData\test\one.txt"

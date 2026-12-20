@@ -1,6 +1,7 @@
-"""Data-only adapter for the six fixed REPROD v9 recordings. No calls to Windows or sample execution."""
+"""Data-only adapter for fixed REPROD v9 recordings. No calls to Windows or sample execution."""
 
 from collections import Counter
+from contextlib import nullcontext
 import hashlib
 import mmap
 import ntpath
@@ -19,6 +20,7 @@ FREQUENCY = 10_000_000  # Process Monitor time and duration units (100 ns).
 DRIVE = re.compile(r"^[A-Za-z]:\\")
 U16 = struct.Struct("<H")
 U32 = struct.Struct("<I")
+INDEX = struct.Struct("<IB")
 LABELS = ["created", "reads", "writes", "renames", "deleted"]
 
 
@@ -40,6 +42,37 @@ def detail_string(raw, offset, padding):
     return raw[start : start + length].decode("ascii" if width == 1 else "utf-16le"), start + length
 
 
+def short_parent(raw, normalized):
+    """Recognize one *possible* 8.3 directory spelling. This alone does not establish identity."""
+    a, b = raw.split("\\"), normalized.split("\\")
+    if len(a) != len(b) or a[0] != b[0] or a[-1] != b[-1] or set(a + b) & {"", ".", ".."}:
+        return False
+    diff = [(x, y) for x, y in zip(a, b) if x != y]
+    return (
+        len(diff) == 1
+        and re.fullmatch(r"[a-z0-9]{6}~[1-9]", diff[0][0]) is not None
+        and re.fullmatch(r"[a-z0-9 ]{9,}", diff[0][1]) is not None
+        and diff[0][0][:6] == diff[0][1].replace(" ", "")[:6]
+    )
+
+
+def unambiguous_targets(aliases, mapping, records):
+    """For a short directory spelling, both paths must yield *identical* numeric events.
+
+    The raw spelling cannot occur elsewhere. The normalized path must occur
+    just once in the entire process. Either choice then gets the same fresh
+    ID. The three relation bits are checked independently at decode time.
+    """
+    pairs = [k for k in aliases if isinstance(k, tuple)]
+    if not pairs:
+        return True
+    uses = Counter(i for event in records for i in event[2:4] if i)
+    return all(
+        aliases[raw, target] == 1 and raw not in mapping and uses[mapping.get(target)] == 1
+        for raw, target in pairs
+    ) and len({raw for raw, _ in pairs}) == len(pairs)
+
+
 def rename_target(detail, source_name, aliases=None):
     """Cross-check FILE_RENAME_INFORMATION against the second, normalized PML name.
 
@@ -49,13 +82,26 @@ def rename_target(detail, source_name, aliases=None):
     source, end = detail_string(detail, 64, 2)
     require(source == source_name, "Source path mismatch")
     count = U32.unpack_from(detail, end + 16)[0]
-    require(count > 0 and count % 2 == 0 and count + end + 26 <= len(detail), "Truncated rename data")
+    require(count > 0 and count % 2 == 0 and count + end + 22 <= len(detail), "Truncated rename data")
     start = end + 20
     dest = local(detail[start : start + count].decode("utf-16le"))
-    normalized, _ = detail_string(detail, start + count + 4, 0)
-    target, src = local(normalized), local(source_name)
+    # REPROD contains two layouts: the compact duplicate follows either
+    # immediately or after a four-byte field. Reject ambiguous records.
+    candidates = set()
+    for padding in (0, 4):
+        try:
+            compact, _ = detail_string(detail, start + count + padding, 0)
+        except (ValueError, struct.error):
+            continue
+        if local(compact):
+            candidates.add(local(compact))
+    require(len(candidates) == 1, "Missing or ambiguous name")
+    target, src = candidates.pop(), local(source_name)
     require(dest and target and src and src != target, "Unverified rename target")
-    if dest != target:
+    if dest != target and aliases is not None and short_parent(dest, target):
+        require(src != dest and relations(src, dest) == relations(src, target), "Different rename evidence")
+        aliases[dest, target] += 1
+    elif dest != target:
         # A legacy All Users path may have been resolved by the recorded system.
         # Check both PML values and the original directory. Never resolve paths on the host.
         prefix = dest[:3] + "users\\all users\\"
@@ -160,6 +206,8 @@ def instance(reader, data, selected):
         if row is not None:
             t, op, src, dst, count, flags = row
             records.append([t, op, key(src), key(dst) if dst else 0, count, flags])
+    if not unambiguous_targets(aliases, mapping, records):
+        failures["26", "AmbiguousAlias"] += 1
     records.sort(key=lambda e: e[0])  # input order breaks ties
     if records:
         origin = records[0][0]
@@ -175,6 +223,20 @@ def instance(reader, data, selected):
         missing=issues,
         windows=windows,
     )
+
+
+def offsets(table, count, begin, end):
+    """Decode 5-byte offsets in recording order, including events above 4 GiB.
+
+    The pinned reader discards the fifth byte. A high address can be
+    followed by a low one, so inferring wrapping from order loses events.
+    """
+    require(len(table) == INDEX.size * count, "Unexpected PML index size")
+    for low, high in INDEX.iter_unpack(table):
+        offset = low | (high << 32)
+        if offset < begin or offset + 52 > end:
+            raise ValueError("PML event outside the event area")
+        yield offset
 
 
 def extract(file, process_label):
@@ -194,16 +256,32 @@ def extract(file, process_label):
     }
     if not indices:
         return []
-    with mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as data:
-        for offset in reader.events_offsets:
+    buf = (
+        nullcontext(file)
+        if isinstance(file, mmap.mmap)
+        else mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ)
+    )
+    with buf as data:
+        h = reader.header
+        end = h.events_offsets_array_offset
+        table = data[end : h.process_table_offset]
+        for offset in offsets(table, h.number_of_events, h.events_offset, end):
             idx = U32.unpack_from(data, offset)[0]
+            if offset >= 2**32 or idx in indices:
+                # Check the class and the entire variable-length detail area
+                # before accepting high addresses or selected process events.
+                header = CommonEventStruct.unpack_from(data, offset)
+                require(
+                    1 <= header[2] <= 5 and offset + 52 + 8 * header[9] + header[11] <= end,
+                    "Invalid PML event header",
+                )
             if idx in indices:
                 indices[idx].append(offset)
         return [instance(reader, data, rows) for rows in indices.values()]
 
 
-def read_recording(path):
-    """Open one verified, unencrypted, size-capped PML as an anonymous temporary file."""
+def read_recording(path, *, expected_size=None, memory=False):
+    """Use one anonymous buffer. Larger recordings require an explicit size from the manifest."""
     with ZipFile(path) as archive:
         require(len(archive.infolist()) == 1, "Expected a single PML recording")
         item = archive.infolist()[0]
@@ -211,11 +289,13 @@ def read_recording(path):
             re.fullmatch(r"[a-f0-9]{64}\.pml", item.filename)
             and item.compress_type == ZIP_DEFLATED
             and not (item.flag_bits & 1)
-            and 0 < item.file_size < 3 * 2**30,
+            and 0 < item.file_size < 6 * 2**30
+            and (item.file_size < 3 * 2**30 if expected_size is None else item.file_size == expected_size),
             "Unexpected log member",
         )
         process_label = Path(item.filename).stem + ".exe"
-        with tempfile.TemporaryFile(dir=path.parent) as temp, archive.open(item) as source:
+        buf = mmap.mmap(-1, item.file_size) if memory else tempfile.TemporaryFile(dir=path.parent)
+        with buf as temp, archive.open(item) as source:
             shutil.copyfileobj(source, temp, length=1048576)
             require(temp.tell() == item.file_size, "Truncated PML")
             temp.seek(0)
@@ -230,43 +310,73 @@ def archive_digest(path):
     return sha.hexdigest()
 
 
-def fetch_logs(manifest):
-    """Fetch only the six prechecked PML ZIP byte ranges, never a full multipart volume."""
+PART_BYTES = 10 * 1024**3
+FINAL_BYTES = 4_929_941_525
+MAX_LOG_BYTES = 500 * 1024**2
+
+
+def ranges(part, start, size):
+    """Translate a validated byte span to ranges of the published multipart archive."""
+    require(
+        all(type(x) is int for x in (part, start, size))
+        and 0 <= part <= 12
+        and 0 <= start < (PART_BYTES if part < 12 else FINAL_BYTES)
+        and 0 < size < MAX_LOG_BYTES
+        and part * PART_BYTES + start + size <= 12 * PART_BYTES + FINAL_BYTES,
+        "Unrecognized log range",
+    )
+    while size > 0:
+        volume_size = PART_BYTES if part < 12 else FINAL_BYTES
+        length = min(volume_size - start, size)
+        yield part, start, start + length - 1, volume_size
+        size -= length
+        part += 1
+        start = 0
+
+
+def fetch_archive(record, folder):
+    """Read only fixed ranges into a temporary file. Publish only after digest verification."""
     import urllib.request
 
+    index, part, start, total = (record[k] for k in ("member", "volume", "offset", "bytes"))
+    require(type(index) is int and 1 <= index <= 405, "Unrecognized record")
+    requests = list(ranges(part, start, total))
+    dest = folder / f"trace-{index}.zip"
+    if dest.exists():
+        require(
+            dest.stat().st_size == total and archive_digest(dest) == record["sha256"],
+            "Existing archive differs",
+        )
+        return dest
+    print("Получаю журнал", index, flush=True)
+    with tempfile.TemporaryDirectory(dir=folder) as temp:
+        path = Path(temp) / "download"
+        with path.open("xb") as target:
+            for volume, left, right, volume_size in requests:
+                suffix = f"z{volume + 1:02d}" if volume < 12 else "zip"
+                url = f"https://zenodo.org/records/8123115/files/pmls_split.{suffix}?download=1"
+                request = urllib.request.Request(url, headers={"Range": f"bytes={left}-{right}"})
+                with urllib.request.urlopen(request, timeout=120) as resp:
+                    require(
+                        resp.status == 206
+                        and resp.headers.get("Content-Range") == f"bytes {left}-{right}/{volume_size}",
+                        "Source did not honor the requested byte range",
+                    )
+                    remaining = right - left + 1
+                    while remaining:
+                        block = resp.read(min(2**20, remaining))
+                        require(block, "Partial archive")
+                        target.write(block)
+                        remaining -= len(block)
+        require(
+            path.stat().st_size == total and archive_digest(path) == record["sha256"],
+            "Downloaded PML archive differs",
+        )
+        path.replace(dest)
+    return dest
+
+
+def fetch_logs(manifest):
     FOLDER.mkdir(exist_ok=True, parents=True)
     for record in manifest["logs"]:
-        index, part, start, total = (record[k] for k in ("member", "volume", "offset", "bytes"))
-        require(
-            type(index) is int
-            and 0 <= index <= 405
-            and part in range(13)
-            and 0 <= start < 2**34
-            and 0 < total < 235 * 1024**2,
-            "Unrecognized log range",
-        )
-        dest = FOLDER / f"trace-{index}.zip"
-        if dest.exists():
-            require(archive_digest(dest) == record["sha256"], "Existing archive differs")
-            continue
-        suffix = f"z{part + 1:02d}" if part < 12 else "zip"
-        url = f"https://zenodo.org/records/8123115/files/pmls_split.{suffix}?download=1"
-        end = start + total - 1
-        request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}"})
-        print("Получаю журнал", index, flush=True)
-        with tempfile.TemporaryDirectory(dir=FOLDER) as temp:
-            path = Path(temp) / "download"
-            with urllib.request.urlopen(request, timeout=120) as resp, path.open("xb") as target:
-                require(
-                    resp.status == 206
-                    and resp.headers.get("Content-Range", "").startswith(f"bytes {start}-{end}/"),
-                    "Source did not honor the requested byte range",
-                )
-                remaining = total
-                while remaining:
-                    block = resp.read(min(2**20, remaining))
-                    require(block, "Partial archive")
-                    target.write(block)
-                    remaining -= len(block)
-            require(archive_digest(path) == record["sha256"], "Downloaded PML archive differs")
-            path.replace(dest)
+        fetch_archive(record, FOLDER)
