@@ -1,0 +1,40 @@
+{
+  "question": "Can the two fixed classifiers keep the result when a legitimate conversion changes the volume ratio by a different amount in every document?",
+  "motivation": "The first Windows test yielded equal per-process decisions for the forest and a depth-two tree. The previously examined six logs differed in first positive window. This follow-up tests both, without refitting. A different input distribution is intentional.",
+  "model_sha256": "c70930239d8289a5c69aec913fd241bdcb3fafddad633b0bd88df22613f64a8d",
+  "freeze_sha256": "4075191f45bcffacd6b7628364878bc6663fa6a266d82eb59cb185df4aab3460",
+  "plan_sha256": "fe858f1a734e9465e40f30cc7de16cb52edc50f08b36f49925b0a98409563e44",
+  "test_sha256": "be7d1fb4110f34b889c63371f5e32bdcda760eab1bb3509b31b662f2ff5d51ce",
+  "stress": [
+    "strip",
+    "indentation",
+    "ids",
+    "decimal",
+    "html",
+    "sort_keys",
+    "values",
+    "archive_rows"
+  ],
+  "seed": 53911,
+  "sessions": 8,
+  "paired": "Use the same session counts, clock, files per job, gaps, fixed helper and registry schedule, verification and attempt exclusions as activity.json. Each pair gets the same generated input with lengths varying by row and file. No external documents.",
+  "source": "Unique row identifiers followed by a variable-width integer and 0 to 10 spaces before the comma. Use a single application process per case on Windows. Some tasks format, some compact, some change the order. The intended output always preserves every ID.",
+  "fractions": {
+    "half": [
+      "strip",
+      "decimal",
+      "sort_keys"
+    ],
+    "quarter": [
+      "ids",
+      "html",
+      "archive_rows"
+    ],
+    "one_missing_per_document": [
+      "indentation",
+      "values"
+    ]
+  },
+  "comparison": "Primary: the already frozen forest and tree2, with scores published together by Windows. Count each process once. Compare balanced accuracy, false positives and true alarms published before the final write returned. Report all other prior methods offline. Report all 128 processes together and the eight task pairs separately. No replacement based on the results. No tuning on this series.",
+  "limits": "An independent follow-up run for the fixed methods, not a random sample of user activity or malicious software. Same Windows installation, generator family and paired processes. Do not pool with the earlier results."
+}
