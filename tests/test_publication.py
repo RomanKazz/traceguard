@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import unittest
 from urllib.parse import unquote
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from traceguard.early import page, public
@@ -56,13 +57,48 @@ class PublishedEvidence(unittest.TestCase):
                 self.assertTrue(path.is_file() or path.is_dir(), f"{doc.name}: {href}")
                 self.assertNotIn(path.relative_to(ROOT).parts[0], {"recordings", "output", ".tools", "tmp"})
 
+    def test_slides_match_the_archived_and_matched_results(self):
+        with ZipFile(ROOT / "presentation/TraceGuard.pptx") as deck:
+
+            def data_rows(index):
+                slide = ET.fromstring(deck.read(f"ppt/slides/slide{index}.xml"))
+                rows = slide.findall(".//{*}tbl/{*}tr")
+                return [["".join(cell.itertext()) for cell in row.findall("{*}tc")[1:]] for row in rows[1:]]
+
+            logs = load(ROOT / "experiments/activity_results.json")["reused_logs"]
+            known = logs["known"]
+            self.assertEqual(
+                data_rows(8)[-1],
+                [
+                    f"{n} из {known}"
+                    for n in (
+                        logs["combined_alerts"]["forest"],
+                        logs["combined_alerts"]["volume"],
+                        known - logs["combined_scored"],
+                    )
+                ],
+            )
+            data = load(ROOT / "experiments/activity_matched_results.json")
+            expected = []
+            for method in ("forest", "mixed", "peak"):
+                metrics = data["overall"][method]
+                changed = data["uniform_to_variable"][method]["switched"]
+                expected.append(
+                    [
+                        f"{metrics['tp']} из {metrics['tp'] + metrics['fn']}",
+                        f"{metrics['fp']} из {metrics['fp'] + metrics['tn']}",
+                        f"{changed} из {data['test']['processes'] // 2}",
+                    ]
+                )
+            self.assertEqual(data_rows(9), expected)
+
     def test_defence_artifacts(self):
         self.assertTrue((ROOT / "report/brief-report.pdf").read_bytes().startswith(b"%PDF-"))
         with ZipFile(ROOT / "presentation/TraceGuard.pptx") as deck:
             self.assertIsNone(deck.testzip())
             for kind, prefix in (("slides", "slide"), ("notesSlides", "notesSlide")):
                 files = [s for s in deck.namelist() if re.fullmatch(rf"ppt/{kind}/{prefix}\d+\.xml", s)]
-                self.assertEqual(len(files), 9)
+                self.assertEqual(set(files), {f"ppt/{kind}/{prefix}{i}.xml" for i in range(1, 11)})
             self.assertTrue(
                 any(f.startswith("ppt/embeddings/") and f.endswith(".xlsx") for f in deck.namelist())
             )

@@ -11,6 +11,7 @@ from .public import PROJECT, RESULT, PLAN, check
 from ..api_validation import RESULTS as API_RESULTS
 from ..reprod import RESULTS as REPROD_RESULTS
 from .. import reprod_extension
+from ..activity import matched, report as activity
 from ..context import benign, exports
 from ..context.evidence import corpus, tasks
 from ..context.features import TEST, FREEZE, PLAN_DATA, RESULTS, TABLE
@@ -21,11 +22,15 @@ PAGE = PROJECT / "docs/TraceGuard_early.html"
 CSV = PROJECT / "experiments/early_sessions.csv"
 TEMPLATE = Path(__file__).with_name("page.html")
 ARCHIVE = PAGE.with_name("TraceGuard_demo.zip")
+STRESS_CSV = activity.DATA / "activity_stress.csv"
 OFFLINE_FILES = (
     PAGE,
     CSV,
     TABLE,
     reprod_extension.TABLE,
+    activity.TABLE,
+    STRESS_CSV,
+    matched.CSV,
     PAGE.with_name("TraceGuard_results.html"),
     PAGE.with_name("TraceGuard_demo.html"),
 )
@@ -59,6 +64,15 @@ reprod_extension.csv есть строка на каждый из 89 журна�
 Источник — A. Gehani и соавторы, REPROD, 2023, CC BY 4.0.
 https://doi.org/10.5281/zenodo.8123115
 https://creativecommons.org/licenses/by/4.0/
+
+В разделе «Порядок операций» показано, что меняется, если запись
+происходит после переименования. Сравните время первого сигнала
+на шести уже известных журналах. Время дано по записи.
+В списке проверок Windows переключайте наборы и формат строк.
+Выберите правило или дерево и сравните решения с лесом на тех же запусках.
+Таблицы activity_sessions.csv, activity_stress.csv и activity_matched.csv
+содержат по одному решению на процесс для каждого метода.
+Переобученный лес оценивается только в третьей таблице.
 
 В разделе «Windows API» сравните результаты после 20, 50 и 100 вызовов.
 Это классификация ранее опубликованных числовых записей.
@@ -132,6 +146,80 @@ def follow_up():
     return dict(groups=groups, records=rows, paired=data["paired"], transfer=extra["overall"])
 
 
+def activity_decisions(phases):
+    """Count disagreements within each run. Marginal accuracies cannot recover these counts."""
+
+    def read(path):
+        with path.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        require(len({(r["session"], r["job"]) for r in rows}) == len(rows), "Repeated activity process")
+        return rows
+
+    matched_rows = read(matched.CSV)
+    groups = dict(first=read(activity.TABLE), stress=read(STRESS_CSV), matched=matched_rows)
+    for key, flag in (("uniform", "0"), ("variable", "1")):
+        groups[key] = [r for r in matched_rows if r["variable"] == flag]
+    pairs = {}
+    for key, rows in groups.items():
+        stats = phases[key]
+        correct = {}
+        for method in ("forest", "peak", "volume", "tree2"):
+            require(all(r[k] in ("0", "1") for r in rows for k in ("loss", method)), "Invalid activity label")
+            correct[method] = [r[method] == r["loss"] for r in rows]
+            for label, good, bad in (("1", "tp", "fn"), ("0", "tn", "fp")):
+                outcomes = [ok for r, ok in zip(rows, correct[method]) if r["loss"] == label]
+                require(
+                    (outcomes.count(True), outcomes.count(False))
+                    == (stats[method][good], stats[method][bad]),
+                    "Activity table and summary disagree",
+                )
+        forest = correct.pop("forest")
+        pairs[key] = {}
+        for method, other in correct.items():
+            shared = sum(x and y for x, y in zip(forest, other))
+            pairs[key][method] = dict(
+                both=shared,
+                forest=sum(forest) - shared,
+                other=sum(other) - shared,
+                neither=len(rows) - sum(forest) - sum(other) + shared,
+            )
+    return pairs
+
+
+def activity_overview():
+    base, final = load(activity.RESULTS), load(matched.SUMMARY)
+    old, new = base["reused_logs"], final["reused_logs"]
+    logs = []
+    require(len(old["records"]) == len(new["records"]) == old["logs"], "Missing activity logs")
+    for r, s in zip(old["records"], new["records"]):
+        require(r["member"] == s["member"] and r["windows"] == s["windows"], "Activity logs differ")
+        require((r["combined"] is None) == (s["combined"] is None), "Inconsistent log attribution")
+        if r["windows"]:
+            logs.append(
+                dict(
+                    member=r["member"],
+                    windows=r["windows"],
+                    first={**r["first"], "mixed": s["first"].get("forest")},
+                )
+            )
+    phases = dict(
+        first=base["overall"],
+        stress=base["followup"]["overall"],
+        matched=final["overall"],
+        **final["by_format"],
+    )
+    return dict(
+        logs=logs,
+        known=old["known"],
+        unknown=old["unknown"],
+        original=old["original_alerts"],
+        both=old["combined_alerts"]["forest"],
+        switches=final["uniform_to_variable"],
+        phases=phases,
+        decisions=activity_decisions(phases),
+    )
+
+
 def render():
     data = load(RESULT)
     reports = load(exports.RESULTS)
@@ -143,6 +231,7 @@ def render():
         context=context_traces(),
         real=load(REPROD_RESULTS),
         follow=follow_up(),
+        activity=activity_overview(),
         benign=load(benign.RESULTS)["overall"],
         exports={k: reports[k] for k in ("overall", "tasks", "post_hoc")},
         api=load(API_RESULTS)["summary"],

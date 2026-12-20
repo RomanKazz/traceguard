@@ -286,3 +286,51 @@ class PairedFormatting(unittest.TestCase):
         case["scores"][0][4] += 0.01
         with self.assertRaises(ValueError):
             study.samples(session, "matched", 1, self.model)
+
+
+class PublicActivityComparison(unittest.TestCase):
+    def test_decisions_are_paired_by_process_and_partitioned_by_format(self):
+        from traceguard.early.page import activity_overview
+
+        data = activity_overview()
+        self.assertEqual(
+            (data["known"], data["unknown"], data["original"], data["both"]), (30, [247], 16, 22)
+        )
+        self.assertEqual(sum(log["windows"] for log in data["logs"]), 143425)
+        self.assertIsNone(next(log for log in data["logs"] if log["member"] == 162)["first"]["mixed"])
+        decisions = data["decisions"]
+        self.assertEqual(decisions["matched"]["peak"], dict(both=76, forest=21, other=12, neither=19))
+        for key in ("peak", "volume", "tree2"):
+            for name in ("first", "stress", "matched"):
+                self.assertEqual(sum(decisions[name][key].values()), 128)
+            for outcome, total in decisions["matched"][key].items():
+                self.assertEqual(total, sum(decisions[fmt][key][outcome] for fmt in ("uniform", "variable")))
+
+    def test_wrong_aggregate_cannot_be_mixed_with_the_published_decisions(self):
+        from traceguard.early.page import activity_decisions, activity_overview
+
+        phases = activity_overview()["phases"]
+        phases["variable"]["peak"]["fp"] += 1
+        with self.assertRaisesRegex(ValueError, "summary disagree"):
+            activity_decisions(phases)
+
+    def test_repeated_process_and_missing_vote_in_downloadable_csv(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from traceguard.early import page
+
+        with TemporaryDirectory() as d:
+            path = Path(d) / "changed.csv"
+            with page.STRESS_CSV.open(encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            for bad, reason in (
+                ([*rows, rows[0]], "Repeated activity"),
+                ([dict(rows[0], peak=""), *rows[1:]], "Invalid activity"),
+            ):
+                with path.open("w", encoding="utf-8", newline="") as out:
+                    writer = csv.DictWriter(out, fieldnames=rows[0].keys())
+                    writer.writeheader()
+                    writer.writerows(bad)
+                with patch.object(page, "STRESS_CSV", path), self.assertRaisesRegex(ValueError, reason):
+                    page.activity_overview()

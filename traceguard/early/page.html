@@ -102,8 +102,31 @@ footer a{color:var(--green)}
 }
 @media(max-width:735px){.paircards{grid-template-columns:1fr;gap:12px}.paircards article{padding:15px}.slider{display:block}.slider input{width:100%;margin-top:6px}.row label{min-width:0;max-width:100%}.paircards .topline{font-size:15px}.paircards h4{font-size:17px}.paircards dl{font-size:14px}.paircards strong{font-size:19px}}
 @media print{body{font-size:13px}header,.choice,select,footer{display:none}section{break-inside:avoid;padding:18px 0}h1{font-size:30px}h2{font-size:23px}*{print-color-adjust:exact}}
+nav{gap:18px}
+#activity .row{justify-content:flex-start}
+#activity h3{margin-top:32px}
+#activity .table{margin-top:14px}
+#activity select{max-width:min(100%,85vw)}
+#activity .short-name{display:none}
+#activity .readout{margin-bottom:15px}
+#activity .readout div:nth-child(2){border-color:var(--gold)}
+#activity .readout div:last-child{border-color:#94a7a9}
+.sequence{display:grid;gap:3px;height:23px;margin-bottom:16px}
+.sequence i{background:var(--teal)}
+.sequence i.later{background:var(--gold)}
+.sequence i.missed{background:#c3d2d3}
+#move-quality td:last-child{background-image:linear-gradient(to right,#08786518 var(--rate),transparent var(--rate))}
+#move-quality td:nth-child(3){color:#8f4615}
+@media(max-width:680px){
+ #activity .short-name{display:inline}
+ #activity .long-name{display:none}
+ #activity th,#activity td{font-size:clamp(12.5px,3.55vw,15px);padding:10px 3px}
+ #activity .sequence{gap:2px;height:17px}
+ #move-quality td:first-child{width:37%}
+ #activity table{min-width:0}
+}
 </style>
-<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Новые сценарии</a><a href="#exports">Экспорт</a><a href="#reprod">REPROD</a><a href="#api">Windows API</a></nav></div></header>
+<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Новые сценарии</a><a href="#exports">Экспорт</a><a href="#reprod">REPROD</a><a href="#activity">Порядок операций</a><a href="#api">Windows API</a></nav></div></header>
 <main class="wrap">
 <section id="files">
 <p class="kicker" id="kicker"></p>
@@ -206,6 +229,42 @@ footer a{color:var(--green)}
 <p>В журнале 180 новый лес и правило заметили активность, которую пропустил исходный лес. В журнале 394 у трёх экземпляров наблюдаемого процесса не было успешных переименований. Без них оценка не начинается.</p>
 </details>
 <p class="small">Расчёты выполнены по данным A. Gehani и соавторов, <a href="https://doi.org/10.5281/zenodo.8123115">REPROD</a>, 2023, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/RomanKazz/traceguard/blob/main/docs/reprod.md">Методика и команды проверки</a>.</p>
+</section>
+<section id="activity">
+<p class="kicker">Дополнительная проверка · те же журналы REPROD</p>
+<h2>Если файл сначала переименовали</h2>
+<p>Изначально детектор ждал записи и последующего переименования. В шести пропущенных журналах процесс сначала переименовывал файл, затем записывал данные по новому пути. Я добавил этот вариант и повторил расчёт. Эти же журналы подсказали идею, поэтому результат требует независимой проверки.</p>
+<div id="move-counts" class="readout"></div>
+<div class="sequence" id="move-parts" aria-hidden="true"></div>
+<p class="small" id="move-total"></p>
+<div class="row"><label for="move-log">Первый сигнал по новому пути</label><select id="move-log"></select></div>
+<div class="table" role="region" aria-label="Время первого сигнала по записи"><table>
+<thead><tr><th>Метод</th><th>Номер окна</th><th>Время, с</th></tr></thead><tbody id="move-time"></tbody>
+</table></div>
+<p id="move-explain" class="small" aria-live="polite"></p>
+<h3>Ложные тревоги на обычных документах</h3>
+<p>Ранний сигнал полезен, только если он помогает отличать потерю данных от обычной конвертации. Я записал файловые операции в Windows и после каждого запуска проверил, сохранились ли идентификаторы всех строк.</p>
+<div class="row"><label for="move-phase">Серия Windows</label><select id="move-phase">
+<option value="first">Первый тест</option>
+<option value="stress">Строки разной длины</option>
+<option value="matched" selected>Парная проверка целиком</option>
+<option value="uniform">Только ровные отступы</option>
+<option value="variable">Только разные отступы</option>
+</select></div>
+<p id="move-description" class="small"></p>
+<div class="table" role="region" aria-label="Пропуски и ложные тревоги"><table>
+<thead><tr><th>Метод</th><th>Найдено</th><th>Ложных</th><th><span class="long-name">Сбал. точность</span><span class="short-name">БТ</span></th></tr></thead><tbody id="move-quality"></tbody>
+</table></div>
+<p class="takeaway" id="move-result" aria-live="polite"></p>
+<p class="small">Сбалансированная точность (БТ) усредняет доли верных ответов в двух классах. Правило по объёму учитывает все чтения, второе правило берёт крупнейшее чтение файла. Повторные запуски одного задания связаны между собой. Сигналы записывались без остановки процессов.</p>
+<div class="row"><label for="move-rival">С чем сравнить лес на тех же запусках</label><select id="move-rival">
+<option value="peak">Крупнейшее чтение</option>
+<option value="volume">Общий объём</option>
+<option value="tree2">Дерево глубины 2</option>
+</select></div>
+<p id="move-diff" aria-live="polite"></p>
+<details><summary>Как устроена парная проверка</summary><p id="move-design"></p>
+<p>Я обучил второй лес на первой обучающей серии и на опыте со строками разной длины. Для сравнения подходят только новые задания, которых не было в обучении. В каждой паре исходные значения совпадают, меняется только число пробелов. Все решения доступны в таблицах из архива демонстрации.</p></details>
 </section>
 <section id="api">
 <p class="kicker">Отдельное исследование · опубликованные последовательности Windows API</p>
@@ -325,9 +384,10 @@ function showLog(){
  const out=$('real-witness');
  if(!entry){out.textContent='В группе нет журналов.';return}
  const prefix='Экземпляров процесса — '+entry.processes+'. ';
+ const reversed=data.activity.logs.find(r=>r.member===entry.member);
  if(entry.status==='unattributed')out.textContent='Исходный процесс не найден. Результат неизвестен.';
  else if(entry.status==='incomplete')out.textContent=prefix+'Часть обязательных полей не подтверждена. Результат неизвестен.';
- else if(entry.status==='no_gate')out.textContent=prefix+'Не появилось ни одного подходящего окна. Все три метода остались без сигнала.';
+ else if(entry.status==='no_gate')out.textContent=prefix+'Не появилось ни одного подходящего окна. Все три метода остались без сигнала.'+(reversed?.first.forest?' В дополнительной проверке записи после переименования появился сигнал. См. раздел «Порядок операций».':'');
  else{
   const signals=coverageMethods.filter(([key])=>entry.alerts[key]).map(([,label])=>label);
   out.textContent=prefix+'Окон для оценки — '+val(entry.windows)+'. '+
@@ -399,6 +459,67 @@ for(const [i] of ctx.traces.entries())$('pair-session').add(new Option('№ '+(i
 const addText=(el,tag,text='',cls='')=>{
  const item=document.createElement(tag);item.textContent=text;item.className=cls;el.append(item);return item;
 };
+function setupActivity(){
+ const a=data.activity;
+ const methods=[['forest','Лес, 20 признаков'],['mixed','Лес после дообучения'],['tree2','Дерево глубины 2'],['volume','Общий объём'],['peak','Крупнейшее чтение']];
+ const counts=[[a.original,'Сначала запись'],[a.both-a.original,'Сначала переименование'],[a.known-a.both,'Без сигнала']];
+ const colors=['','later','missed'];
+ const strip=$('move-parts');strip.style.gridTemplateColumns='repeat('+a.known+',1fr)';
+ for(const [i,[num,label]] of counts.entries()){
+  const item=addText($('move-counts'),'div');
+  addText(item,'strong',String(num)); addText(item,'span',label);
+  for(let n=0;n<num;n++)addText(strip,'i','',colors[i])
+ }
+ $('move-total').textContent='Одна отметка соответствует одному журналу. Оба порядка вместе дали сигнал в '+a.both+' из '+a.known+' журналов с установленным процессом.'+a.unknown.map(n=>' Для журнала № '+n+' результат неизвестен.').join('');
+ const choice=$('move-log');
+ for(const item of a.logs)choice.add(new Option('Журнал № '+item.member,item.member));
+ function showTime(){
+  const item=a.logs.find(r=>r.member===Number(choice.value));
+  $('move-time').replaceChildren();
+  for(const [key,name] of methods){
+   const f=item.first[key];
+   row('move-time',[name,f?val(f.window):'Нет',f?val(f.ms_from_first_rename/1000,3):'—'],key==='forest');
+  }
+  $('move-explain').textContent='Всего окон оценки в журнале № '+item.member+' — '+val(item.windows)+'. Время отсчитано от первого учтённого переименования этого процесса по меткам журнала. Оно не включает задержку передачи события и реакции системы.'
+ }
+ const select=$('move-phase');
+ const descriptions={
+  first:'Восемь новых пар заданий. Каждую пару повторили восемь раз. Последняя пара сохраняет объём даже при замене одной строки дубликатом.',
+  stress:'Другие задания с переменной длиной полей. Этот набор позже вошёл в обучение второго леса, поэтому его оценка здесь исключена.',
+  matched:'Восемь новых заданий, 64 пары запусков. В паре менялось только число пробелов между полями.',
+  uniform:'Половина парной проверки. Все исходные строки содержат по пять пробелов между полями.',
+  variable:'Другая половина парной проверки. У тех же строк число пробелов меняется от нуля до десяти.'
+ };
+ const rival=$('move-rival');
+ function showDifferences(){
+  const d=a.decisions[select.value][rival.value],label=rival.value==='tree2'?'дерева':'правила';
+  const n=d.both+d.forest+d.other+d.neither;
+  $('move-diff').textContent='Оба метода верно оценили '+d.both+' из '+n+' запусков. Общих ошибок — '+d.neither+'. Верных ответов только у леса — '+d.forest+', только у '+label+' — '+d.other+'.';
+ }
+ rival.onchange=showDifferences;
+ function showQuality(){
+  showDifferences();
+  const phase=select.value,stats=a.phases[phase],f=stats.forest,g=stats.mixed;
+  $('move-description').textContent=descriptions[phase];
+  const body=$('move-quality');body.replaceChildren();
+  for(const [key,name] of methods){
+   const x=stats[key];if(!x)continue;
+   row('move-quality',[name,frac(x.tp,x.tp+x.fn),frac(x.fp,x.fp+x.tn),pct(x.balanced_accuracy)],key==='forest');
+   body.lastChild.lastChild.style.setProperty('--rate',100*x.balanced_accuracy+'%')
+  }
+  const msg={
+   first:'Лес и короткое дерево дали одинаковые решения. Лес распознал на '+(f.tp-stats.volume.tp)+' случаев больше, чем правило по общему объёму, при том же числе ложных тревог.',
+   stress:'В обычных конвертациях файлы стали уменьшаться в разной пропорции. Дерево подняло тревогу во всех обычных запусках, лес — в '+f.fp+' из '+(f.fp+f.tn)+'.',
+   matched:g?'После дообучения стало на '+(f.fp-g.fp)+' ложных тревог меньше. Одновременно лес пропустил ещё '+(f.tp-g.tp)+' случаев потери строк.':'',
+   uniform:'При одинаковом форматировании доля верных ответов первого леса выше. Сравните с теми же значениями при разных отступах.',
+   variable:g?'При разных отступах у дообученного леса на '+(f.fp-g.fp)+' ложных тревог меньше, но он заметил на '+(f.tp-g.tp)+' случаев потери данных меньше.':''
+  };
+  $('move-result').textContent=msg[phase]
+ }
+ $('move-design').textContent='При смене отступов первый лес поменял ответ в '+a.switches.forest.switched+' из 64 пар. После дообучения решение изменилось в '+a.switches.mixed.switched+' парах. В восьми запусках одну строку заменяли дубликатом. Все 20 признаков совпали с признаками корректной обработки тех же данных.';
+ choice.onchange=showTime; select.onchange=showQuality; showTime(); showQuality()
+}
+setupActivity();
 function displayPair(reset=false){
  const index=Number($('pair').value),slot=Number($('pair-session').value);
  const jobs=ctx.pairs[index].map(name=>ctx.traces[slot][name]),slider=$('pair-step');
