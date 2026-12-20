@@ -121,6 +121,33 @@ def check_trial(folder, phase, slot, previous=None):
     return session
 
 
+def run_guest(phase, slot, token):
+    """Run only the predefined, bounded workloads in the local test guest."""
+    require(
+        phase in ("train", "test", "benign")
+        and type(slot) is int
+        and 1 <= slot <= 12
+        and uuid.UUID(token).hex == token,
+        "Unexpected guest job",
+    )
+    relative = ROOT.relative_to(Path.home())
+    require("'" not in str(relative), "Unexpected character in shared path")
+    unc = "\\\\Mac\\Home\\" + str(relative).replace("/", "\\")
+    command = rf"""
+$ErrorActionPreference='Stop'
+$ProgressPreference='SilentlyContinue'
+$env:DOTNET_ROOT='C:\TraceGuardLab\dotnet'
+$env:PATH="$env:DOTNET_ROOT;$env:PATH"
+$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
+& '{unc}\scripts\windows\Demo-Context.ps1' -RunId {token} -Phase {phase} -Slot {slot} -ExportStudy
+"""
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/windows/Run-ProjectCommand.py"), command],
+        check=True,
+        timeout=140,
+    )
+
+
 def collect(phase, single=False):
     require(phase in ("train", "test"), "Unsupported phase")
     OUTPUT.mkdir(exist_ok=True)
@@ -144,30 +171,15 @@ def collect(phase, single=False):
         start > PLAN_DATA[phase + "_sessions"] or not (DEV if phase == "train" else TEST).exists(),
         "Published series already exists. Run Demo-Context.ps1 for a new independent demonstration",
     )
-    relative = ROOT.relative_to(Path.home())
-    require("'" not in str(relative), "Unexpected character in shared path")
-    unc = "\\\\Mac\\Home\\" + str(relative).replace("/", "\\")
     for slot in range(start, PLAN_DATA[phase + "_sessions"] + 1):
         token = uuid.uuid4().hex
         attempt = dict(id=token, phase=phase, slot=slot, status="interrupted")
         state["attempts"].append(attempt)
         atomic_json(LOG, state)
         print(f"Starting {phase} slot {slot}", flush=True)
-        command = rf"""
-$ErrorActionPreference='Stop'
-$ProgressPreference='SilentlyContinue'
-$env:DOTNET_ROOT='C:\TraceGuardLab\dotnet'
-$env:PATH="$env:DOTNET_ROOT;$env:PATH"
-$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
-& '{unc}\scripts\windows\Demo-Context.ps1' -RunId {token} -Phase {phase} -Slot {slot} -ExportStudy
-"""
         folder = OUTPUT / token
         try:
-            subprocess.run(
-                [sys.executable, str(ROOT / "scripts/windows/Run-ProjectCommand.py"), command],
-                check=True,
-                timeout=140,
-            )
+            run_guest(phase, slot, token)
             session = check_trial(folder, phase, slot, first)
             if first is None:
                 first = load(folder / "cases.json")

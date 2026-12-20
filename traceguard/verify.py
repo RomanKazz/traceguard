@@ -123,6 +123,8 @@ def main():
     check_early_page()
     from .context.__main__ import check as check_context
     check_context(retrain=True, local=True)
+    from .context.benign import report as check_benign
+    check_benign(local=True)
     check_page()
     print('Проверка завершена успешно')
     return 0

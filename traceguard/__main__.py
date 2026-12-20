@@ -29,12 +29,14 @@ def main(argv=None) -> int:
     if args.command == "check":
         from .early.public import check
         from .context.__main__ import check as context_check
+        from .context.benign import report as benign_check
         from .api_validation import check as api_check
         from .reprod import check as external_check
 
         try:
             check(refit=args.refit, strict=args.exact)
             context_check(retrain=args.refit, strict=args.exact)
+            benign_check()
             api_check()
             external_check()
         except (ValueError, KeyError, TypeError, IndexError, OSError, ImportError) as exc:

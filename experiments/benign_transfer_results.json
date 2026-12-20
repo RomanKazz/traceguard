@@ -1,0 +1,285 @@
+{
+  "plan_sha256": "86aa486399d0c19a5795986fc103b0de02ecd996f835ea5e2a80405aa3dbc52f",
+  "events_sha256": "8aa66de94806e90c77dc8f2d079ba604fa1135ecfa52404f3039fdb7649f2d00",
+  "sessions": 8,
+  "lost": 0,
+  "watcher_errors": 0,
+  "overall": {
+    "processes": 88,
+    "observed_events": 9610,
+    "no_attributed_write": 16,
+    "scored": 32,
+    "windows": 448,
+    "false_alerts": {
+      "previous": 0,
+      "forest": 24,
+      "volume": 24
+    }
+  },
+  "groups": {
+    "native": {
+      "processes": 56,
+      "observed_events": 1210,
+      "no_attributed_write": 16,
+      "scored": 0,
+      "windows": 0,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "conversions": {
+      "processes": 32,
+      "observed_events": 8400,
+      "no_attributed_write": 0,
+      "scored": 32,
+      "windows": 448,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 24,
+        "volume": 24
+      }
+    }
+  },
+  "by_job": {
+    "robocopy_copy": {
+      "processes": 8,
+      "observed_events": 240,
+      "no_attributed_write": 8,
+      "scored": 0,
+      "windows": 0,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "tar_create": {
+      "processes": 8,
+      "observed_events": 234,
+      "no_attributed_write": 0,
+      "scored": 0,
+      "windows": 0,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "tar_extract": {
+      "processes": 8,
+      "observed_events": 272,
+      "no_attributed_write": 0,
+      "scored": 0,
+      "windows": 0,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "xcopy": {
+      "processes": 8,
+      "observed_events": 240,
+      "no_attributed_write": 8,
+      "scored": 0,
+      "windows": 0,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "sort": {
+      "processes": 8,
+      "observed_events": 24,
+      "no_attributed_write": 0,
+      "scored": 0,
+      "windows": 0,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "makecab": {
+      "processes": 8,
+      "observed_events": 56,
+      "no_attributed_write": 0,
+      "scored": 0,
+      "windows": 0,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "expand": {
+      "processes": 8,
+      "observed_events": 144,
+      "no_attributed_write": 0,
+      "scored": 0,
+      "windows": 0,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "csv_atomic": {
+      "processes": 8,
+      "observed_events": 3360,
+      "no_attributed_write": 0,
+      "scored": 8,
+      "windows": 112,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 0,
+        "volume": 0
+      }
+    },
+    "csv_staging": {
+      "processes": 8,
+      "observed_events": 3360,
+      "no_attributed_write": 0,
+      "scored": 8,
+      "windows": 112,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 8,
+        "volume": 8
+      }
+    },
+    "json_compact": {
+      "processes": 8,
+      "observed_events": 840,
+      "no_attributed_write": 0,
+      "scored": 8,
+      "windows": 112,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 8,
+        "volume": 8
+      }
+    },
+    "utf8_export": {
+      "processes": 8,
+      "observed_events": 840,
+      "no_attributed_write": 0,
+      "scored": 8,
+      "windows": 112,
+      "false_alerts": {
+        "previous": 0,
+        "forest": 8,
+        "volume": 8
+      }
+    }
+  },
+  "alerts_by_session": [
+    {
+      "previous": [],
+      "forest": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ],
+      "volume": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ]
+    },
+    {
+      "previous": [],
+      "forest": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ],
+      "volume": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ]
+    },
+    {
+      "previous": [],
+      "forest": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ],
+      "volume": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ]
+    },
+    {
+      "previous": [],
+      "forest": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ],
+      "volume": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ]
+    },
+    {
+      "previous": [],
+      "forest": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ],
+      "volume": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ]
+    },
+    {
+      "previous": [],
+      "forest": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ],
+      "volume": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ]
+    },
+    {
+      "previous": [],
+      "forest": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ],
+      "volume": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ]
+    },
+    {
+      "previous": [],
+      "forest": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ],
+      "volume": [
+        "csv_staging",
+        "json_compact",
+        "utf8_export"
+      ]
+    }
+  ]
+}

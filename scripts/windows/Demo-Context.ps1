@@ -3,7 +3,7 @@
 # Bounded ETW observation. No process intervention or user-supplied documents.
 [CmdletBinding()]
 param(
-    [ValidateSet('demo','smoke','train','test')][string]$Phase = 'demo',
+    [ValidateSet('demo','smoke','train','test','benign')][string]$Phase = 'demo',
     [ValidateRange(1,12)][int]$Slot = 1,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
     [switch]$ExportStudy
@@ -12,13 +12,19 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $planPath = "$project\experiments\context.json"
 $plan = Get-Content -Raw -LiteralPath $planPath | ConvertFrom-Json
-$scored = $Phase -in @('demo','test')
+$scored = $Phase -in @('demo','test','benign')
 if ($Phase -eq 'train' -and $Slot -gt $plan.train_sessions) { throw 'Development slot outside plan' }
 switch ($Phase) {
     'train' { $jobs = $plan.train }
     'test'  { $jobs = $plan.test }
     'smoke' { $jobs = @($plan.train[0],$plan.train[3]) }
     'demo'  { $jobs = @($plan.test[0],$plan.test[2],$plan.test[-1]) }
+    'benign' {
+        $jobs = @()
+        $challenge = "$project\experiments\benign_transfer.json"
+        $controls = Get-Content -Raw -LiteralPath $challenge | ConvertFrom-Json
+        if ($Slot -gt $controls.sessions) { throw 'Control slot outside plan' }
+    }
 }
 $draft = @()
 for ($i=0; $i -lt $jobs.Count; $i++) {
@@ -60,7 +66,15 @@ if ($scored) {
     }
     $mode = '--context-demo'
 }
-foreach ($name in @('LiveAi','ContextFixtures')) {
+$build = @('LiveAi','ContextFixtures')
+if ($Phase -eq 'benign') {
+    if ((Get-FileDigest "$project\experiments\context_freeze.json") -cne $controls.freeze_sha256) {
+        throw 'Control study requires the original frozen thresholds'
+    }
+    $build = @('LiveAi')
+    & "$PSScriptRoot\Context-Benign.ps1" -RunId $RunId -Slot $Slot -Action Prepare
+}
+foreach ($name in $build) {
     & $dotnet build "$project\collectors\TraceGuard.$name" -c Release -o "$output\$name" --nologo -v:q
     if ($LASTEXITCODE -ne 0) { throw "Cannot build $name" }
 }
@@ -87,6 +101,9 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Fixture failed: $name" }
         Get-Content -Raw -LiteralPath "$output\$name.json" | ConvertFrom-Json
     }
+    if ($Phase -eq 'benign') {
+        $cases = @(& "$PSScriptRoot\Context-Benign.ps1" -RunId $RunId -Slot $Slot -Action Run)
+    }
 } finally {
     if (!$collector.HasExited) {
         Start-Sleep -Milliseconds 1000
@@ -103,12 +120,19 @@ if ($info.events_lost -ne 0 -or $info.session_still_active -or $info.failure -or
 $record = [ordered]@{
     phase=$Phase; slot=$Slot; cases=$cases; plan=(Get-FileDigest $planPath)
     collector=(Get-FileDigest "$output\LiveAi\TraceGuard.LiveAi.dll")
-    fixture=(Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll")
-    powershell=(Get-FileDigest "$PSScriptRoot\Context-TextJob.ps1")
+}
+if ($Phase -eq 'benign') {
+    $record.plan = Get-FileDigest $challenge
+    $record.fixture = Get-FileDigest "$PSScriptRoot\Live-NativeWorkloads.ps1"
+    $record.powershell = Get-FileDigest "$PSScriptRoot\Context-Benign.ps1"
+} else {
+    $record.fixture = Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll"
+    $record.powershell = Get-FileDigest "$PSScriptRoot\Context-TextJob.ps1"
 }
 [IO.File]::WriteAllText("$output\cases.json",($record | ConvertTo-Json -Compress -Depth 5))
 if ($ExportStudy) {
-    $share = "$project\recordings\context-v1\$RunId"
+    $group = if ($Phase -eq 'benign') { 'benign-transfer-v1' } else { 'context-v1' }
+    $share = "$project\recordings\$group\$RunId"
     New-Item -Type Directory -Path $share | Out-Null
     foreach ($file in @('cases.json','collector-summary.json','collector-resources.json','early-decisions.jsonl','early-publication.json','context-events.jsonl')) {
         Copy-Item -LiteralPath "$output\$file" -Destination "$share\$file"
