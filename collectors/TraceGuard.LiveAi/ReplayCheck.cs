@@ -46,6 +46,7 @@ static class ReplayCheck {
         CheckContext(directory, "export", "export_events.jsonl", "export_results.json");
         CheckRecordedInputs(directory, forest, extended: false);
         CheckRecordedInputs(directory, forest, extended: true);
+        ActivityCheck.Run(directory);
     }
 
     static void CheckContext(string directory, string modelName, string data, string resultFile) {

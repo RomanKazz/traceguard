@@ -43,6 +43,8 @@ def main(argv=None) -> int:
             api_check()
             external_check()
             reprod_extension.extra_check(reprod_extension.check())
+            from .activity.__main__ import check as activity_check
+            activity_check(retrain=args.refit, strict=args.exact)
         except (ValueError, KeyError, TypeError, IndexError, OSError, ImportError) as exc:
             print("Ошибка проверки. " + str(exc), file=sys.stderr)
             return 1

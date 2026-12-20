@@ -8,12 +8,13 @@ from .report import publish
 def check(retrain=False, strict=False, local=False, *, write=False):
     data = publish(not write, retrain=retrain, strict=strict, local=local)
     summary = data["reused_logs"]
-    print(f"Запись после переименования. {data['test']['processes']} контрольных запусков ETW.")
-    print("Метод            TP    FP    FN    TN    Сбалансированная точность")
-    for key, r in data["overall"].items():
-        print(
-            f"{key:14s} {r['tp']:4d}  {r['fp']:4d}  {r['fn']:4d}  {r['tn']:4d}    {r['balanced_accuracy']:.2%}"
-        )
+    for title, part in (("Основная проверка", data), ("Строки разной длины", data["followup"])):
+        print(f"Запись после переименования. {title}, {part['test']['processes']} запусков ETW.")
+        print("Метод            TP    FP    FN    TN    Сбалансированная точность")
+        for key, r in part["overall"].items():
+            print(
+                f"{key:14s} {r['tp']:4d}  {r['fp']:4d}  {r['fn']:4d}  {r['tn']:4d}    {r['balanced_accuracy']:.2%}"
+            )
     print(
         f"Повторный анализ тех же журналов REPROD. Из {summary['known']} с установленным процессом "
         f"сигнал дали {summary['original_alerts']}, с учётом обоих порядков — "

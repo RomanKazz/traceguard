@@ -5,10 +5,11 @@ import csv
 import hashlib
 import io
 import json
+import struct
 
 from . import archive
-from .study import RULES, LEARNED, TRANSFER, corpus, frozen, scores
-from .window import DATA, SPEC, PLAN, MODEL, FREEZE, TRAIN, TEST, RESULTS, replay
+from .study import RULES, LEARNED, TRANSFER, corpus, frozen, followup, scores
+from .window import DATA, SPEC, PLAN, MODEL, FREEZE, TRAIN, TEST, RESULTS, FOLLOW, STRESS, PATHS, replay
 from ..collection_v2 import digest
 from ..context.evidence import evaluate
 from ..context.features import TEST as PRIOR_TEST, replay as forward
@@ -38,18 +39,22 @@ def scorer(model, lock):
 
 
 def decision(c, classify, original):
-    first = None
+    live = ("forest", "tree2") if c["stress"] else ("forest",)
+    first = {}
     alerts = {k: 0 for k in METHODS}
     for w in c["windows"]:
         decisions = classify(w["x"])
         require(decisions["forest"] is w["alert"], "Different online and offline decisions")
+        if c["stress"]:
+            require(decisions["tree2"] is w["tree"], "Different online and offline tree decisions")
         for key in METHODS:
             alerts[key] |= int(decisions[key])
-        if first is None and w["alert"]:
-            first = w["when"]
+        for key in live:
+            if decisions[key]:
+                first.setdefault(key, w["when"])
     prior = int(any(map(original, c["legacy"])))
     slot, group = c["session"], c["group"]
-    return dict(
+    result = dict(
         session=slot,
         job=c["job"],
         loss=c["y"],
@@ -60,9 +65,11 @@ def decision(c, classify, original):
         eligible=int(bool(c["windows"])),
         **alerts,
         combined=prior | alerts["forest"],
-        forest_timely=int(first is not None and first < c["end"]),
-        forest_ms=round(1000 * first / c["frequency"], 5) if first is not None else None,
     )
+    for key in live:
+        result[key + "_timely"] = int(key in first and first[key] < c["end"])
+        result[key + "_ms"] = round(1000 * first[key] / c["frequency"], 5) if key in first else None
+    return result
 
 
 def paired(rows):
@@ -77,7 +84,7 @@ def paired(rows):
     }
 
 
-def ambiguity(cases):
+def ambiguity(cases, tasks):
     groups = defaultdict(Counter)
     paired = defaultdict(dict)
     for c in cases:
@@ -91,13 +98,18 @@ def ambiguity(cases):
         accuracy_ceiling=round(1 - minimum / len(cases), 8),
         equal_pairs={
             job: sum(pair[0] == pair[1] for (_, g), pair in paired.items() if g == i)
-            for i, job in enumerate(SPEC["test"])
+            for i, job in enumerate(tasks)
         },
     )
 
 
 def collection(path, cases):
     sessions = [json.loads(line) for line in path.read_bytes().splitlines()]
+    # A portable check on *all* model inputs, including the unscored training series.
+    inputs = hashlib.sha256()
+    for c in sorted(cases, key=lambda c: (c["session"], c["job"])):
+        for w in c["windows"]:
+            inputs.update(struct.pack("<20f", *w["x"]))
     aux = {}
     for i, name in enumerate(SPEC["events"][5:]):
         aux[name] = dict(
@@ -117,6 +129,7 @@ def collection(path, cases):
         documents=sum(c["proof"]["count"] for s in sessions for c in s["cases"].values()),
         original_windows=sum(len(c["legacy"]) for c in cases),
         decisions=sum(len(c["windows"]) for c in cases),
+        inputs_sha256=inputs.hexdigest(),
         ancillary=aux,
     )
 
@@ -158,15 +171,22 @@ def examined(row, ref, classify):
     active = ref["status"] == "scored"
     counts = Counter()
     first = {}
-    bits = bytearray()
+    bits, tree = bytearray(), bytearray()
     for instance, part in enumerate(row["instances"]):
-        for index, v in part["windows"]:
+        for (index, v), tick in zip(part["windows"], part["elapsed"]):
             decisions = classify(v)
             bits.append(decisions["forest"])
+            tree.append(decisions["tree2"])
             for name, hit in decisions.items():
                 if hit:
                     counts[name] += 1
-                    first.setdefault(name, [instance, index, len(bits)])
+                    if name not in first:
+                        first[name] = dict(
+                            instance=instance,
+                            event=index,
+                            window=len(bits),
+                            ms_from_first_rename=round(tick * 1000 / archive.FREQUENCY, 4),
+                        )
     return dict(
         member=row["member"],
         instances=len(row["instances"]),
@@ -176,6 +196,7 @@ def examined(row, ref, classify):
         positive_windows={k: counts[k] for k in METHODS},
         first=first,
         decision_sha256=hashlib.sha256(bits).hexdigest(),
+        tree_sha256=hashlib.sha256(tree).hexdigest(),
         combined=None if old is None else old or bool(counts["forest"]),
     )
 
@@ -199,72 +220,113 @@ def historical(classify):
     )
 
 
-def generate(model, lock, train, test):
-    training, held = collection(TRAIN, train), collection(TEST, test)
-    require(
-        training["build"] == held["build"]
-        and lock["processes"] == len(train)
-        and lock["folds"] == len(SPEC["train"])
-        and not set(SPEC["test"]) & set(SPEC["train"]),
-        "Inputs or study design changed",
-    )
-    classify, original = scorer(model, lock)
-    rows = [decision(c, classify, original) for c in test]
+def process_results(path, cases, tasks, classify, original):
+    rows = [decision(c, classify, original) for c in cases]
+    live = ("forest", "tree2") if path == STRESS else ("forest",)
     methods = ("original", "eligible", *METHODS, "combined")
-    overall = {name: rates(rows, name) for name in methods}
     by_task = {}
-    for i, job in enumerate(SPEC["test"]):
-        group = [r for r, c in zip(rows, test) if c["group"] == i]
+    for i, job in enumerate(tasks):
+        group = [r for r, c in zip(rows, cases) if c["group"] == i]
         by_task[job] = {k: [sum(r[k] for r in group if r["loss"] == y) for y in (1, 0)] for k in methods}
     by_pause = {
-        str(gap): rates([r for r in rows if r["pause_ms"] == gap], "forest") for gap in SPEC["gap_ms"]
+        str(gap): {k: rates([r for r in rows if r["pause_ms"] == gap], k, live=live) for k in live}
+        for gap in SPEC["gap_ms"]
     }
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
+    summary = dict(
+        test=collection(path, cases),
+        overall={k: rates(rows, k, live=live) for k in methods},
+        changes_to_forest=paired(rows),
+        by_task_tp_fp=by_task,
+        by_pause_ms=by_pause,
+        coincident_inputs=ambiguity(cases, tasks),
+    )
+    return summary, buf.getvalue()
+
+
+def diagnostics(model, lock, train, test, stress):
+    """Post hoc. Which processes visit the right branch? How sensitive is the forest to the last three inputs?"""
+    feature, split, *_ = lock["other"]["tree2"][0][0]
+    deltas = {}
+    for key, cases in (("train", train), ("test", test), ("stress", stress)):
+        right = [0, 0]
+        changed = [0, 0]
+        for c in cases:
+            values = (struct.unpack("<f", struct.pack("<f", w["x"][feature]))[0] for w in c["windows"])
+            right[c["y"]] += any(x > split for x in values)
+            if key != "train":
+                masked = any(
+                    evaluate(model["trees"], w["x"][:17] + [0] * 3) >= model["threshold"]
+                    for w in c["windows"]
+                )
+                changed[c["y"]] += masked != any(w["alert"] for w in c["windows"])
+        deltas[key] = dict(
+            right_by_class=right, changed_after_mask_by_class=None if key == "train" else changed
+        )
+    return dict(feature=model["names"][feature], threshold=split, processes=deltas)
+
+
+def generate(model, lock, train, test, stress):
+    classify, original = scorer(model, lock)
+    training = collection(TRAIN, train)
+    held, table = process_results(TEST, test, SPEC["test"], classify, original)
+    follow, second = process_results(STRESS, stress, followup()["stress"], classify, original)
+    require(
+        training["build"] == held["test"]["build"]
+        and lock["processes"] == len(train)
+        and lock["folds"] == len(SPEC["train"])
+        and not set(SPEC["test"]) & set(SPEC["train"]),
+        "Inputs or study design changed",
+    )
     paths = (
         PLAN,
         TRAIN,
         FREEZE,
         MODEL,
         TEST,
+        FOLLOW,
+        STRESS,
         TRANSFER,
         PRIOR_TEST,
         BENIGN,
         EXPORT,
         archive.VECTORS,
+        archive.CLOCK,
         archive.PREVIOUS,
     )
     result = dict(
         sha256={p.name: digest(p) for p in paths},
         train=training,
-        test=held,
-        overall=overall,
-        changes_to_forest=paired(rows),
-        by_task_tp_fp=by_task,
-        by_pause_ms=by_pause,
-        coincident_inputs=ambiguity(test),
+        **held,
+        followup=follow,
+        post_hoc=diagnostics(model, lock, train, test, stress),
         earlier_etw=controls(original),
         reused_logs=historical(classify),
     )
-    return result, buf.getvalue()
+    return result, table, second
 
 
 def publish(verify=True, *, retrain=False, strict=False, local=False):
     model, lock = frozen()
-    train, test = corpus("train"), corpus("test", model)
+    train, test, stress = corpus("train"), corpus("test", model), corpus("stress", model)
     if local:
         from .capture import published
 
-        for phase, path in (("train", TRAIN), ("test", TEST)):
+        for phase, path in PATHS.items():
             require(published(phase) == path.read_bytes(), "Local ETW evidence changed")
     if retrain or strict:
         from .study import refit
 
-        refit(model, lock, train, test, strict)
-    result, table = generate(model, lock, train, test)
-    for path, content in ((RESULTS, json.dumps(result, indent=2, allow_nan=False) + "\n"), (TABLE, table)):
+        refit(model, lock, train, test + stress, strict)
+    result, table, second = generate(model, lock, train, test, stress)
+    for path, content in (
+        (RESULTS, json.dumps(result, indent=2, allow_nan=False) + "\n"),
+        (TABLE, table),
+        (DATA / "activity_stress.csv", second),
+    ):
         if verify:
             require(path.read_bytes() == content.encode("utf-8"), f"Activity results differ: {path.name}")
         else:

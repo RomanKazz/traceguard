@@ -130,6 +130,8 @@ def main():
     from . import reprod, reprod_extension
     reprod.check()
     reprod_extension.extra_check(reprod_extension.check())
+    from .activity.__main__ import check as activity_check
+    activity_check(retrain=True, local=True)
     check_page()
     print('Проверка завершена успешно')
     return 0

@@ -8,7 +8,7 @@ using Microsoft.Diagnostics.Tracing;
 using Microsoft.Diagnostics.Tracing.Parsers;
 using Microsoft.Diagnostics.Tracing.Session;
 
-if (args.Length == 1 && args[0] == "--self-test") { ScopeFilter.Test(); return 0; }
+if (args.Length == 1 && args[0] == "--self-test") { ScopeFilter.Test(); ActivityCheck.Test(); return 0; }
 if (args.Length == 2 && args[0] == "--check-model") { ReplayCheck.Run(args[1]); return 0; }
 bool activity = args.Length>0 && args[^1] is "--activity-record" or "--activity-demo";
 bool scoreActivity = activity && args[^1]=="--activity-demo";

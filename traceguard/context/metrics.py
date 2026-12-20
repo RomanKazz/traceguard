@@ -58,7 +58,7 @@ def decision(c, frozen):
     return result
 
 
-def rates(rows, name):
+def rates(rows, name, *, live=LIVE):
     pos = [r for r in rows if r["loss"]]
     neg = [r for r in rows if not r["loss"]]
     tp, fp = sum(r[name] for r in pos), sum(r[name] for r in neg)
@@ -73,7 +73,7 @@ def rates(rows, name):
         precision=round(tp / (tp + fp), 8) if tp + fp else None,
         balanced_accuracy=round((tp / len(pos) + tn / len(neg)) / 2, 8),
     )
-    if name in LIVE:
+    if name in live:
         times = [r[name + "_ms"] for r in pos if r[name]]
         data.update(
             timely=sum(r[name + "_timely"] for r in pos),
