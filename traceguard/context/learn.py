@@ -14,7 +14,7 @@ LEARNED = ("name_forest", "tree2", "forest")
 CALIBRATED = ("volume", *LEARNED)
 
 
-def fit(cases):
+def fit(cases, *, prefixes=()):
     from sklearn.ensemble import RandomForestClassifier
     from sklearn.tree import DecisionTreeClassifier
 
@@ -43,6 +43,9 @@ def fit(cases):
         "tree2": [DecisionTreeClassifier(max_depth=2, **kwargs).fit(x, y, sample_weight=weights)],
         "forest": forest().fit(x, y, sample_weight=weights).estimators_,
     }
+    for width in prefixes:
+        require(0 < width < len(x[0]), "Invalid feature subset")
+        models[f"forest{width}"] = forest().fit([v[:width] for v in x], y, sample_weight=weights).estimators_
     return {k: tree_arrays(m) for k, m in models.items()}
 
 

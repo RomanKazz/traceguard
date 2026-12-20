@@ -177,18 +177,25 @@ def decode_event(reader, data, offset, header, aliases=None):
     return stamp + duration, code, path, target, count, flags
 
 
-def instance(reader, data, selected):
+def instance(reader, data, selected, *, activity=False):
     from procmon_parser.stream_logs_format import CommonEventStruct
 
     mapping = {}
     failures, aliases = Counter(), Counter()
     records = []
+    signals = []
 
     def key(name):
         return mapping.setdefault(name, len(mapping) + 1)
 
     for offset in selected:
         header = CommonEventStruct.unpack_from(data, offset)
+        if activity and header[8] == 0:
+            # Only successful process creation and registry mutation counts.
+            # No command line, registry key or value is decoded for this channel.
+            event = ACTIVITY_CODES.get((header[2], header[3]))
+            if event is not None:
+                signals.append([header[7] + header[6], event, 0, 0, 0, 0])
         try:
             row = decode_event(reader, data, offset, header, aliases)
         except (
@@ -208,11 +215,17 @@ def instance(reader, data, selected):
             records.append([t, op, key(src), key(dst) if dst else 0, count, flags])
     if not unambiguous_targets(aliases, mapping, records):
         failures["26", "AmbiguousAlias"] += 1
+    if activity:
+        require(not failures, "Cannot replay an incomplete activity stream")
+        # A simultaneous ancillary event never precedes a file completion.
+        records.extend(signals)
     records.sort(key=lambda e: e[0])  # input order breaks ties
     if records:
         origin = records[0][0]
         for e in records:
             e[0] -= origin
+    if activity:
+        return records
     counts = Counter(r[1] for r in records)
     issues = [(int(k), error, v) for (k, error), v in sorted(failures.items())]
     windows = [] if failures else [[i, x, v] for i, x, v in replay(records, FREQUENCY)]
@@ -239,7 +252,10 @@ def offsets(table, count, begin, end):
         yield offset
 
 
-def extract(file, process_label):
+ACTIVITY_CODES = {(1, 1): 5, (2, 4): 6, (2, 9): 7, (2, 10): 7}
+
+
+def extract(file, process_label, *, activity=False):
     """Filter by the recorded process table index before decoding any event detail."""
     from procmon_parser.stream_logs_format import PMLStreamReader, CommonEventStruct
 
@@ -277,10 +293,10 @@ def extract(file, process_label):
                 )
             if idx in indices:
                 indices[idx].append(offset)
-        return [instance(reader, data, rows) for rows in indices.values()]
+        return [instance(reader, data, rows, activity=activity) for rows in indices.values()]
 
 
-def read_recording(path, *, expected_size=None, memory=False):
+def read_recording(path, *, expected_size=None, memory=False, activity=False):
     """Use one anonymous buffer. Larger recordings require an explicit size from the manifest."""
     with ZipFile(path) as archive:
         require(len(archive.infolist()) == 1, "Expected a single PML recording")
@@ -299,7 +315,7 @@ def read_recording(path, *, expected_size=None, memory=False):
             shutil.copyfileobj(source, temp, length=1048576)
             require(temp.tell() == item.file_size, "Truncated PML")
             temp.seek(0)
-            return extract(temp, process_label)
+            return extract(temp, process_label, activity=activity)
 
 
 def archive_digest(path):

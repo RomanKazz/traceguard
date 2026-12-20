@@ -3,6 +3,9 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 
+if (args.Length>0 && args[0]=="--migration" && OperatingSystem.IsWindows())
+    return Migration.Run(args);
+
 // Isolated text-conversion fixtures. Every source is generated here and used
 // once. No user-provided files or directories, discovery, or process control.
 if (!OperatingSystem.IsWindows() || args.Length != 5 || !Guid.TryParseExact(args[0], "N", out var run)

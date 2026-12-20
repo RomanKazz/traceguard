@@ -3,7 +3,7 @@
 # Bounded ETW observation. No process intervention or user-supplied documents.
 [CmdletBinding()]
 param(
-    [ValidateSet('demo','smoke','train','test','benign','exports')][string]$Phase = 'demo',
+    [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest')][string]$Phase = 'demo',
     [ValidateRange(1,12)][int]$Slot = 1,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
     [switch]$ExportStudy
@@ -12,7 +12,8 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $planPath = "$project\experiments\context.json"
 $plan = Get-Content -Raw -LiteralPath $planPath | ConvertFrom-Json
-$scored = $Phase -in @('demo','test','benign','exports')
+$activity = $Phase -like 'move*'
+$scored = $activity -or $Phase -in @('demo','test','benign','exports')
 if ($Phase -eq 'train' -and $Slot -gt $plan.train_sessions) { throw 'Development slot outside plan' }
 switch ($Phase) {
     'train' { $jobs = $plan.train }
@@ -33,6 +34,17 @@ switch ($Phase) {
     }
 }
 $draft = @()
+if ($activity) {
+    $challenge = "$project\experiments\activity.json"
+    $controls = Get-Content -Raw -LiteralPath $challenge | ConvertFrom-Json
+    if ($Slot -gt $controls.sessions) { throw 'Activity slot outside plan' }
+    $jobs = @()
+    $names = if ($Phase -in @('moveTest','moveDemo')) { $controls.test } else { $controls.train }
+    if ($Phase -in @('moveDemo','moveSmoke')) { $names = $names[0..2] }
+    foreach ($task in $names) {
+        foreach ($ending in @('_ok','_short')) { $draft += [pscustomobject]@{task=($task+$ending)} }
+    }
+}
 for ($i=0; $i -lt $jobs.Count; $i++) {
     $count = $plan.counts[($Slot + $i) % $plan.counts.Count]
     $pace = $plan.pace_ms[($Slot - 1 + 3*$i) % $plan.pace_ms.Count]
@@ -75,6 +87,21 @@ if ($scored) {
     $mode = '--context-demo'
 }
 $build = @('LiveAi','ContextFixtures')
+$activityHash = $null
+$options = @()
+if ($activity) {
+    $mode = '--activity-record'
+    $options = @('-p:EnableSourceControlManagerQueries=false','-p:IncludeSourceRevisionInInformationalVersion=false')
+    if ($Phase -in @('moveTest','moveDemo')) {
+        $held = Get-Content -Raw -LiteralPath "$project\experiments\activity_freeze.json" | ConvertFrom-Json
+        Copy-Item -LiteralPath "$project\experiments\activity_forest.json" -Destination "$output\activity-model.json"
+        $activityHash = Get-FileDigest "$output\activity-model.json"
+        if ($activityHash -cne $held.model_sha256 -or (Get-FileDigest $challenge) -cne $held.plan_sha256) {
+            throw 'Unexpected activity model or plan'
+        }
+        $mode = '--activity-demo'
+    }
+}
 if ($Phase -eq 'exports') { $build = @('LiveAi') }
 if ($Phase -eq 'benign') {
     if ((Get-FileDigest "$project\experiments\context_freeze.json") -cne $controls.freeze_sha256) {
@@ -84,8 +111,12 @@ if ($Phase -eq 'benign') {
     & "$PSScriptRoot\Context-Benign.ps1" -RunId $RunId -Slot $Slot -Action Prepare
 }
 foreach ($name in $build) {
-    & $dotnet build "$project\collectors\TraceGuard.$name" -c Release -o "$output\$name" --nologo -v:q
+    & $dotnet build "$project\collectors\TraceGuard.$name" -c Release -o "$output\$name" --nologo -v:q @options
     if ($LASTEXITCODE -ne 0) { throw "Cannot build $name" }
+}
+if ($activity) {
+    & "$output\ContextFixtures\TraceGuard.ContextFixtures.exe" --migration $RunId $Phase $Slot prepare
+    if ($LASTEXITCODE -ne 0) { throw 'Input generation failed' }
 }
 $seconds = 75
 $start = New-Object System.Diagnostics.ProcessStartInfo
@@ -102,7 +133,9 @@ try {
     $cases = foreach ($job in $draft) {
         if ($collector.HasExited) { throw 'Collector ended before the last job' }
         $name = $job.task
-        if ($name.StartsWith('ps_')) {
+        if ($activity) {
+            & "$output\ContextFixtures\TraceGuard.ContextFixtures.exe" --migration $RunId $Phase $Slot $name
+        } elseif ($name.StartsWith('ps_')) {
             & "$PSHOME\powershell.exe" -NoProfile -File "$PSScriptRoot\Context-TextJob.ps1" -RunId $RunId -Job $name -Seed $job.seed -Count $job.count -Delay $job.delay
         } else {
             & "$output\ContextFixtures\TraceGuard.ContextFixtures.exe" $RunId $name $job.seed $job.count $job.delay
@@ -133,7 +166,12 @@ $record = [ordered]@{
     phase=$Phase; slot=$Slot; cases=$cases; plan=(Get-FileDigest $planPath)
     collector=(Get-FileDigest "$output\LiveAi\TraceGuard.LiveAi.dll")
 }
-if ($Phase -eq 'benign') {
+if ($activity) {
+    if (!$info.activity_enabled -or $info.activity_forest -cne $activityHash) { throw 'Unexpected activity collector' }
+    $record.plan = Get-FileDigest $challenge
+    $record.fixture = Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll"
+    $record.powershell = Get-FileDigest $PSCommandPath
+} elseif ($Phase -eq 'benign') {
     $record.plan = Get-FileDigest $challenge
     $record.fixture = Get-FileDigest "$PSScriptRoot\Live-NativeWorkloads.ps1"
     $record.powershell = Get-FileDigest "$PSScriptRoot\Context-Benign.ps1"
@@ -147,11 +185,26 @@ if ($Phase -eq 'benign') {
 }
 [IO.File]::WriteAllText("$output\cases.json",($record | ConvertTo-Json -Compress -Depth 5))
 if ($ExportStudy) {
-    $group = if ($Phase -eq 'benign') { 'benign-transfer-v1' } elseif ($Phase -eq 'exports') { 'export-generalization-v1' } else { 'context-v1' }
+    $group = if ($activity) { 'activity-v1' } elseif ($Phase -eq 'benign') { 'benign-transfer-v1' } elseif ($Phase -eq 'exports') { 'export-generalization-v1' } else { 'context-v1' }
     $share = "$project\recordings\$group\$RunId"
     New-Item -Type Directory -Path $share | Out-Null
-    foreach ($file in @('cases.json','collector-summary.json','collector-resources.json','early-decisions.jsonl','early-publication.json','context-events.jsonl')) {
+    $files = @('cases.json','collector-summary.json','collector-resources.json','early-decisions.jsonl','early-publication.json','context-events.jsonl')
+    if ($activity) { $files += @('activity-events.jsonl','activity-decisions.jsonl','activity-publication.json') }
+    foreach ($file in $files) {
         Copy-Item -LiteralPath "$output\$file" -Destination "$share\$file"
+    }
+}
+if ($Phase -eq 'moveDemo') {
+    $rows = @(Get-Content -LiteralPath "$output\activity-decisions.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
+    $streams = @(Get-Content -LiteralPath "$output\activity-events.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
+    foreach ($case in $cases) {
+        $found = @($streams | Where-Object { $_.pid -eq $case.pid -and $_.start -le $case.begin -and
+                      $_.events[0][0] -ge $case.begin -and $_.events[0][0] -le $case.last })
+        if ($found.Count -ne 1) { throw 'Ambiguous activity instance' }
+        $scores = @($rows | Where-Object { $_.pid -eq $case.pid -and $_.start -eq $found[0].start })
+        [pscustomobject]@{task=$case.job; rows=$case.rows; retained=$case.retained; evaluations=$scores.Count;
+            alert=(@($scores | Where-Object { $_.alert }).Count -gt 0)
+        } | ConvertTo-Json -Compress
     }
 }
 if ($Phase -eq 'demo') {

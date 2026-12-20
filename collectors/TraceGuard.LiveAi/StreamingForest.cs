@@ -8,18 +8,19 @@ sealed class StreamingForest {
     readonly int width;
     public string Hash { get; }
     public double Threshold { get; }
-    public StreamingForest(string path, bool context = false) {
+    public StreamingForest(string path, bool context = false, bool activity = false) {
         var bytes = File.ReadAllBytes(path);
         if (bytes.Length > 2_000_000) throw new InvalidDataException("Model exceeds size limit");
         Hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         using var doc = JsonDocument.Parse(bytes);
         var model = doc.RootElement;
-        width = context ? PairContext.Names.Length : 17;
-        Threshold = context ? model.GetProperty("threshold").GetDouble() : .5;
+        var schema = activity ? MoveActivity.Names : context ? PairContext.Names : null;
+        width = schema?.Length ?? 17;
+        Threshold = schema!=null ? model.GetProperty("threshold").GetDouble() : .5;
         trees = model.GetProperty("trees").Deserialize<double[][][]>()!;
         var names = model.GetProperty("names").Deserialize<string[]>()!;
-        if (model.GetProperty("version").GetInt32() != (context ? 2 : 1) || names.Length!=width
-            || (context && !names.SequenceEqual(PairContext.Names))
+        if (model.GetProperty("version").GetInt32() != (activity ? 3 : context ? 2 : 1) || names.Length!=width
+            || (schema!=null && !names.SequenceEqual(schema))
             || !(Threshold > 0 && Threshold < 1) || trees.Length!=100)
             throw new InvalidDataException("Unknown forest schema");
         foreach (var tree in trees) {

@@ -1,0 +1,169 @@
+using System.Diagnostics;
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Win32;
+
+// A small batch import of generated text tables. The preparer exits before ETW starts.
+// Only this run's throwaway copies can be opened. No input path arguments or discovery.
+[SupportedOSPlatform("windows")]
+static class Migration {
+    const string Home = @"C:\TraceGuardLab";
+    static readonly string[] Train = ["lines","quote","header","units","checked","dedup","index","columns"];
+    static readonly string[] Test = ["tabs","markup","sorted","totals","verified","listing","split","same_size"];
+
+    static void Check(string path) {
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint)!=0)
+            throw new InvalidDataException("Unexpected link in the fixture directory");
+    }
+
+    static void Helper() {
+        var info = new ProcessStartInfo(Environment.ProcessPath!, "--migration ping") { UseShellExecute=false };
+        using var child=Process.Start(info)!;
+        if (!child.WaitForExit(5000) || child.ExitCode!=0)
+            throw new InvalidDataException("Helper failed");
+    }
+
+    static void Marker() {
+        // Only a new volatile test key. Remove this one value and this empty key on completion.
+        using var parent=Registry.CurrentUser.OpenSubKey("Software",true)!;
+        var name="TraceGuardFixture-"+Guid.NewGuid().ToString("N");
+        if (parent.OpenSubKey(name)!=null) throw new InvalidDataException("Unexpected marker key");
+        using (var key=parent.CreateSubKey(name,RegistryKeyPermissionCheck.ReadWriteSubTree,RegistryOptions.Volatile)) {
+            key.SetValue("Rows",1,RegistryValueKind.DWord);
+            key.DeleteValue("Rows");
+        }
+        parent.DeleteSubKey(name);
+    }
+
+    static string[] Original(Random random, string job) {
+        var n=random.Next(20,59);
+        var pad=job switch { "units" or "totals"=>10, "index" or "listing"=>5, "columns" or "tabs"=>3, _=>0 };
+        return Enumerable.Range(0,n).Select(i=>$"R{i:D4}{new string(' ',pad)},{random.Next(1000,10000):D4}").ToArray();
+    }
+
+    static string[] ConvertRows(string[] input, string job, bool full) {
+        var lines=input.Select(s=>s.Replace(" ","")).ToArray();
+        if (job=="sorted") Array.Reverse(lines);
+        if (!full) {
+            if (job=="same_size") lines[^1]=lines[^2];
+            else lines=lines[..(lines.Length/(job is "quote" or "columns" or "sorted" or "tabs" ? 2 : 4))];
+        }
+        return lines.Select(s=>job switch {
+            "lines" => s.Replace(',',';'),
+            "quote" => s[..5]+",\""+s[6..]+"\"",
+            "header" => s[..5]+",amount="+s[6..],
+            "units" => s,
+            "checked" => s.Replace(',',':'),
+            "dedup" => s.ToLowerInvariant(),
+            "index" => s[..5],
+            "columns" => s.Replace(',', '|'),
+            "tabs" => s.Replace(',', '\t'),
+            "markup" => s[..5]+"<v>"+s[6..]+"</v>",
+            "sorted" => s,
+            "totals" => s[..5]+"="+s[6..],
+            "verified" => s[..5]+";v="+s[6..],
+            "listing" => s[..5]+".",
+            "split" => s.Replace(",",", "),
+            "same_size" => s.Replace(',', ':'),
+            _ => throw new ArgumentException("Unknown report")
+        }).ToArray();
+    }
+
+    static byte[] Bytes(string[] lines) => Encoding.UTF8.GetBytes(string.Join('\n',lines)+"\n");
+
+    public static int Run(string[] args) {
+        if (args.Length==2 && args[1]=="ping") return 0;
+        if (args.Length!=5 || !Guid.TryParseExact(args[1],"N",out var token) ||
+            args[2] is not ("moveTrain" or "moveTest" or "moveDemo" or "moveSmoke") ||
+            !int.TryParse(args[3],out int slot) || slot is <1 or >8) return 2;
+        var root=Path.Combine(Home,"Protected",$"Demo-{token:N}");
+        var output=Path.Combine(Home,"Demos",token.ToString("N"));
+        foreach (var s in new[]{Home,Path.GetDirectoryName(root)!,root,Path.GetDirectoryName(output)!,output}) Check(s);
+        bool test=args[2] is "moveTest" or "moveDemo";
+        bool shortRun=args[2] is "moveDemo" or "moveSmoke";
+        string[] names=test ? Test : Train;
+        for (int group=0; group<(shortRun?3:names.Length); ++group) {
+            string job=names[group];
+            int[] counts=[12,16,24,16], gaps=[0,2,7,18];
+            int count=counts[(slot-1+group)%4], delay=gaps[(slot-1+3*group)%4];
+            int seed=2911+slot*100+group+(test?10000:0)+(shortRun?20000:0);
+            foreach (bool full in new[]{true,false}) {
+                var task=job+(full?"_ok":"_short");
+                bool prepare=args[4]=="prepare";
+                if (!prepare && task!=args[4]) continue;
+                var dir=Path.Combine(root,task);
+                var attachment=Path.Combine(dir,"session.txt");
+                var rng=new Random(seed);
+                var originals=Enumerable.Range(0,count).Select(i=>Original(rng,job)).ToArray();
+                string Input(int i) => Path.Combine(dir,$"batch-{i:D2}.txt");
+                string Target(int i) => group%2==0 ? Input(i)+".view" : Path.ChangeExtension(Input(i),".table");
+                if (prepare) {
+                    if (Directory.Exists(dir)) throw new IOException("Fixture already exists");
+                    Directory.CreateDirectory(dir);
+                    Check(dir);
+                    using (var markerFile=new FileStream(attachment,FileMode.CreateNew,FileAccess.Write))
+                        markerFile.WriteByte(1);
+                    for (int i=0;i<count;++i) {
+                        using var data=new FileStream(Input(i),FileMode.CreateNew,FileAccess.Write);
+                        data.Write(Bytes(originals[i]));
+                    }
+                    continue;
+                }
+                Check(dir);
+                long begin=Stopwatch.GetTimestamp(), first=0, last=0;
+                // The initial read attaches the scoped observer before unrelated helper/registry actions.
+                Check(attachment);
+                if (!File.ReadAllBytes(attachment).SequenceEqual(new byte[] {1})) return 3;
+                bool helper=(slot+group)%2==0, marker=(slot+group)%4<2;
+                if (helper) Helper();
+                if (marker) Marker();
+                var expected=new string[count][];
+                using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                for (int i=0;i<count;++i) {
+                    Check(Input(i));
+                    byte[] src=Bytes(originals[i]);
+                    hash.AppendData(src);
+                    var before=group%3==0 ? File.ReadAllBytes(Input(i)) : null;
+                    if (i==0) first=Stopwatch.GetTimestamp();
+                    File.Move(Input(i), Target(i));
+                    Check(Target(i));
+                    byte[] input=before ?? File.ReadAllBytes(Target(i));
+                    if (!input.SequenceEqual(src)) return 3;
+                    if (job is "checked" or "dedup" or "verified" or "listing")
+                        if (!File.ReadAllBytes(Target(i)).SequenceEqual(input)) return 3;
+                    var parsed=Encoding.UTF8.GetString(input).Split('\n',StringSplitOptions.RemoveEmptyEntries);
+                    expected[i]=ConvertRows(parsed,job,full);
+                    byte[] bytes=Bytes(expected[i]);
+                    using (var stream=new FileStream(Target(i),FileMode.Truncate,FileAccess.Write,FileShare.None,1)) {
+                        if (job is "header" or "columns" or "split" or "tabs") {
+                            int mid=bytes.Length/2;
+                            stream.Write(bytes,0,mid);
+                            stream.Write(bytes,mid,bytes.Length-mid);
+                        } else stream.Write(bytes);
+                    }
+                    last=Stopwatch.GetTimestamp();
+                    if (i+1<count && delay>0) Thread.Sleep(delay);
+                }
+                int rows=0,retained=0,exported=0;
+                for (int i=0;i<count;++i) {
+                    var actual=File.ReadAllLines(Target(i));
+                    if (!actual.SequenceEqual(expected[i])) return 4;
+                    var keys=actual.Select(s=>s[..5]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    int found=originals[i].Count(s=>keys.Contains(s[..5]));
+                    if (full!=(found==originals[i].Length) || keys.Count!=found) return 5;
+                    rows+=originals[i].Length;
+                    exported+=actual.Length;
+                    retained+=found;
+                }
+                using var evidence=new FileStream(Path.Combine(output,task+".json"),FileMode.CreateNew,FileAccess.Write);
+                JsonSerializer.Serialize(evidence,new {job=task,pid=Environment.ProcessId,begin,first,last,
+                    count,seed,delay,helper,marker,rows,exported,retained,
+                    source=System.Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant()});
+                return 0;
+            }
+        }
+        return args[4]=="prepare" ? 0 : 2;
+    }
+}

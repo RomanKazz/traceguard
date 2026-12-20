@@ -11,6 +11,7 @@ sealed class LocalDetector : IDisposable {
         public readonly RecentActivity Activity=new();
         public ExportEvidence? Evidence;
         public PairContext? Context;
+        public MoveActivity? Moves;
         public bool Notified;
     }
     sealed class Request(Instance owner, string op, string path, ulong handle) {
@@ -29,19 +30,37 @@ sealed class LocalDetector : IDisposable {
     readonly StreamingForest model;
     readonly bool recordContext;
     readonly StreamingForest? contextModel;
+    readonly ActivityLog? activity;
     readonly List<Instance> observed = new();
     long last;
     public string Hash => model.Hash;
     public string? ContextHash => contextModel?.Hash;
+    public string? ActivityHash => activity?.Hash;
+    public int ActivityCount => activity?.Count ?? 0;
     public int Count => published.Count;
-    public LocalDetector(string output, string root, string modelPath, bool recordContext=false, string? contextPath=null) {
+    public LocalDetector(string output, string root, string modelPath, bool recordContext=false, string? contextPath=null,
+                         bool recordActivity=false, string? activityPath=null) {
         this.output=output;
         this.recordContext=recordContext;
         contextModel=contextPath==null ? null : new StreamingForest(contextPath, context:true);
         prefix=root.ToLowerInvariant()+"\\";
         model=new StreamingForest(modelPath);
+        if (recordActivity) {
+            if (!recordContext) throw new ArgumentException("Activity mode must be passive");
+            activity=new ActivityLog(output,activityPath==null ? null : new StreamingForest(activityPath,activity:true));
+        }
         log=new StreamWriter(new FileStream(Path.Combine(output,"early-decisions.jsonl"),
             FileMode.CreateNew,FileAccess.Write,FileShare.Read)) { AutoFlush=true };
+    }
+
+    // The association is with the live instance. Never copy registry payloads
+    // or a child's process details into the retained activity stream.
+    public bool Tracks(int pid) => processes.TryGetValue(pid,out var instance) && instance.Moves!=null;
+
+    public void Auxiliary(int pid, long tick, int code) {
+        if (code is <5 or >7) throw new ArgumentException("Unknown auxiliary event");
+        if (processes.TryGetValue(pid,out var instance) && instance.Start<=tick && instance.Images.Count==1)
+            instance.Moves?.Add([tick,code,0,0,0,0]);
     }
 
     public void Observe(string name, int pid, long tick, long received, ulong irp,
@@ -49,7 +68,9 @@ sealed class LocalDetector : IDisposable {
         if (tick<last) throw new InvalidDataException("Out-of-order event in provisional local stream");
         last=tick;
         if (name=="Process/Start") {
-            processes[pid]=new Instance(tick,pid,Convert.ToInt32(p.GetValueOrDefault("ParentID")),
+            int parent=Convert.ToInt32(p.GetValueOrDefault("ParentID"));
+            if (activity!=null && parent>0 && parent!=pid) Auxiliary(parent,tick,5);
+            processes[pid]=new Instance(tick,pid,parent,
                 Path.GetFileName(Convert.ToString(p.GetValueOrDefault("ImageFileName"))??"").ToLowerInvariant());
             return;
         }
@@ -96,6 +117,8 @@ sealed class LocalDetector : IDisposable {
                 observed.Add(owner);
             }
             owner.Context.Observe(change, bytes);
+            if (activity!=null)
+                activity.Observe(owner.Pid,owner.Start,owner.Moves??=new MoveActivity(),owner.Context.Events[^1],received);
             if (change.Op=="read") return; // Reads never change the legacy window or its gate.
         }
         var image=owner.Images.Single();
@@ -146,6 +169,11 @@ sealed class LocalDetector : IDisposable {
     }
     public void Dispose() {
         log.Dispose();
+        if (activity!=null) {
+            activity.Dispose();
+            File.WriteAllLines(Path.Combine(output,"activity-events.jsonl"),observed.Select(o=>
+                JsonSerializer.Serialize(new {pid=o.Pid,start=o.Start,events=o.Moves!.Events})));
+        }
         if (recordContext)
             File.WriteAllLines(Path.Combine(output,"context-events.jsonl"),observed.Select(o=>
                 JsonSerializer.Serialize(new {pid=o.Pid,start=o.Start,events=o.Context!.Events})));
