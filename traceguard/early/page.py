@@ -9,6 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from .public import PROJECT, RESULT, PLAN, check
 from ..api_validation import RESULTS as API_RESULTS
+from ..reprod import RESULTS as REPROD_RESULTS
 from ..context.evidence import corpus, tasks
 from ..context.features import TEST, FREEZE, PLAN_DATA, RESULTS, TABLE
 from ..native_suite import load
@@ -38,6 +39,15 @@ GUIDE = """TraceGuard · Демонстрация без подключения 
 В последней паре все десять признаков совпадают, а исходные записи
 сохранились только в одном задании. В таблице context_sessions.csv
 есть решения по каждому из 216 запусков этой отдельной серии.
+
+В разделе «REPROD» переключите единицу подсчёта с журнала на окно.
+В шести журналах есть 15 813 окон для каждой модели. Журнал 394
+не дал ни одного окна и остался в числе проверок без сигнала.
+Расчёт выполнен по записям запусков вымогателей.
+Источник — A. Gehani и соавторы, REPROD, 2023, CC BY 4.0.
+https://doi.org/10.5281/zenodo.8123115
+https://creativecommons.org/licenses/by/4.0/
+
 В разделе «Windows API» сравните результаты после 20, 50 и 100 вызовов.
 Это классификация ранее опубликованных числовых записей.
 
@@ -89,6 +99,7 @@ def render():
         attempts=data["attempts"],
         plan=load(PLAN),
         context=context_traces(),
+        real=load(REPROD_RESULTS),
         api=load(API_RESULTS)["summary"],
     )
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace(

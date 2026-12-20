@@ -14,4 +14,4 @@ xelatex -interaction=nonstopmode -halt-on-error brief-report.tex
 xelatex -interaction=nonstopmode -halt-on-error brief-report.tex
 ```
 
-[Сохранность документов](../docs/early.md) · [216 контрольных запусков](../docs/context.md) · [Проверка на трассах API](../docs/public_api_benchmark.md) · [Презентация](../presentation/TraceGuard.pptx) · [Обзор литературы](../docs/related_work.md)
+[Сохранность документов](../docs/early.md) · [216 контрольных запусков](../docs/context.md) · [Журналы REPROD](../docs/reprod.md) · [Проверка на трассах API](../docs/public_api_benchmark.md) · [Презентация](../presentation/TraceGuard.pptx) · [Обзор литературы](../docs/related_work.md)

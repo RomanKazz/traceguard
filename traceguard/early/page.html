@@ -69,10 +69,18 @@ footer a{color:var(--green)}
 .slider input:focus-visible{outline:3px solid #e99745;outline-offset:3px}
 #context select,#api select{max-width:min(100%,85vw)}
 #api-table td:last-child{background-image:linear-gradient(to right,#08786518 var(--rate),transparent var(--rate))}
+#reprod .row{justify-content:flex-start}
+#reprod table{min-width:0}
+#reprod .short{display:none}
+@media(max-width:600px){
+ #reprod th,#reprod td{padding:10px 3px;font-size:clamp(13px,3.55vw,15px)}
+ #reprod .short{display:inline}
+ #reprod .full{display:none}
+}
 @media(max-width:735px){.paircards{grid-template-columns:1fr;gap:12px}.paircards article{padding:15px}.slider{display:block}.slider input{width:100%;margin-top:6px}.row label{min-width:0;max-width:100%}.paircards .topline{font-size:15px}.paircards h4{font-size:17px}.paircards dl{font-size:14px}.paircards strong{font-size:19px}}
 @media print{body{font-size:13px}header,.choice,select,footer{display:none}section{break-inside:avoid;padding:18px 0}h1{font-size:30px}h2{font-size:23px}*{print-color-adjust:exact}}
 </style>
-<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Новые сценарии</a><a href="#api">Windows API</a></nav></div></header>
+<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Новые сценарии</a><a href="#reprod">REPROD</a><a href="#api">Windows API</a></nav></div></header>
 <main class="wrap">
 <section id="files">
 <p class="kicker" id="kicker"></p>
@@ -130,6 +138,18 @@ footer a{color:var(--green)}
 <p id="same-inputs"></p>
 <p>Для одинаковых входов детерминированная модель выдаёт одинаковое решение. Отсутствие сигнала в такой ситуации не гарантирует сохранность содержимого. Выберите последнюю пару в списке выше, чтобы увидеть пример.</p>
 </details>
+</section>
+<section id="reprod">
+<p class="kicker">Внешняя проверка · журналы Process Monitor из REPROD</p>
+<h2>Сигналы на записях запусков вымогателей</h2>
+<p>Исследователи записали действия программ в Windows. Для проверки заранее выбраны шесть журналов. Оба леса и правило получили одни и те же события. Их пороги остались такими же, как в опыте на учебном стенде.</p>
+<div class="row"><label for="real-view">Что показать</label><select id="real-view"><option value="log">Сигнал в журнале</option><option value="window">Число окон с сигналом</option></select></div>
+<div class="table" tabindex="0" role="region" aria-label="Решения по шести журналам"><table><thead><tr><th><span class="full">Журнал</span><span class="short">№</span></th><th><span class="full">Всего окон</span><span class="short">Окна</span></th><th><span class="full">Исходный лес</span><span class="short">Первый<br>лес</span></th><th>Новый<span class="short"><br></span> лес</th><th>Правило<span class="full"> по объёму</span></th></tr></thead><tbody id="real-logs"></tbody></table></div>
+<p class="takeaway" id="real-result" aria-live="polite"></p>
+<p>В журнале 180 новый лес и правило заметили активность, которую пропустил исходный лес. В журнале 394 у трёх экземпляров наблюдаемого процесса не было успешных переименований. Без них оценка не начинается.</p>
+<details><summary>Как интерпретировать результат</summary>
+<p>Журнал засчитывается один раз, даже если в нём тысячи положительных решений. Журнал без окон тоже учитывается. Шесть записей подобраны по активности и размеру файла. Легитимной контрольной группы из того же источника нет. По этой серии нельзя судить об общей точности, задержке остановки или числе сохранённых файлов.</p>
+<p class="small">Таблица рассчитана по данным A. Gehani и соавторов, <a href="https://doi.org/10.5281/zenodo.8123115">REPROD</a>, 2023, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/RomanKazz/traceguard/blob/main/docs/reprod.md">Методика и команды проверки</a>.</p></details>
 </section>
 <section id="api">
 <p class="kicker">Отдельное исследование · опубликованные последовательности Windows API</p>
@@ -209,6 +229,25 @@ for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>{
 update();
 const pct=x=>val(100*x,2)+'%';
 const ctx=data.context, api=data.api;
+function showRecordings(){
+ const byLog=$('real-view').value==='log', real=data.real;
+ $('real-logs').replaceChildren();
+ for(const r of real.records){
+  const total=r.instances.reduce((s,p)=>s+p.windows,0);
+  const values=['previous','forest','volume'].map(k=>{
+   if(r.alerts[k]===null)return 'Нет данных';
+   if(byLog)return r.alerts[k]?'Есть':'Нет';
+   return val(r.instances.reduce((s,p)=>s+p.positives[k],0));
+  });
+  row('real-logs',[r.member,val(total),...values],r.alerts.forest!==r.alerts.previous);
+ }
+ const a=real.alerts;
+ $('real-result').textContent=byLog?
+  'Сигнал хотя бы в одном окне. Исходный лес — '+a.previous+' из '+real.logs+' журналов, новый лес — '+a.forest+' из '+real.logs+', правило — '+a.volume+' из '+real.logs+'.':
+  'Каждый метод получил '+val(real.windows)+' окон из '+real.logs+' журналов. Окна одного процесса пересекаются и не считаются независимыми проверками.';
+}
+$('real-view').onchange=showRecordings;
+showRecordings();
 for(const [id,title] of [
  ['previous','Исходный лес, 17 признаков'],['name_forest','Лес только по изменениям имён'],
  ['volume','Правило по чтению и объёму'],['forest','Новый лес, 10 признаков']]){
