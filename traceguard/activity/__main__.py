@@ -1,0 +1,62 @@
+"""Replay both orders of file operations. Public checks do not start a collector."""
+
+import argparse
+import sys
+from .report import publish
+
+
+def check(retrain=False, strict=False, local=False, *, write=False):
+    data = publish(not write, retrain=retrain, strict=strict, local=local)
+    summary = data["reused_logs"]
+    print(f"Запись после переименования. {data['test']['processes']} контрольных запусков ETW.")
+    print("Метод            TP    FP    FN    TN    Сбалансированная точность")
+    for key, r in data["overall"].items():
+        print(
+            f"{key:14s} {r['tp']:4d}  {r['fp']:4d}  {r['fn']:4d}  {r['tn']:4d}    {r['balanced_accuracy']:.2%}"
+        )
+    print(
+        f"Повторный анализ тех же журналов REPROD. Из {summary['known']} с установленным процессом "
+        f"сигнал дали {summary['original_alerts']}, с учётом обоих порядков — "
+        f"{summary['combined_alerts']['forest']}. Не установлено: {len(summary['unknown'])}."
+    )
+    return data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    public = commands.add_parser("check", help="сверить все опубликованные решения без Windows")
+    public.add_argument("--refit", action="store_true", help="снова обучить модели и сверить решения")
+    public.add_argument("--exact", action="store_true", help="проверить совпадение всех параметров")
+    public.add_argument("--local", action="store_true", help="сверить с локальными сеансами Windows")
+    commands.add_parser("source", help="сверить с уже загруженными архивами PML")
+    commands.add_parser("report", help="пересчитать таблицу и сводку")
+    commands.add_parser("freeze", help="однократно зафиксировать пороги и лес до начала теста")
+    collect = commands.add_parser("collect", help="записать сеансы в виртуальной машине Windows")
+    collect.add_argument("phase", choices=("train", "test"))
+    args = parser.parse_args()
+    try:
+        if args.command == "check":
+            check(args.refit, args.exact, args.local)
+        elif args.command == "report":
+            check(write=True)
+        elif args.command == "source":
+            from .archive import source
+
+            source()
+        elif args.command == "freeze":
+            from .study import freeze
+
+            freeze()
+        else:
+            from .capture import collect as run
+
+            run(args.phase)
+    except (ValueError, KeyError, TypeError, IndexError, OSError, ImportError) as exc:
+        print("Ошибка проверки. " + str(exc), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
