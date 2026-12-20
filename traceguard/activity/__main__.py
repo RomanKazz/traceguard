@@ -6,6 +6,8 @@ from .report import publish
 
 
 def check(retrain=False, strict=False, local=False, *, write=False):
+    from . import matched
+
     data = publish(not write, retrain=retrain, strict=strict, local=local)
     summary = data["reused_logs"]
     for title, part in (("Основная проверка", data), ("Строки разной длины", data["followup"])):
@@ -20,6 +22,7 @@ def check(retrain=False, strict=False, local=False, *, write=False):
         f"сигнал дали {summary['original_alerts']}, с учётом обоих порядков — "
         f"{summary['combined_alerts']['forest']}. Не установлено: {len(summary['unknown'])}."
     )
+    matched.check(retrain=retrain, strict=strict, local=local, write=write)
     return data
 
 
@@ -34,7 +37,8 @@ def main():
     commands.add_parser("report", help="пересчитать таблицу и сводку")
     commands.add_parser("freeze", help="однократно зафиксировать пороги и лес до начала теста")
     collect = commands.add_parser("collect", help="записать сеансы в виртуальной машине Windows")
-    collect.add_argument("phase", choices=("train", "test", "stress"))
+    collect.add_argument("phase", choices=("train", "test", "stress", "matched"))
+    commands.add_parser("freeze-mixed", help="зафиксировать лес и правила до парной проверки")
     args = parser.parse_args()
     try:
         if args.command == "check":
@@ -45,6 +49,10 @@ def main():
             from .archive import source
 
             source()
+        elif args.command == "freeze-mixed":
+            from .matched import freeze
+
+            freeze()
         elif args.command == "freeze":
             from .study import freeze
 

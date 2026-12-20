@@ -14,13 +14,23 @@ static class ActivityCheck {
         string Input(string name) => Path.Combine(directory,"activity_"+name);
         var forest=new StreamingForest(Input("forest.json"),activity:true);
         var tree=new StreamingForest(Input("freeze.json"),activity:true,comparisonTo:forest.Hash);
+        var mixed=new StreamingForest(Input("mixed_forest.json"),activity:true);
         using var report=JsonDocument.Parse(File.ReadAllBytes(Input("results.json")));
+        using var matched=JsonDocument.Parse(File.ReadAllBytes(Input("matched_results.json")));
+        var final=matched.RootElement;
+        Check(final.GetProperty("sha256").GetProperty("activity_mixed_forest.json").GetString()==mixed.Hash,
+            "Mixed forest changed");
         var root=report.RootElement;
         var digests=root.GetProperty("sha256");
         Check(digests.GetProperty("activity_forest.json").GetString()==forest.Hash &&
               digests.GetProperty("activity_freeze.json").GetString()==tree.Hash,"Unexpected activity model");
-        foreach (var phase in new[]{"train","test","stress"}) {
-            var reference=phase=="stress" ? root.GetProperty("followup").GetProperty("test") : root.GetProperty(phase);
+        foreach (var phase in new[]{"train","test","stress","matched"}) {
+            var reference=phase switch {
+                "stress" => root.GetProperty("followup").GetProperty("test"),
+                "matched" => final.GetProperty("test"),
+                _ => root.GetProperty(phase)
+            };
+            StreamingForest? second=phase switch {"stress"=>tree, "matched"=>mixed, _=>null};
             using var inputs=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             var buffer=new byte[MoveActivity.Names.Length*4];
             int sessions=0, processes=0, windows=0;
@@ -43,14 +53,14 @@ static class ActivityCheck {
                         inputs.AppendData(buffer);
                         Check(scores.MoveNext(),"Missing activity score");
                         var row=scores.Current;
-                        Check(row[0].GetInt32()==i && row.GetArrayLength()==(phase=="stress" ? 6 : 4),
+                        Check(row[0].GetInt32()==i && row.GetArrayLength()==(second!=null ? 6 : 4),
                               "Unexpected decision index or width");
                         if (phase=="train")
                             Check(row[1].ValueKind==JsonValueKind.Null && row[2].ValueKind==JsonValueKind.Null,
                                   "Scored before fitting");
                         else {
                             Match(forest,vector,row[1],row[2]);
-                            if (phase=="stress") Match(tree,vector,row[4],row[5]);
+                            if (second!=null) Match(second,vector,row[4],row[5]);
                         }
                         ++windows;
                     }
@@ -71,21 +81,26 @@ static class ActivityCheck {
         int logs=0,total=0;
         while (reader.ReadLine() is string line) {
             using var batch=JsonDocument.Parse(line);
+            var paired=final.GetProperty("reused_logs").GetProperty("records")[logs];
             var record=expected.GetProperty("records")[logs++];
             var instances=batch.RootElement.GetProperty("instances");
-            Check(batch.RootElement.GetProperty("member").GetInt32()==record.GetProperty("member").GetInt32() &&
+            Check(paired.GetProperty("member").GetInt32()==record.GetProperty("member").GetInt32() &&
+                batch.RootElement.GetProperty("member").GetInt32()==record.GetProperty("member").GetInt32() &&
                 instances.GetArrayLength()==record.GetProperty("instances").GetInt32(),"Unmatched recording");
             var bits=new byte[record.GetProperty("windows").GetInt32()];
             var shortBits=new byte[bits.Length];
+            var candidateBits=new byte[bits.Length];
             int pos=0;
             foreach (var item in instances.EnumerateArray()) {
                 foreach (var row in item.GetProperty("windows").EnumerateArray()) {
                     var v=row[1].Deserialize<double[]>()!;
                     bits[pos]=(byte)(forest.Score(v)>=forest.Threshold ? 1 : 0);
+                    candidateBits[pos]=(byte)(mixed.Score(v)>=mixed.Threshold ? 1 : 0);
                     shortBits[pos++]=(byte)(tree.Score(v)>=tree.Threshold ? 1 : 0);
                 }
             }
             Check(pos==bits.Length && Hex(SHA256.HashData(bits))==record.GetProperty("decision_sha256").GetString()
+                  && Hex(SHA256.HashData(candidateBits))==paired.GetProperty("decisions").GetString()
                   && Hex(SHA256.HashData(shortBits))==record.GetProperty("tree_sha256").GetString(),
                   "Unexpected archive prediction");
             total+=pos;

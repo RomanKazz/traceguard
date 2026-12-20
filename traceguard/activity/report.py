@@ -23,14 +23,22 @@ BENIGN = DATA / "benign_transfer_events.jsonl"
 EXPORT = DATA / "export_events.jsonl"
 
 
-def scorer(model, lock):
+def scorer(model, lock, *, mixed=None):
     transfer = load(TRANSFER)
     trees = dict(forest=model["trees"], transfer=transfer["trees"], **lock["other"])
     limits = dict(transfer=transfer["threshold"], **lock["thresholds"])
+    if mixed:
+        trees["mixed"] = mixed[0]["trees"]
+        limits["mixed"] = mixed[0]["threshold"]
+        limits.update({k + "_mixed": mixed[1]["thresholds"][k] for k in RULES})
+    # Keep ties in the published comparison order even when extra models are enabled.
+    order = (*METHODS, "mixed", "volume_mixed", "peak_mixed") if mixed else METHODS
 
     def classify(v):
         values = scores(v, trees)
-        return {key: values[key] >= limits[key] for key in METHODS}
+        if mixed:
+            values.update({k + "_mixed": values[k] for k in RULES})
+        return {key: values[key] >= limits[key] for key in order}
 
     def original(v):
         return evaluate(transfer["trees"], v) >= transfer["threshold"]
@@ -38,16 +46,17 @@ def scorer(model, lock):
     return classify, original
 
 
-def decision(c, classify, original):
-    live = ("forest", "tree2") if c["stress"] else ("forest",)
+def decision(c, classify, original, *, methods=METHODS):
+    matched = c.get("variable") is not None
+    live = ("forest", "mixed") if matched else ("forest", "tree2") if c["stress"] else ("forest",)
     first = {}
-    alerts = {k: 0 for k in METHODS}
+    alerts = {k: 0 for k in methods}
     for w in c["windows"]:
         decisions = classify(w["x"])
         require(decisions["forest"] is w["alert"], "Different online and offline decisions")
-        if c["stress"]:
-            require(decisions["tree2"] is w["second"], "Different online and offline tree decisions")
-        for key in METHODS:
+        if len(live) > 1:
+            require(decisions[live[1]] is w["second"], "Different online and offline secondary decisions")
+        for key in methods:
             alerts[key] |= int(decisions[key])
         for key in live:
             if decisions[key]:
@@ -66,6 +75,8 @@ def decision(c, classify, original):
         **alerts,
         combined=prior | alerts["forest"],
     )
+    if matched:
+        result["variable"] = int(c["variable"])
     for key in live:
         result[key + "_timely"] = int(key in first and first[key] < c["end"])
         result[key + "_ms"] = round(1000 * first[key] / c["frequency"], 5) if key in first else None

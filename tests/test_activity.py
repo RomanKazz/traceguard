@@ -244,3 +244,45 @@ class ActivityAudit(unittest.TestCase):
         self.assertEqual(sum(r["processes"] for r in controls.values()), 400)
         self.assertEqual(sum(r["preserved"] for r in controls.values()), 244)
         self.assertFalse(any(r["additional_windows"] for r in controls.values()))
+
+
+class PairedFormatting(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from traceguard.activity import matched
+
+        cls.matched = matched
+        cls.model = study.frozen()[0]
+
+    def test_exact_input_matching_and_changed_padding(self):
+        cases = study.corpus("matched", self.model)
+        self.matched.verify_pairs(cases)
+        self.assertEqual(len(cases), 128)
+        self.assertEqual(sum(r["variable"] for r in cases), 64)
+        with self.assertRaises(ValueError):
+            self.matched.verify_pairs(cases[:-1])
+        for update in (dict(logical="0" * 64), dict(variable=not cases[0]["variable"])):
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                self.matched.verify_pairs([dict(cases[0], **update), *cases[1:]])
+
+    def test_frozen_mixed_input_sets_and_unknown_log(self):
+        _, lock = self.matched.candidate()
+        self.assertEqual((lock["folds"], lock["processes"]), (16, 256))
+        with self.assertRaises(ValueError):
+            self.matched.freeze()
+        summary = load(self.matched.SUMMARY)
+        self.assertEqual(summary["test"]["processes"], 128)
+        logs = summary["reused_logs"]["records"]
+        self.assertEqual([r["member"] for r in logs if r["combined"] is None], [247])
+        for method, m in summary["overall"].items():
+            for field in ("tp", "fp", "fn", "tn"):
+                self.assertEqual(m[field], sum(v[method][field] for v in summary["by_format"].values()))
+            switches = summary["uniform_to_variable"][method]
+            self.assertEqual(switches["switched"], switches["corrected"] + switches["regressed"])
+
+    def test_changed_mixed_score_fails(self):
+        session = ActivityAudit.batch("matched")
+        case = session["cases"]["reference_short"]
+        case["scores"][0][4] += 0.01
+        with self.assertRaises(ValueError):
+            study.samples(session, "matched", 1, self.model)
