@@ -1,0 +1,14 @@
+{
+  "id": "reprod-transfer-v1",
+  "source": "https://doi.org/10.5281/zenodo.8123115",
+  "scope": "Read only existing Process Monitor PML event logs. No executable files, no sample collection, no launching recorded commands.",
+  "question": "Can the frozen Windows file-activity detectors issue an alert when replaying file operations attributed to recorded ransomware processes in a different telemetry source?",
+  "selection": "Start with the 405 PML members in the central directory and join summary.csv. Require anomalous.screenshot=1, failed.pml.extract=0 and positive numeric n.fileops and n.newfiles. Take the four smallest log archives by byte size. Add the two smallest with n.newfiles at least 20. Use original central-directory index (zero-based including directory entries) to break ties. No substitution after seeing outcomes.",
+  "members": [48, 241, 387, 147, 394, 180],
+  "counts": ["all six selected archives", "readable archives", "attributable instances", "instances reaching the gate", "instances with all features available", "archives with at least one alert per model"],
+  "attribution": "The original logged process table entry must match the author's SHA256.exe naming rule exactly, ignoring case. Process table index identifies a distinct instance. No grouping by name across instances, no inferred attribution of child processes.",
+  "mapping": "All successful local filesystem operations of the selected instance, sorted by completion (start plus duration). Use event length as reported by ProcMon. Reconstruct the one-second gate and both frozen models as in context-v1. Where a required field cannot be verified, report limited coverage instead of guessing it. If the gate is never reached this counts as no alert. Unreadable records remain in the coverage counts.",
+  "model_sha256": "6d44a06fe9389ccaef69d9653d1432d2b3458fb00f13daeb64624454551a6ed5",
+  "original_model_sha256": "d460d1c08c4b58e06cead29f15600029245f6ea51204b6f937b0e2dfcadc621c",
+  "limitations": "Small purposive log sample, no benign controls. No estimate of population recall, specificity, stopping time, prevented damage or live ETW parity. Never tune the models on these records."
+}
