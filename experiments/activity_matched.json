@@ -1,0 +1,49 @@
+{
+  "question": "Can a forest trained on two development series handle changes in formatting when underlying values and output tasks are fixed?",
+  "motivation": "The first stress study exposed false alarms under different row lengths. It becomes development data only for this candidate. All original results and models remain frozen. No optimization on the new matched outcomes or reused logs.",
+  "inputs": {
+    "activity.json": "fe858f1a734e9465e40f30cc7de16cb52edc50f08b36f49925b0a98409563e44",
+    "activity_train.jsonl": "31fd5d362e8c5b4c42d935137b33ddc1ceeb81fe99f51fb8b3a60ea703793d1c",
+    "activity_test.jsonl": "be7d1fb4110f34b889c63371f5e32bdcda760eab1bb3509b31b662f2ff5d51ce",
+    "activity_forest.json": "c70930239d8289a5c69aec913fd241bdcb3fafddad633b0bd88df22613f64a8d",
+    "activity_freeze.json": "4075191f45bcffacd6b7628364878bc6663fa6a266d82eb59cb185df4aab3460",
+    "activity_stress.jsonl": "5bc4095ae24b50d914ffb84f5516b61c87fc45f3f915c044b6b8ce65ae501941",
+    "activity_stress.json": "c13ee73d869e736e6c9fc1f26c1c62bd0121b2358bdc63980c73b7aa941faa9e",
+    "activity_results.json": "3dbb0ece58de2cd54bd331d286de1e5832f34ce8d0c728a9a1af75a33fa1e46e"
+  },
+  "fit": "Concatenate the 128 development processes and 128 follow-up processes. Exclude the earlier 128 test cases, matched cases and all archives. Reuse 20 inputs, forest settings, weights and tie breaks. Calibrate per-process scores by leaving out one of 16 groups. Recalibrate both volume rules in the same folds. Freeze before any new runs.",
+  "matched": [
+    "currency",
+    "table_cell",
+    "amount_order",
+    "decimal_mark",
+    "identifier",
+    "book",
+    "wide_text",
+    "reference"
+  ],
+  "fractions": {
+    "half": [
+      "currency",
+      "amount_order",
+      "wide_text"
+    ],
+    "quarter": [
+      "table_cell",
+      "identifier"
+    ],
+    "one_missing_per_document": [
+      "decimal_mark",
+      "book"
+    ],
+    "duplicate_instead_of_one": [
+      "reference"
+    ]
+  },
+  "seed": 74911,
+  "sessions": 8,
+  "pair": "Slots 1..4 and 5..8 are matched. Same values and row IDs, jobs, files, number of reads and writes, helper/registry schedule and requested pause within every quartet. Uniform input uses five spaces. Variable input uses 0 to 10 spaces per row. Alternate which version runs first by pair and slot. The exact logical bytes after removing padding must match for all four processes. Retain all outcomes and attempts.",
+  "methods": "Evaluate the original 20-input forest and the mixed forest on Windows in the same output record. Compare to the earlier tree and the two rules with original and recalibrated thresholds offline. Report the other fixed baselines too. Preserve loss by duplication as a negative control.",
+  "metric": "Primary is balanced accuracy across all 128 processes, then separate 64-process results by padding. Show detections, false alarms, disagreements and timely signals for both live forests. Quantify label changes within the matched formatting conditions. Repetitions are dependent. Treat an absent window as no alarm. No automatic promotion. Do not select or refit a new model on these results.",
+  "limits": "The test isolates formatting in safe table conversion tasks. The design is informed by the earlier results. It does not estimate prevention or the detection rate on attacks."
+}
