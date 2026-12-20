@@ -32,7 +32,9 @@ output/
 *.pkl
 *.parquet
 *.zip
+!docs/TraceGuard_demo.zip
 *.exe
 *.dll
 *.pdb
 docs/TraceGuard_practice_report.docx
+.chart-data-*/

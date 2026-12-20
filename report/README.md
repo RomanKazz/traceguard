@@ -1,0 +1,17 @@
+# Краткий отчёт
+
+[Готовый PDF](brief-report.pdf) занимает одну страницу A4. [Исходник](brief-report.tex) подготовлен по [краткому шаблону кафедры](https://github.com/spbu-se/practice-templates/blob/main/brief-report/brief-report-template.tex). Сведения об авторстве и лицензии шаблона приведены в [NOTICE](../NOTICE.md).
+
+## Сборка
+
+Нужны XeLaTeX, поддержка русского языка в Polyglossia, FreeSerif и DejaVu Sans Mono. В TeX Live установите пакеты для XeTeX, кириллицы и шрифтов, а также `titlesec`, `titling`, `bookmark`, `csquotes`, `xcolor` и `booktabs`. Поддерживаются системные шрифты или файлы шрифтов в дереве TeX Live.
+
+Из корня репозитория выполните две сборки, чтобы обновились ссылки.
+
+```sh
+cd report
+xelatex -interaction=nonstopmode -halt-on-error brief-report.tex
+xelatex -interaction=nonstopmode -halt-on-error brief-report.tex
+```
+
+[Таблица экспериментов](../experiments/early_sessions.csv) · [Интерпретация результатов](../docs/early.md) · [Презентация](../presentation/TraceGuard.pptx) · [Обзор литературы](../docs/related_work.md)

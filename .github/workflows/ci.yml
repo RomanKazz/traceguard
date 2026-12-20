@@ -45,8 +45,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-ml.lock.txt
       - run: |
-          grep -vE '^(pyarrow|xgboost)==' requirements-ml.lock.txt > "$RUNNER_TEMP/refit.txt"
-          python -m pip install -r "$RUNNER_TEMP/refit.txt"
+          python -m pip install -r requirements-ml.lock.txt
           python -m traceguard check --exact
 
   windows:

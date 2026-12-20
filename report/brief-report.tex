@@ -1,0 +1,97 @@
+% Данный файл распространяется под лицензией CC BY 4.0. Текст лицензии размещён на https://creativecommons.org/licenses/by/4.0/
+% (c) Кафедра системного программирования, 2025
+% Адаптация Р. А. Казачкова, 2026. Исходный шаблон, авторство и изменения описаны в ../NOTICE.md.
+% https://github.com/spbu-se/practice-templates/blob/main/brief-report/brief-report-template.tex
+\documentclass[a4paper]{article}
+\usepackage[a4paper, top=8mm, bottom=8mm, left=8mm, right=8mm]{geometry}
+\usepackage{polyglossia}
+\setdefaultlanguage[babelshorthands=true]{russian}
+\setotherlanguage{english}
+\usepackage{fontspec}
+\IfFontExistsTF{FreeSerif}
+  {\setmainfont{FreeSerif}}
+  {\setmainfont{FreeSerif.otf}[BoldFont=FreeSerifBold.otf,ItalicFont=FreeSerifItalic.otf,BoldItalicFont=FreeSerifBoldItalic.otf]}
+\IfFontExistsTF{DejaVuSansMono}
+  {\setmonofont[Scale=0.78]{DejaVuSansMono}\newfontfamily{\russianfonttt}[Scale=0.78]{DejaVuSansMono}}
+  {\setmonofont[Scale=0.78]{DejaVuSansMono.ttf}\newfontfamily{\russianfonttt}[Scale=0.78]{DejaVuSansMono.ttf}}
+\usepackage[tiny,compact]{titlesec}
+\usepackage{titling}
+\setlength{\droptitle}{-1cm}
+\pretitle{\begin{center}\begin{bfseries}\Large}
+\posttitle{\par\end{bfseries}\end{center}}
+\preauthor{\begin{center}\normalsize}
+\postauthor{\par\end{center}\vspace{-1.8cm}}
+\usepackage{xcolor}
+\definecolor{link}{HTML}{005E56}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,pdfauthor={Казачков Роман Андреевич},
+pdftitle={Разработка системы анализа трасс системных вызовов методом искусственного интеллекта для борьбы с атаками}}
+\usepackage{bookmark}
+\usepackage{csquotes}
+\usepackage{booktabs}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1.5em}
+\setlength{\emergencystretch}{1.5em}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+
+\newcommand{\project}[2]{\href{https://github.com/RomanKazz/traceguard/blob/main/#1}{#2}}
+\title{Разработка системы анализа трасс системных вызовов\\методом искусственного интеллекта для борьбы с атаками}
+\author{Казачков Роман Андреевич}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{flushright}
+Группа: \emph{25.Б71-мм}\\
+Кафедра: \emph{системного программирования СПбГУ}\\
+Научный руководитель: \emph{Ханов Артур Рафаэльевич}\\
+Номер семестра практики: \emph{3}
+\end{flushright}
+
+\section{Постановка задачи}
+Программа-вымогатель может изменить десятки документов до того, как защитная система подаст сигнал. При этом обычный экспорт тоже сопровождается серией записей и переименований. Для администратора важны и время реакции, и риск прервать полезную работу.
+
+\textbf{Цель работы} — разработать прототип, который по трассе файловых операций в Windows распознаёт массовое изменение документов до завершения серии, и измерить, сколько исходных файлов удаётся сохранить при остановке тестового процесса.
+
+\section{Описание предлагаемого решения}
+В работе \texttt{Peeler}\footnote{M. E. Ahmed и др. \emph{Peeler: Profiling Kernel-Level Events to Detect Ransomware}. \url{https://arxiv.org/abs/2101.12434} (дата обращения 20.12.2026).} авторы сопоставляют события ядра, в том числе запросы к файлам и создание процессов. В проекте \texttt{TraceGuard} я исследовал, как на результат влияет момент принятия решения в пределах одного процесса. В \project{docs/related_work.md}{обзоре литературы и аналогов} сопоставлены способы наблюдения, остановки и восстановления данных.
+
+Сборщик на \texttt{C\#} получает события \texttt{Event Tracing for Windows} (ETW) и связывает запрос с результатом операции, а идентификатор процесса — со временем его запуска. В анализ входят операции в выбранной папке. Трасса охватывает лишь часть системной активности Windows.
+
+На 175 окнах из 86 запусков я обучил в \texttt{Python} случайный лес из 100 деревьев. Модель учитывает 17 признаков, в том числе число файлов, которые процесс записал и затем переименовал. В исходной версии анализатор на Mac собирает события за секунду и ещё три секунды ждёт запоздавшие события. В новой версии лес работает в Windows. Он оценивает последнюю секунду после каждого переименования, если запись и переименование затронули хотя бы два разных файла. Для зарегистрированного экспорта программа сверяет имена и хеши результатов с заданием.
+
+\section{Эксперименты}
+В 12 новых сеансах Windows~11 в \texttt{Parallels} я выполнил 36 безопасных имитаций и 96 обычных запусков. В имитации программа перезаписывала и переименовывала только созданные ею файлы. Сигнал считался своевременным, если поступал до завершения последнего переименования. В обоих вариантах использовались одни и те же деревья.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Вариант детектора & Обнаружено & Вовремя & Ложные тревоги\\
+\midrule
+Лес на Mac с проверкой готового экспорта & 36 из 36 & 12 из 36 & 24 из 96\\
+Лес в Windows без проверки экспорта & 36 из 36 & 36 из 36 & 48 из 96\\
+Лес в Windows с проверкой каждого файла & 36 из 36 & 36 из 36 & 12 из 96\\
+Правило двух новых суффиксов с той же проверкой & 36 из 36 & 36 из 36 & 12 из 96\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Для 128 файлов без пауз время от первой записи до локальной тревоги составило $2{,}88 \pm 2{,}20$~мс (среднее и выборочное стандартное отклонение по 12 запускам). Все 12 оставшихся ложных тревог вызвал обычный экспорт из \texttt{PowerShell}. Преимущества леса перед простым правилом на этих сценариях не выявлено.
+
+В отдельном парном опыте стенд останавливал только собственный дочерний процесс. Между изменениями файлов по 1~МиБ он ждал 200~мс. Без остановки изменились все файлы. По сигналу с Mac сохранились 192 из 384 исходных файлов, по локальному сигналу — \textbf{360 из 384}. Разница составила $14{,}0 \pm 1{,}4$ файла из 32 за запуск. Я сверял имя и хеш \texttt{SHA-256} каждого файла.
+
+\section{Заключение}
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\item Реализован сбор трасс ETW с привязкой завершённых операций к экземпляру процесса.
+\item Обучен случайный лес. Детектор применяет его в Windows и проверяет результаты экспорта каждого документа.
+\item Измерены задержка, ложные тревоги и сохранность файлов. На стенде локальная обработка позволила сохранить дополнительно 168 документов за 12 запусков.
+\end{itemize}
+\noindent Статус работы — исследовательский прототип. Эффективность защиты от реальных атак на стенде не оценивалась.
+
+\noindent Репозиторий: \url{https://github.com/RomanKazz/traceguard}\quad
+\project{docs/early.md}{Методика и таблицы}\quad
+\href{https://github.com/RomanKazz/traceguard/raw/refs/heads/main/docs/TraceGuard_demo.zip}{Скачать демонстрацию}
+\end{document}
