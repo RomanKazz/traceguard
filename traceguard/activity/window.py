@@ -20,7 +20,11 @@ FREEZE = DATA / "activity_freeze.json"
 RESULTS = DATA / "activity_results.json"
 FOLLOW = DATA / "activity_stress.json"
 STRESS = DATA / "activity_stress.jsonl"
-PATHS = {"train": TRAIN, "test": TEST, "stress": STRESS}
+MATCH_PLAN = DATA / "activity_matched.json"
+MATCH = DATA / "activity_matched.jsonl"
+MIXED = DATA / "activity_mixed_forest.json"
+MIX_LOCK = DATA / "activity_mixed_freeze.json"
+PATHS = {"train": TRAIN, "test": TEST, "stress": STRESS, "matched": MATCH}
 
 
 @dataclass

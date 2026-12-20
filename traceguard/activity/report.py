@@ -315,8 +315,8 @@ def publish(verify=True, *, retrain=False, strict=False, local=False):
     if local:
         from .capture import published
 
-        for phase, path in PATHS.items():
-            require(published(phase) == path.read_bytes(), "Local ETW evidence changed")
+        for phase in ("train", "test", "stress"):
+            require(published(phase) == PATHS[phase].read_bytes(), "Local ETW evidence changed")
     if retrain or strict:
         from .study import refit
 

@@ -225,17 +225,20 @@ def scores(v, models):
     )
 
 
-def train(cases):
+def train(cases, *, mixed=False):
+    learned = ("forest",) if mixed else LEARNED
+
     def models(rows):
-        trees = fit(rows, prefixes=(10, 17))
-        return {key: trees[key] for key in LEARNED}
+        trees = fit(rows, prefixes=() if mixed else (10, 17))
+        return {key: trees[key] for key in learned}
 
     groups = sorted({c["group"] for c in cases})
+    expected = len(SPEC["train"]) + (len(followup()["stress"]) if mixed else 0)
     require(
-        groups == list(range(len(SPEC["train"]))) and not set(SPEC["train"]) & set(SPEC["test"]),
+        groups == list(range(expected)) and not set(SPEC["train"]) & set(SPEC["test"]),
         "Unexpected training groups or overlapping test",
     )
-    oof = {k: [] for k in LEARNED + RULES}
+    oof = {k: [] for k in learned + RULES}
     for group in groups:
         left = [c for c in cases if c["group"] != group]
         right = [c for c in cases if c["group"] == group]
