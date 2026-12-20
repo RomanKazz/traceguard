@@ -4,9 +4,9 @@ import argparse
 from collections import Counter
 import json
 import re
-import uuid
 
-from .evidence import evaluate, original, encode
+from .evidence import evaluate, original
+from .series import Series
 from .features import ROOT, DATA, MODEL, FREEZE, RENAME, WRITE, replay
 from .learn import rule_volume
 from ..collection_v2 import digest
@@ -18,7 +18,6 @@ PLAN = DATA / "benign_transfer.json"
 EVENTS = DATA / "benign_transfer_events.jsonl"
 RESULTS = DATA / "benign_transfer_results.json"
 LOCAL = ROOT / "recordings/benign-transfer-v1"
-LOG = LOCAL / "attempts.json"
 PROTOCOL = load(PLAN)
 JOBS = PROTOCOL["native"] + PROTOCOL["conversions"]
 METHODS = ("previous", "forest", "volume")
@@ -33,81 +32,6 @@ def frozen():
         "Unexpected control models or thresholds",
     )
     return load(MODEL), load(FREEZE)["thresholds"]
-
-
-def read_trial(folder, slot):
-    """Match launcher intervals and process generations before discarding PIDs and absolute time."""
-    batch = load(folder / "cases.json")
-    info = load(folder / "collector-summary.json")
-    require(
-        batch["phase"] == "benign"
-        and batch["slot"] == slot
-        and batch["plan"] == digest(PLAN)
-        and info["local_forest"] == PROTOCOL["original_model_sha256"]
-        and info["context_forest"] == PROTOCOL["context_model_sha256"]
-        and info["events_lost"] == info["exported_events"] == 0
-        and not info["failure"]
-        and not info["session_still_active"]
-        and info["flush_ms"] == 25,
-        "Invalid control study session",
-    )
-    require(
-        len(batch["cases"]) == len(JOBS) and {c["job"] for c in batch["cases"]} == set(JOBS),
-        "Incomplete controls",
-    )
-
-    def lines(name):
-        return [json.loads(line) for line in (folder / name).read_text(encoding="utf-8-sig").splitlines()]
-
-    streams = lines("context-events.jsonl")
-    decisions = lines("early-decisions.jsonl")
-    published = load(folder / "early-publication.json")
-    require(info["local_scores"] == len(decisions) == len(published), "Missing control decisions")
-    used, cases = set(), {}
-    frequency = info["qpc_frequency"]
-    for c in batch["cases"]:
-        name = c["job"]
-        require(
-            c["verified"] is True
-            and c["count"] == PROTOCOL["counts"][slot - 1]
-            and info["ready_qpc"] <= c["begin"] <= c["end"] <= info["end_qpc"],
-            "Unverified output or clock",
-        )
-        matches = [s for s in streams if s["pid"] == c["pid"] and c["begin"] <= s["start"] <= c["end"]]
-        require(len(matches) == 1 and matches[0]["events"], "Missing or ambiguous process for " + name)
-        stream = matches[0]
-        events = stream["events"]
-        begin = events[0][0]
-        require(stream["start"] <= begin <= events[-1][0] <= info["end_qpc"], "Unexpected event times")
-        normalized = [[e[0] - begin, *e[1:]] for e in events]
-        rows = [r for r in decisions if r["pid"] == stream["pid"] and r["start"] == stream["start"]]
-        windows = list(replay(normalized, frequency))
-        require(len(rows) == len(windows), "Inconsistent alert counts for " + name)
-        scores = []
-        for (i, x, v), r in zip(windows, rows):
-            require(
-                not r["verified"]
-                and r["id"] not in used
-                and i == r["index"]
-                and events[i][0] == r["completed"]
-                and r["completed"] <= r["received"] <= r["decided"] <= published[r["id"] - 1]
-                and x == r["features"]
-                and len(r["vector"]) == len(v)
-                and all(abs(a - b) < 1e-12 for a, b in zip(v, r["vector"])),
-                "Inconsistent control inputs",
-            )
-            scores.append([i, r["score"], r["priority"], r["priorityAlert"]])
-            used.add(r["id"])
-        cases[name] = dict(events=normalized, scores=scores, program=c["program"], output=c.get("receipt"))
-    require(used == set(range(1, len(published) + 1)), "Unattributed prediction in controls")
-    return dict(
-        slot=slot,
-        frequency=frequency,
-        lost=info["events_lost"],
-        watcher_errors=info["watcher_errors"],
-        build=[batch[k] for k in ("collector", "fixture", "powershell")],
-        cases=cases,
-    )
 
 
 def evaluate_session(sample, slot, model, cutoffs):
@@ -166,57 +90,19 @@ def evaluate_session(sample, slot, model, cutoffs):
         )
 
 
-def collect(single=False):
-    from .capture import run_guest, checksums
-    from ..live_ai import atomic_json
+def series():
+    def counts(slot):
+        return {name: PROTOCOL["counts"][slot - 1] for name in JOBS}
 
-    model, cutoffs = frozen()
-    LOCAL.mkdir(exist_ok=True, parents=True)
-    state = load(LOG) if LOG.exists() else dict(plan=digest(PLAN), attempts=[])
-    require(not EVENTS.exists() and state["plan"] == digest(PLAN), "This series has closed or changed")
-    done = [r for r in state["attempts"] if r["status"] == "ok"]
-    for entry in done:
-        require(entry["digests"] == checksums(LOCAL / entry["id"]), "Stored control receipts changed")
-    for slot in range(len(done) + 1, PROTOCOL["sessions"] + 1):
-        token = uuid.uuid4().hex
-        attempt = dict(slot=slot, id=token, status="interrupted")
-        state["attempts"].append(attempt)
-        atomic_json(LOG, state)
-        try:
-            print("Control session", slot, flush=True)
-            run_guest("benign", slot, token)
-            sample = read_trial(LOCAL / token, slot)
-            list(evaluate_session(sample, slot, model, cutoffs))
-            state.setdefault("build", sample["build"])
-            require(state["build"] == sample["build"], "Control binaries changed")
-            attempt.update(status="ok", digests=checksums(LOCAL / token))
-            print("Verified", len(sample["cases"]), "control jobs", flush=True)
-        except Exception as exc:
-            attempt.update(status="technical", reason=type(exc).__name__)
-            raise
-        finally:
-            atomic_json(LOG, state)
-        if single:
-            return
+    return Series("benign", PLAN, MODEL, EVENTS, LOCAL, counts, frozen, evaluate_session)
+
+
+def collect(single=False):
+    series().collect(single)
 
 
 def release():
-    from .capture import checksums
-
-    state = load(LOG)
-    require(state["plan"] == digest(PLAN), "Changed controls plan")
-    data = []
-    for a in state["attempts"]:
-        if a["status"] != "ok":
-            continue
-        folder = LOCAL / a["id"]
-        require(a["digests"] == checksums(folder), "Private control evidence changed")
-        sample = read_trial(folder, a["slot"])
-        require(sample["build"] == state["build"], "Mismatched control build")
-        # No machine names, timestamps, PIDs, arguments or file paths.
-        data.append(encode(sample))
-    require(len(data) == PROTOCOL["sessions"], "Incomplete control collection")
-    return "".join(data).encode("utf-8")
+    return series().release()
 
 
 def summarize(items):

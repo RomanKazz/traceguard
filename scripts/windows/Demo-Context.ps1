@@ -3,7 +3,7 @@
 # Bounded ETW observation. No process intervention or user-supplied documents.
 [CmdletBinding()]
 param(
-    [ValidateSet('demo','smoke','train','test','benign')][string]$Phase = 'demo',
+    [ValidateSet('demo','smoke','train','test','benign','exports')][string]$Phase = 'demo',
     [ValidateRange(1,12)][int]$Slot = 1,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
     [switch]$ExportStudy
@@ -12,13 +12,19 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $planPath = "$project\experiments\context.json"
 $plan = Get-Content -Raw -LiteralPath $planPath | ConvertFrom-Json
-$scored = $Phase -in @('demo','test','benign')
+$scored = $Phase -in @('demo','test','benign','exports')
 if ($Phase -eq 'train' -and $Slot -gt $plan.train_sessions) { throw 'Development slot outside plan' }
 switch ($Phase) {
     'train' { $jobs = $plan.train }
     'test'  { $jobs = $plan.test }
     'smoke' { $jobs = @($plan.train[0],$plan.train[3]) }
     'demo'  { $jobs = @($plan.test[0],$plan.test[2],$plan.test[-1]) }
+    'exports' {
+        $jobs = @()
+        $challenge = "$project\experiments\export_generalization.json"
+        $controls = Get-Content -Raw -LiteralPath $challenge | ConvertFrom-Json
+        if ($Slot -gt $controls.sessions) { throw 'Report slot outside plan' }
+    }
     'benign' {
         $jobs = @()
         $challenge = "$project\experiments\benign_transfer.json"
@@ -58,15 +64,18 @@ if ((Get-FileDigest "$output\forest.json") -cne $plan.original_model_sha256) { t
 $mode = '--context-record'
 $modelHash = $null
 if ($scored) {
-    $freeze = Get-Content -Raw -LiteralPath "$project\experiments\context_freeze.json" | ConvertFrom-Json
-    Copy-Item -LiteralPath "$project\experiments\context_forest.json" -Destination "$output\context-model.json"
+    $model = if ($Phase -eq 'exports') { 'export' } else { 'context' }
+    $trainedOn = if ($Phase -eq 'exports') { $challenge } else { $planPath }
+    $freeze = Get-Content -Raw -LiteralPath "$project\experiments\$($model)_freeze.json" | ConvertFrom-Json
+    Copy-Item -LiteralPath "$project\experiments\$($model)_forest.json" -Destination "$output\context-model.json"
     $modelHash = Get-FileDigest "$output\context-model.json"
-    if ($modelHash -cne $freeze.model_sha256 -or (Get-FileDigest $planPath) -cne $freeze.plan_sha256) {
+    if ($modelHash -cne $freeze.model_sha256 -or (Get-FileDigest $trainedOn) -cne $freeze.plan_sha256) {
         throw 'Model or plan differs from the frozen version'
     }
     $mode = '--context-demo'
 }
 $build = @('LiveAi','ContextFixtures')
+if ($Phase -eq 'exports') { $build = @('LiveAi') }
 if ($Phase -eq 'benign') {
     if ((Get-FileDigest "$project\experiments\context_freeze.json") -cne $controls.freeze_sha256) {
         throw 'Control study requires the original frozen thresholds'
@@ -104,6 +113,9 @@ try {
     if ($Phase -eq 'benign') {
         $cases = @(& "$PSScriptRoot\Context-Benign.ps1" -RunId $RunId -Slot $Slot -Action Run)
     }
+    if ($Phase -eq 'exports') {
+        $cases = @(& "$PSScriptRoot\Context-Reports.ps1" -RunId $RunId -Slot $Slot)
+    }
 } finally {
     if (!$collector.HasExited) {
         Start-Sleep -Milliseconds 1000
@@ -125,13 +137,17 @@ if ($Phase -eq 'benign') {
     $record.plan = Get-FileDigest $challenge
     $record.fixture = Get-FileDigest "$PSScriptRoot\Live-NativeWorkloads.ps1"
     $record.powershell = Get-FileDigest "$PSScriptRoot\Context-Benign.ps1"
+} elseif ($Phase -eq 'exports') {
+    $record.plan = Get-FileDigest $challenge
+    $record.fixture = Get-FileDigest "$PSScriptRoot\Context-Reports.ps1"
+    $record.powershell = Get-FileDigest $PSCommandPath
 } else {
     $record.fixture = Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll"
     $record.powershell = Get-FileDigest "$PSScriptRoot\Context-TextJob.ps1"
 }
 [IO.File]::WriteAllText("$output\cases.json",($record | ConvertTo-Json -Compress -Depth 5))
 if ($ExportStudy) {
-    $group = if ($Phase -eq 'benign') { 'benign-transfer-v1' } else { 'context-v1' }
+    $group = if ($Phase -eq 'benign') { 'benign-transfer-v1' } elseif ($Phase -eq 'exports') { 'export-generalization-v1' } else { 'context-v1' }
     $share = "$project\recordings\$group\$RunId"
     New-Item -Type Directory -Path $share | Out-Null
     foreach ($file in @('cases.json','collector-summary.json','collector-resources.json','early-decisions.jsonl','early-publication.json','context-events.jsonl')) {
