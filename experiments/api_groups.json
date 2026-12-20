@@ -1,0 +1,24 @@
+{
+  "id": "oliveira-prefix-groups-v1",
+  "question": "On the existing Oliveira Windows API sequence benchmark, how does a forest of call counts compare to a fitted one-condition rule and to a short decision tree when the beginning of each test trace is unseen?",
+  "scope": "Follow-up on a previously used dataset. Offline binary classification only. The labels, features and models are distinct from the ETW experiments.",
+  "csv_sha256": "11005ff6f5007bfee7d60bd0dc2e787f4e77b46f3b0a3d09424421c5339a8406",
+  "sample": "Use the existing public_api_benchmark.prepare. Retain each unambiguous full sequence once. Sort lexicographically. No hashes in predictors.",
+  "group_length": 20,
+  "outer": {"folds": 5, "seed": 17},
+  "inner": {"folds": 4, "seed": 137},
+  "partition": "StratifiedGroupKFold with shuffle. Keep every sequence sharing the first 20 call codes in one group at both levels. Use each complete trace exactly once for outer testing. Use identical partitions for every method and length.",
+  "lengths": [20, 50, 100],
+  "primary": "Pooled balanced accuracy over the five outer folds after 100 calls. Compare the count forest at 0.5 with both the best single threshold fitted to each training set and the depth-3 tree at 0.5. Report both classes, all ties and fold-level results.",
+  "models": {
+    "rule": "Search thresholds in both directions on each call count and three summaries: distinct calls, adjacent changes and maximum count. Optimize training balanced accuracy. Ties prefer higher recall, then earlier feature, lower threshold and >= first.",
+    "tree3": "DecisionTreeClassifier max_depth=3, min_samples_leaf=2, class_weight=balanced, call counts and the same three summaries.",
+    "counts": "LogisticRegression class_weight=balanced solver=liblinear C=1, counts of calls observed in at least two training traces.",
+    "pairs": "Same as counts, adding ordered adjacent pairs, min_df=2 within each training fold.",
+    "forest": "RandomForestClassifier on the same features as tree3. 120 trees, min_samples_leaf=2, class_weight=balanced, max_features=sqrt."
+  },
+  "seed": 42,
+  "secondary": "Report all models after 20, 50 and 100 calls at a fixed cutoff of 0.5. For 100 calls only, also select a cutoff per probabilistic model on inner out-of-fold predictions to maximize recall at a training false-positive rate of at most 5 percent. Break ties by lower false-positive rate then higher cutoff. If infeasible use no alerts. Report actual error rates on held-out data even when the target is exceeded.",
+  "false_positive_target": 0.05,
+  "restrictions": "Do not tune on any outer test fold, pool ETW with API data or interpret call counts as elapsed time. No raw third-party data or file identifiers in the release."
+}
