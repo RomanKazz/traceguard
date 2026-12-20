@@ -69,9 +69,9 @@ def calibrate(pairs):
     return max(PLAN_DATA["cutoffs"], key=key)
 
 
-def development(cases):
+def development(cases, expected_groups=len(PLAN_DATA["train"])):
     groups = sorted({c["group"] for c in cases})
-    require(groups == list(range(len(PLAN_DATA["train"]))), "Unexpected development folds")
+    require(groups == list(range(expected_groups)), "Unexpected development folds")
     oof = {k: [] for k in CALIBRATED}
     for group in groups:
         held = [c for c in cases if c["group"] == group]
