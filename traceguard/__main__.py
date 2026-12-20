@@ -29,10 +29,12 @@ def main(argv=None) -> int:
     if args.command == "check":
         from .early.public import check
         from .context.__main__ import check as context_check
+        from .api_validation import check as api_check
 
         try:
             check(refit=args.refit, strict=args.exact)
             context_check(retrain=args.refit, strict=args.exact)
+            api_check()
         except (ValueError, KeyError, TypeError, IndexError, OSError, ImportError) as exc:
             print("Ошибка проверки. " + str(exc), file=sys.stderr)
             return 1

@@ -1,0 +1,1326 @@
+{
+  "plan_sha256": "8259e73d6eea8c1c0abeea685a8b2ae553edf8019e5595b28f9bc9a7118fcbe6",
+  "predictions_sha256": "1a081d5c9f81a6a24ed2cf95778857b84c58cd4bf1cb8599e41b61b901b329a2",
+  "sklearn": "1.6.1",
+  "audit": {
+    "raw_benign": 1079,
+    "raw_malware": 42797,
+    "unique_hashes": 43867,
+    "unique_sequences": 13206,
+    "ambiguous_hashes": 5,
+    "mixed_label_sequences": 15,
+    "retained_benign": 603,
+    "retained_malware": 12580
+  },
+  "calibration": [
+    {
+      "rule": {
+        "20": [
+          240,
+          5,
+          0
+        ],
+        "50": [
+          270,
+          1,
+          0
+        ],
+        "100": [
+          11,
+          1,
+          0
+        ]
+      },
+      "limits": {
+        "tree3": {
+          "cutoff": 0.802437529492806,
+          "tp": 6829,
+          "fp": 18
+        },
+        "counts": {
+          "cutoff": 0.9227429046630449,
+          "tp": 5903,
+          "fp": 23
+        },
+        "pairs": {
+          "cutoff": 0.9995966690069847,
+          "tp": 3756,
+          "fp": 23
+        },
+        "forest": {
+          "cutoff": 0.8528779319195323,
+          "tp": 5369,
+          "fp": 23
+        }
+      }
+    },
+    {
+      "rule": {
+        "20": [
+          228,
+          1,
+          0
+        ],
+        "50": [
+          228,
+          1,
+          0
+        ],
+        "100": [
+          123,
+          1,
+          0
+        ]
+      },
+      "limits": {
+        "tree3": {
+          "cutoff": 0.9667357446535776,
+          "tp": 2091,
+          "fp": 6
+        },
+        "counts": {
+          "cutoff": 0.9617206436511985,
+          "tp": 3179,
+          "fp": 23
+        },
+        "pairs": {
+          "cutoff": 0.9980712491865078,
+          "tp": 3862,
+          "fp": 23
+        },
+        "forest": {
+          "cutoff": 0.8423859537918875,
+          "tp": 4269,
+          "fp": 23
+        }
+      }
+    },
+    {
+      "rule": {
+        "20": [
+          240,
+          5,
+          0
+        ],
+        "50": [
+          117,
+          10,
+          0
+        ],
+        "100": [
+          11,
+          1,
+          0
+        ]
+      },
+      "limits": {
+        "tree3": {
+          "cutoff": 0.9181804671155743,
+          "tp": 4223,
+          "fp": 26
+        },
+        "counts": {
+          "cutoff": 0.9322696533772407,
+          "tp": 5064,
+          "fp": 27
+        },
+        "pairs": {
+          "cutoff": 0.9942771101649105,
+          "tp": 6537,
+          "fp": 27
+        },
+        "forest": {
+          "cutoff": 0.8291145067025815,
+          "tp": 6772,
+          "fp": 27
+        }
+      }
+    },
+    {
+      "rule": {
+        "20": [
+          240,
+          5,
+          0
+        ],
+        "50": [
+          117,
+          10,
+          0
+        ],
+        "100": [
+          11,
+          1,
+          0
+        ]
+      },
+      "limits": {
+        "tree3": {
+          "cutoff": 0.7140339002171644,
+          "tp": 3738,
+          "fp": 16
+        },
+        "counts": {
+          "cutoff": 0.9418543092457712,
+          "tp": 3840,
+          "fp": 24
+        },
+        "pairs": {
+          "cutoff": 0.9980118926163274,
+          "tp": 4839,
+          "fp": 23
+        },
+        "forest": {
+          "cutoff": 0.8301189848893977,
+          "tp": 5849,
+          "fp": 24
+        }
+      }
+    },
+    {
+      "rule": {
+        "20": [
+          240,
+          5,
+          0
+        ],
+        "50": [
+          117,
+          10,
+          0
+        ],
+        "100": [
+          11,
+          1,
+          0
+        ]
+      },
+      "limits": {
+        "tree3": {
+          "cutoff": 0.9009736404654525,
+          "tp": 3814,
+          "fp": 21
+        },
+        "counts": {
+          "cutoff": 0.990816539572657,
+          "tp": 3532,
+          "fp": 21
+        },
+        "pairs": {
+          "cutoff": 0.9984973187958579,
+          "tp": 4996,
+          "fp": 21
+        },
+        "forest": {
+          "cutoff": 0.825263409326486,
+          "tp": 5737,
+          "fp": 21
+        }
+      }
+    }
+  ],
+  "summary": {
+    "pooled": {
+      "total": 13183,
+      "benign": 603,
+      "malware": 12580,
+      "groups": 3014,
+      "performance": {
+        "rule_20": {
+          "tn": 497,
+          "fp": 106,
+          "fn": 8893,
+          "tp": 3687,
+          "malware_recall": 0.29308426,
+          "false_positive_rate": 0.17578773,
+          "balanced_accuracy": 0.55864827
+        },
+        "tree3_20": {
+          "tn": 554,
+          "fp": 49,
+          "fn": 8323,
+          "tp": 4257,
+          "malware_recall": 0.33839428,
+          "false_positive_rate": 0.08126036,
+          "balanced_accuracy": 0.62856696
+        },
+        "counts_20": {
+          "tn": 449,
+          "fp": 154,
+          "fn": 5837,
+          "tp": 6743,
+          "malware_recall": 0.53600954,
+          "false_positive_rate": 0.25538972,
+          "balanced_accuracy": 0.64030991
+        },
+        "pairs_20": {
+          "tn": 430,
+          "fp": 173,
+          "fn": 4663,
+          "tp": 7917,
+          "malware_recall": 0.62933227,
+          "false_positive_rate": 0.28689884,
+          "balanced_accuracy": 0.67121672
+        },
+        "forest_20": {
+          "tn": 338,
+          "fp": 265,
+          "fn": 479,
+          "tp": 12101,
+          "malware_recall": 0.96192369,
+          "false_positive_rate": 0.43946932,
+          "balanced_accuracy": 0.76122718
+        },
+        "rule_50": {
+          "tn": 445,
+          "fp": 158,
+          "fn": 8007,
+          "tp": 4573,
+          "malware_recall": 0.36351351,
+          "false_positive_rate": 0.26202322,
+          "balanced_accuracy": 0.55074515
+        },
+        "tree3_50": {
+          "tn": 561,
+          "fp": 42,
+          "fn": 8668,
+          "tp": 3912,
+          "malware_recall": 0.31096979,
+          "false_positive_rate": 0.06965174,
+          "balanced_accuracy": 0.62065903
+        },
+        "counts_50": {
+          "tn": 455,
+          "fp": 148,
+          "fn": 5192,
+          "tp": 7388,
+          "malware_recall": 0.5872814,
+          "false_positive_rate": 0.24543947,
+          "balanced_accuracy": 0.67092096
+        },
+        "pairs_50": {
+          "tn": 436,
+          "fp": 167,
+          "fn": 4062,
+          "tp": 8518,
+          "malware_recall": 0.67710652,
+          "false_positive_rate": 0.27694859,
+          "balanced_accuracy": 0.70007896
+        },
+        "forest_50": {
+          "tn": 275,
+          "fp": 328,
+          "fn": 274,
+          "tp": 12306,
+          "malware_recall": 0.9782194,
+          "false_positive_rate": 0.54394693,
+          "balanced_accuracy": 0.71713623
+        },
+        "rule_100": {
+          "tn": 556,
+          "fp": 47,
+          "fn": 9573,
+          "tp": 3007,
+          "malware_recall": 0.23903021,
+          "false_positive_rate": 0.07794362,
+          "balanced_accuracy": 0.5805433
+        },
+        "tree3_100": {
+          "tn": 591,
+          "fp": 12,
+          "fn": 8107,
+          "tp": 4473,
+          "malware_recall": 0.35556439,
+          "false_positive_rate": 0.0199005,
+          "balanced_accuracy": 0.66783195
+        },
+        "counts_100": {
+          "tn": 489,
+          "fp": 114,
+          "fn": 4778,
+          "tp": 7802,
+          "malware_recall": 0.62019078,
+          "false_positive_rate": 0.18905473,
+          "balanced_accuracy": 0.71556803
+        },
+        "pairs_100": {
+          "tn": 443,
+          "fp": 160,
+          "fn": 442,
+          "tp": 12138,
+          "malware_recall": 0.96486486,
+          "false_positive_rate": 0.26533997,
+          "balanced_accuracy": 0.84976245
+        },
+        "forest_100": {
+          "tn": 251,
+          "fp": 352,
+          "fn": 82,
+          "tp": 12498,
+          "malware_recall": 0.99348172,
+          "false_positive_rate": 0.58374793,
+          "balanced_accuracy": 0.70486689
+        },
+        "tree3_limited": {
+          "tn": 591,
+          "fp": 12,
+          "fn": 8107,
+          "tp": 4473,
+          "malware_recall": 0.35556439,
+          "false_positive_rate": 0.0199005,
+          "balanced_accuracy": 0.66783195
+        },
+        "counts_limited": {
+          "tn": 585,
+          "fp": 18,
+          "fn": 7960,
+          "tp": 4620,
+          "malware_recall": 0.3672496,
+          "false_positive_rate": 0.02985075,
+          "balanced_accuracy": 0.66869943
+        },
+        "pairs_limited": {
+          "tn": 577,
+          "fp": 26,
+          "fn": 6476,
+          "tp": 6104,
+          "malware_recall": 0.48521463,
+          "false_positive_rate": 0.04311774,
+          "balanced_accuracy": 0.72104844
+        },
+        "forest_limited": {
+          "tn": 580,
+          "fp": 23,
+          "fn": 5370,
+          "tp": 7210,
+          "malware_recall": 0.57313196,
+          "false_positive_rate": 0.03814262,
+          "balanced_accuracy": 0.76749467
+        }
+      }
+    },
+    "folds": [
+      {
+        "total": 1821,
+        "benign": 135,
+        "malware": 1686,
+        "groups": 728,
+        "performance": {
+          "rule_20": {
+            "tn": 121,
+            "fp": 14,
+            "fn": 1330,
+            "tp": 356,
+            "malware_recall": 0.21115065,
+            "false_positive_rate": 0.1037037,
+            "balanced_accuracy": 0.55372347
+          },
+          "tree3_20": {
+            "tn": 120,
+            "fp": 15,
+            "fn": 937,
+            "tp": 749,
+            "malware_recall": 0.44424674,
+            "false_positive_rate": 0.11111111,
+            "balanced_accuracy": 0.66656781
+          },
+          "counts_20": {
+            "tn": 101,
+            "fp": 34,
+            "fn": 377,
+            "tp": 1309,
+            "malware_recall": 0.77639383,
+            "false_positive_rate": 0.25185185,
+            "balanced_accuracy": 0.76227099
+          },
+          "pairs_20": {
+            "tn": 99,
+            "fp": 36,
+            "fn": 142,
+            "tp": 1544,
+            "malware_recall": 0.91577699,
+            "false_positive_rate": 0.26666667,
+            "balanced_accuracy": 0.82455516
+          },
+          "forest_20": {
+            "tn": 83,
+            "fp": 52,
+            "fn": 106,
+            "tp": 1580,
+            "malware_recall": 0.9371293,
+            "false_positive_rate": 0.38518519,
+            "balanced_accuracy": 0.77597206
+          },
+          "rule_50": {
+            "tn": 135,
+            "fp": 0,
+            "fn": 1685,
+            "tp": 1,
+            "malware_recall": 0.00059312,
+            "false_positive_rate": 0.0,
+            "balanced_accuracy": 0.50029656
+          },
+          "tree3_50": {
+            "tn": 119,
+            "fp": 16,
+            "fn": 888,
+            "tp": 798,
+            "malware_recall": 0.47330961,
+            "false_positive_rate": 0.11851852,
+            "balanced_accuracy": 0.67739555
+          },
+          "counts_50": {
+            "tn": 120,
+            "fp": 15,
+            "fn": 469,
+            "tp": 1217,
+            "malware_recall": 0.72182681,
+            "false_positive_rate": 0.11111111,
+            "balanced_accuracy": 0.80535785
+          },
+          "pairs_50": {
+            "tn": 103,
+            "fp": 32,
+            "fn": 82,
+            "tp": 1604,
+            "malware_recall": 0.95136418,
+            "false_positive_rate": 0.23703704,
+            "balanced_accuracy": 0.85716357
+          },
+          "forest_50": {
+            "tn": 82,
+            "fp": 53,
+            "fn": 34,
+            "tp": 1652,
+            "malware_recall": 0.97983393,
+            "false_positive_rate": 0.39259259,
+            "balanced_accuracy": 0.79362067
+          },
+          "rule_100": {
+            "tn": 125,
+            "fp": 10,
+            "fn": 1309,
+            "tp": 377,
+            "malware_recall": 0.22360617,
+            "false_positive_rate": 0.07407407,
+            "balanced_accuracy": 0.57476605
+          },
+          "tree3_100": {
+            "tn": 133,
+            "fp": 2,
+            "fn": 808,
+            "tp": 878,
+            "malware_recall": 0.52075919,
+            "false_positive_rate": 0.01481481,
+            "balanced_accuracy": 0.75297219
+          },
+          "counts_100": {
+            "tn": 125,
+            "fp": 10,
+            "fn": 337,
+            "tp": 1349,
+            "malware_recall": 0.80011862,
+            "false_positive_rate": 0.07407407,
+            "balanced_accuracy": 0.86302227
+          },
+          "pairs_100": {
+            "tn": 109,
+            "fp": 26,
+            "fn": 61,
+            "tp": 1625,
+            "malware_recall": 0.96381969,
+            "false_positive_rate": 0.19259259,
+            "balanced_accuracy": 0.88561355
+          },
+          "forest_100": {
+            "tn": 74,
+            "fp": 61,
+            "fn": 21,
+            "tp": 1665,
+            "malware_recall": 0.98754448,
+            "false_positive_rate": 0.45185185,
+            "balanced_accuracy": 0.76784632
+          },
+          "tree3_limited": {
+            "tn": 133,
+            "fp": 2,
+            "fn": 808,
+            "tp": 878,
+            "malware_recall": 0.52075919,
+            "false_positive_rate": 0.01481481,
+            "balanced_accuracy": 0.75297219
+          },
+          "counts_limited": {
+            "tn": 133,
+            "fp": 2,
+            "fn": 737,
+            "tp": 949,
+            "malware_recall": 0.5628707,
+            "false_positive_rate": 0.01481481,
+            "balanced_accuracy": 0.77402794
+          },
+          "pairs_limited": {
+            "tn": 135,
+            "fp": 0,
+            "fn": 675,
+            "tp": 1011,
+            "malware_recall": 0.59964413,
+            "false_positive_rate": 0.0,
+            "balanced_accuracy": 0.79982206
+          },
+          "forest_limited": {
+            "tn": 133,
+            "fp": 2,
+            "fn": 399,
+            "tp": 1287,
+            "malware_recall": 0.7633452,
+            "false_positive_rate": 0.01481481,
+            "balanced_accuracy": 0.87426519
+          }
+        }
+      },
+      {
+        "total": 6921,
+        "benign": 132,
+        "malware": 6789,
+        "groups": 734,
+        "performance": {
+          "rule_20": {
+            "tn": 111,
+            "fp": 21,
+            "fn": 4616,
+            "tp": 2173,
+            "malware_recall": 0.32007659,
+            "false_positive_rate": 0.15909091,
+            "balanced_accuracy": 0.58049284
+          },
+          "tree3_20": {
+            "tn": 117,
+            "fp": 15,
+            "fn": 4576,
+            "tp": 2213,
+            "malware_recall": 0.32596848,
+            "false_positive_rate": 0.11363636,
+            "balanced_accuracy": 0.60616606
+          },
+          "counts_20": {
+            "tn": 88,
+            "fp": 44,
+            "fn": 3758,
+            "tp": 3031,
+            "malware_recall": 0.4464575,
+            "false_positive_rate": 0.33333333,
+            "balanced_accuracy": 0.55656209
+          },
+          "pairs_20": {
+            "tn": 90,
+            "fp": 42,
+            "fn": 3533,
+            "tp": 3256,
+            "malware_recall": 0.47959935,
+            "false_positive_rate": 0.31818182,
+            "balanced_accuracy": 0.58070877
+          },
+          "forest_20": {
+            "tn": 75,
+            "fp": 57,
+            "fn": 63,
+            "tp": 6726,
+            "malware_recall": 0.99072028,
+            "false_positive_rate": 0.43181818,
+            "balanced_accuracy": 0.77945105
+          },
+          "rule_50": {
+            "tn": 103,
+            "fp": 29,
+            "fn": 4443,
+            "tp": 2346,
+            "malware_recall": 0.34555899,
+            "false_positive_rate": 0.21969697,
+            "balanced_accuracy": 0.56293101
+          },
+          "tree3_50": {
+            "tn": 130,
+            "fp": 2,
+            "fn": 5269,
+            "tp": 1520,
+            "malware_recall": 0.22389159,
+            "false_positive_rate": 0.01515152,
+            "balanced_accuracy": 0.60437004
+          },
+          "counts_50": {
+            "tn": 81,
+            "fp": 51,
+            "fn": 3606,
+            "tp": 3183,
+            "malware_recall": 0.46884666,
+            "false_positive_rate": 0.38636364,
+            "balanced_accuracy": 0.54124151
+          },
+          "pairs_50": {
+            "tn": 90,
+            "fp": 42,
+            "fn": 3454,
+            "tp": 3335,
+            "malware_recall": 0.49123582,
+            "false_positive_rate": 0.31818182,
+            "balanced_accuracy": 0.586527
+          },
+          "forest_50": {
+            "tn": 52,
+            "fp": 80,
+            "fn": 105,
+            "tp": 6684,
+            "malware_recall": 0.9845338,
+            "false_positive_rate": 0.60606061,
+            "balanced_accuracy": 0.6892366
+          },
+          "rule_100": {
+            "tn": 106,
+            "fp": 26,
+            "fn": 4976,
+            "tp": 1813,
+            "malware_recall": 0.26704964,
+            "false_positive_rate": 0.1969697,
+            "balanced_accuracy": 0.53503997
+          },
+          "tree3_100": {
+            "tn": 129,
+            "fp": 3,
+            "fn": 4865,
+            "tp": 1924,
+            "malware_recall": 0.28339962,
+            "false_positive_rate": 0.02272727,
+            "balanced_accuracy": 0.63033617
+          },
+          "counts_100": {
+            "tn": 89,
+            "fp": 43,
+            "fn": 3618,
+            "tp": 3171,
+            "malware_recall": 0.4670791,
+            "false_positive_rate": 0.32575758,
+            "balanced_accuracy": 0.57066076
+          },
+          "pairs_100": {
+            "tn": 93,
+            "fp": 39,
+            "fn": 162,
+            "tp": 6627,
+            "malware_recall": 0.97613787,
+            "false_positive_rate": 0.29545455,
+            "balanced_accuracy": 0.84034166
+          },
+          "forest_100": {
+            "tn": 46,
+            "fp": 86,
+            "fn": 12,
+            "tp": 6777,
+            "malware_recall": 0.99823243,
+            "false_positive_rate": 0.65151515,
+            "balanced_accuracy": 0.67335864
+          },
+          "tree3_limited": {
+            "tn": 129,
+            "fp": 3,
+            "fn": 4865,
+            "tp": 1924,
+            "malware_recall": 0.28339962,
+            "false_positive_rate": 0.02272727,
+            "balanced_accuracy": 0.63033617
+          },
+          "counts_limited": {
+            "tn": 123,
+            "fp": 9,
+            "fn": 4971,
+            "tp": 1818,
+            "malware_recall": 0.26778612,
+            "false_positive_rate": 0.06818182,
+            "balanced_accuracy": 0.59980215
+          },
+          "pairs_limited": {
+            "tn": 122,
+            "fp": 10,
+            "fn": 4370,
+            "tp": 2419,
+            "malware_recall": 0.35631168,
+            "false_positive_rate": 0.07575758,
+            "balanced_accuracy": 0.64027705
+          },
+          "forest_limited": {
+            "tn": 124,
+            "fp": 8,
+            "fn": 3861,
+            "tp": 2928,
+            "malware_recall": 0.4312859,
+            "false_positive_rate": 0.06060606,
+            "balanced_accuracy": 0.68533992
+          }
+        }
+      },
+      {
+        "total": 794,
+        "benign": 47,
+        "malware": 747,
+        "groups": 93,
+        "performance": {
+          "rule_20": {
+            "tn": 45,
+            "fp": 2,
+            "fn": 730,
+            "tp": 17,
+            "malware_recall": 0.0227577,
+            "false_positive_rate": 0.04255319,
+            "balanced_accuracy": 0.49010225
+          },
+          "tree3_20": {
+            "tn": 47,
+            "fp": 0,
+            "fn": 712,
+            "tp": 35,
+            "malware_recall": 0.04685408,
+            "false_positive_rate": 0.0,
+            "balanced_accuracy": 0.52342704
+          },
+          "counts_20": {
+            "tn": 47,
+            "fp": 0,
+            "fn": 649,
+            "tp": 98,
+            "malware_recall": 0.13119143,
+            "false_positive_rate": 0.0,
+            "balanced_accuracy": 0.56559572
+          },
+          "pairs_20": {
+            "tn": 46,
+            "fp": 1,
+            "fn": 618,
+            "tp": 129,
+            "malware_recall": 0.17269076,
+            "false_positive_rate": 0.0212766,
+            "balanced_accuracy": 0.57570708
+          },
+          "forest_20": {
+            "tn": 12,
+            "fp": 35,
+            "fn": 10,
+            "tp": 737,
+            "malware_recall": 0.98661312,
+            "false_positive_rate": 0.74468085,
+            "balanced_accuracy": 0.62096613
+          },
+          "rule_50": {
+            "tn": 13,
+            "fp": 34,
+            "fn": 111,
+            "tp": 636,
+            "malware_recall": 0.85140562,
+            "false_positive_rate": 0.72340426,
+            "balanced_accuracy": 0.56400068
+          },
+          "tree3_50": {
+            "tn": 47,
+            "fp": 0,
+            "fn": 635,
+            "tp": 112,
+            "malware_recall": 0.14993307,
+            "false_positive_rate": 0.0,
+            "balanced_accuracy": 0.57496653
+          },
+          "counts_50": {
+            "tn": 43,
+            "fp": 4,
+            "fn": 508,
+            "tp": 239,
+            "malware_recall": 0.31994645,
+            "false_positive_rate": 0.08510638,
+            "balanced_accuracy": 0.61742003
+          },
+          "pairs_50": {
+            "tn": 37,
+            "fp": 10,
+            "fn": 285,
+            "tp": 462,
+            "malware_recall": 0.6184739,
+            "false_positive_rate": 0.21276596,
+            "balanced_accuracy": 0.70285397
+          },
+          "forest_50": {
+            "tn": 7,
+            "fp": 40,
+            "fn": 16,
+            "tp": 731,
+            "malware_recall": 0.97858099,
+            "false_positive_rate": 0.85106383,
+            "balanced_accuracy": 0.56375858
+          },
+          "rule_100": {
+            "tn": 45,
+            "fp": 2,
+            "fn": 729,
+            "tp": 18,
+            "malware_recall": 0.02409639,
+            "false_positive_rate": 0.04255319,
+            "balanced_accuracy": 0.4907716
+          },
+          "tree3_100": {
+            "tn": 45,
+            "fp": 2,
+            "fn": 574,
+            "tp": 173,
+            "malware_recall": 0.23159304,
+            "false_positive_rate": 0.04255319,
+            "balanced_accuracy": 0.59451992
+          },
+          "counts_100": {
+            "tn": 37,
+            "fp": 10,
+            "fn": 272,
+            "tp": 475,
+            "malware_recall": 0.63587684,
+            "false_positive_rate": 0.21276596,
+            "balanced_accuracy": 0.71155544
+          },
+          "pairs_100": {
+            "tn": 23,
+            "fp": 24,
+            "fn": 66,
+            "tp": 681,
+            "malware_recall": 0.91164659,
+            "false_positive_rate": 0.5106383,
+            "balanced_accuracy": 0.70050414
+          },
+          "forest_100": {
+            "tn": 12,
+            "fp": 35,
+            "fn": 11,
+            "tp": 736,
+            "malware_recall": 0.98527443,
+            "false_positive_rate": 0.74468085,
+            "balanced_accuracy": 0.62029679
+          },
+          "tree3_limited": {
+            "tn": 45,
+            "fp": 2,
+            "fn": 574,
+            "tp": 173,
+            "malware_recall": 0.23159304,
+            "false_positive_rate": 0.04255319,
+            "balanced_accuracy": 0.59451992
+          },
+          "counts_limited": {
+            "tn": 46,
+            "fp": 1,
+            "fn": 540,
+            "tp": 207,
+            "malware_recall": 0.27710843,
+            "false_positive_rate": 0.0212766,
+            "balanced_accuracy": 0.62791592
+          },
+          "pairs_limited": {
+            "tn": 42,
+            "fp": 5,
+            "fn": 317,
+            "tp": 430,
+            "malware_recall": 0.57563588,
+            "false_positive_rate": 0.10638298,
+            "balanced_accuracy": 0.73462645
+          },
+          "forest_limited": {
+            "tn": 43,
+            "fp": 4,
+            "fn": 407,
+            "tp": 340,
+            "malware_recall": 0.45515395,
+            "false_positive_rate": 0.08510638,
+            "balanced_accuracy": 0.68502378
+          }
+        }
+      },
+      {
+        "total": 1770,
+        "benign": 123,
+        "malware": 1647,
+        "groups": 719,
+        "performance": {
+          "rule_20": {
+            "tn": 113,
+            "fp": 10,
+            "fn": 1130,
+            "tp": 517,
+            "malware_recall": 0.31390407,
+            "false_positive_rate": 0.08130081,
+            "balanced_accuracy": 0.61630163
+          },
+          "tree3_20": {
+            "tn": 115,
+            "fp": 8,
+            "fn": 998,
+            "tp": 649,
+            "malware_recall": 0.39404979,
+            "false_positive_rate": 0.06504065,
+            "balanced_accuracy": 0.66450457
+          },
+          "counts_20": {
+            "tn": 109,
+            "fp": 14,
+            "fn": 578,
+            "tp": 1069,
+            "malware_recall": 0.64905889,
+            "false_positive_rate": 0.11382114,
+            "balanced_accuracy": 0.76761888
+          },
+          "pairs_20": {
+            "tn": 101,
+            "fp": 22,
+            "fn": 198,
+            "tp": 1449,
+            "malware_recall": 0.87978142,
+            "false_positive_rate": 0.17886179,
+            "balanced_accuracy": 0.85045982
+          },
+          "forest_20": {
+            "tn": 85,
+            "fp": 38,
+            "fn": 158,
+            "tp": 1489,
+            "malware_recall": 0.904068,
+            "false_positive_rate": 0.30894309,
+            "balanced_accuracy": 0.79756246
+          },
+          "rule_50": {
+            "tn": 93,
+            "fp": 30,
+            "fn": 901,
+            "tp": 746,
+            "malware_recall": 0.45294475,
+            "false_positive_rate": 0.24390244,
+            "balanced_accuracy": 0.60452115
+          },
+          "tree3_50": {
+            "tn": 118,
+            "fp": 5,
+            "fn": 898,
+            "tp": 749,
+            "malware_recall": 0.45476624,
+            "false_positive_rate": 0.04065041,
+            "balanced_accuracy": 0.70705792
+          },
+          "counts_50": {
+            "tn": 106,
+            "fp": 17,
+            "fn": 346,
+            "tp": 1301,
+            "malware_recall": 0.78992107,
+            "false_positive_rate": 0.13821138,
+            "balanced_accuracy": 0.82585484
+          },
+          "pairs_50": {
+            "tn": 93,
+            "fp": 30,
+            "fn": 125,
+            "tp": 1522,
+            "malware_recall": 0.92410443,
+            "false_positive_rate": 0.24390244,
+            "balanced_accuracy": 0.840101
+          },
+          "forest_50": {
+            "tn": 70,
+            "fp": 53,
+            "fn": 77,
+            "tp": 1570,
+            "malware_recall": 0.95324833,
+            "false_positive_rate": 0.43089431,
+            "balanced_accuracy": 0.76117701
+          },
+          "rule_100": {
+            "tn": 117,
+            "fp": 6,
+            "fn": 1147,
+            "tp": 500,
+            "malware_recall": 0.30358227,
+            "false_positive_rate": 0.04878049,
+            "balanced_accuracy": 0.62740089
+          },
+          "tree3_100": {
+            "tn": 119,
+            "fp": 4,
+            "fn": 767,
+            "tp": 880,
+            "malware_recall": 0.5343048,
+            "false_positive_rate": 0.03252033,
+            "balanced_accuracy": 0.75089224
+          },
+          "counts_100": {
+            "tn": 109,
+            "fp": 14,
+            "fn": 245,
+            "tp": 1402,
+            "malware_recall": 0.85124469,
+            "false_positive_rate": 0.11382114,
+            "balanced_accuracy": 0.86871177
+          },
+          "pairs_100": {
+            "tn": 98,
+            "fp": 25,
+            "fn": 69,
+            "tp": 1578,
+            "malware_recall": 0.95810565,
+            "false_positive_rate": 0.20325203,
+            "balanced_accuracy": 0.87742681
+          },
+          "forest_100": {
+            "tn": 57,
+            "fp": 66,
+            "fn": 19,
+            "tp": 1628,
+            "malware_recall": 0.98846387,
+            "false_positive_rate": 0.53658537,
+            "balanced_accuracy": 0.72593925
+          },
+          "tree3_limited": {
+            "tn": 119,
+            "fp": 4,
+            "fn": 767,
+            "tp": 880,
+            "malware_recall": 0.5343048,
+            "false_positive_rate": 0.03252033,
+            "balanced_accuracy": 0.75089224
+          },
+          "counts_limited": {
+            "tn": 119,
+            "fp": 4,
+            "fn": 643,
+            "tp": 1004,
+            "malware_recall": 0.6095932,
+            "false_positive_rate": 0.03252033,
+            "balanced_accuracy": 0.78853644
+          },
+          "pairs_limited": {
+            "tn": 118,
+            "fp": 5,
+            "fn": 450,
+            "tp": 1197,
+            "malware_recall": 0.72677596,
+            "false_positive_rate": 0.04065041,
+            "balanced_accuracy": 0.84306277
+          },
+          "forest_limited": {
+            "tn": 122,
+            "fp": 1,
+            "fn": 275,
+            "tp": 1372,
+            "malware_recall": 0.83302975,
+            "false_positive_rate": 0.00813008,
+            "balanced_accuracy": 0.91244983
+          }
+        }
+      },
+      {
+        "total": 1877,
+        "benign": 166,
+        "malware": 1711,
+        "groups": 740,
+        "performance": {
+          "rule_20": {
+            "tn": 107,
+            "fp": 59,
+            "fn": 1087,
+            "tp": 624,
+            "malware_recall": 0.36469901,
+            "false_positive_rate": 0.35542169,
+            "balanced_accuracy": 0.50463866
+          },
+          "tree3_20": {
+            "tn": 155,
+            "fp": 11,
+            "fn": 1100,
+            "tp": 611,
+            "malware_recall": 0.35710111,
+            "false_positive_rate": 0.06626506,
+            "balanced_accuracy": 0.64541803
+          },
+          "counts_20": {
+            "tn": 104,
+            "fp": 62,
+            "fn": 475,
+            "tp": 1236,
+            "malware_recall": 0.72238457,
+            "false_positive_rate": 0.37349398,
+            "balanced_accuracy": 0.6744453
+          },
+          "pairs_20": {
+            "tn": 94,
+            "fp": 72,
+            "fn": 172,
+            "tp": 1539,
+            "malware_recall": 0.89947399,
+            "false_positive_rate": 0.43373494,
+            "balanced_accuracy": 0.73286953
+          },
+          "forest_20": {
+            "tn": 83,
+            "fp": 83,
+            "fn": 142,
+            "tp": 1569,
+            "malware_recall": 0.9170076,
+            "false_positive_rate": 0.5,
+            "balanced_accuracy": 0.7085038
+          },
+          "rule_50": {
+            "tn": 101,
+            "fp": 65,
+            "fn": 867,
+            "tp": 844,
+            "malware_recall": 0.49327878,
+            "false_positive_rate": 0.39156627,
+            "balanced_accuracy": 0.55085626
+          },
+          "tree3_50": {
+            "tn": 147,
+            "fp": 19,
+            "fn": 978,
+            "tp": 733,
+            "malware_recall": 0.42840444,
+            "false_positive_rate": 0.11445783,
+            "balanced_accuracy": 0.65697331
+          },
+          "counts_50": {
+            "tn": 105,
+            "fp": 61,
+            "fn": 263,
+            "tp": 1448,
+            "malware_recall": 0.84628872,
+            "false_positive_rate": 0.36746988,
+            "balanced_accuracy": 0.73940942
+          },
+          "pairs_50": {
+            "tn": 113,
+            "fp": 53,
+            "fn": 116,
+            "tp": 1595,
+            "malware_recall": 0.93220339,
+            "false_positive_rate": 0.31927711,
+            "balanced_accuracy": 0.80646314
+          },
+          "forest_50": {
+            "tn": 64,
+            "fp": 102,
+            "fn": 42,
+            "tp": 1669,
+            "malware_recall": 0.97545295,
+            "false_positive_rate": 0.61445783,
+            "balanced_accuracy": 0.68049756
+          },
+          "rule_100": {
+            "tn": 163,
+            "fp": 3,
+            "fn": 1412,
+            "tp": 299,
+            "malware_recall": 0.17475161,
+            "false_positive_rate": 0.01807229,
+            "balanced_accuracy": 0.57833966
+          },
+          "tree3_100": {
+            "tn": 165,
+            "fp": 1,
+            "fn": 1093,
+            "tp": 618,
+            "malware_recall": 0.36119229,
+            "false_positive_rate": 0.0060241,
+            "balanced_accuracy": 0.67758409
+          },
+          "counts_100": {
+            "tn": 129,
+            "fp": 37,
+            "fn": 306,
+            "tp": 1405,
+            "malware_recall": 0.82115722,
+            "false_positive_rate": 0.22289157,
+            "balanced_accuracy": 0.79913283
+          },
+          "pairs_100": {
+            "tn": 120,
+            "fp": 46,
+            "fn": 84,
+            "tp": 1627,
+            "malware_recall": 0.9509059,
+            "false_positive_rate": 0.27710843,
+            "balanced_accuracy": 0.83689873
+          },
+          "forest_100": {
+            "tn": 62,
+            "fp": 104,
+            "fn": 19,
+            "tp": 1692,
+            "malware_recall": 0.98889538,
+            "false_positive_rate": 0.62650602,
+            "balanced_accuracy": 0.68119468
+          },
+          "tree3_limited": {
+            "tn": 165,
+            "fp": 1,
+            "fn": 1093,
+            "tp": 618,
+            "malware_recall": 0.36119229,
+            "false_positive_rate": 0.0060241,
+            "balanced_accuracy": 0.67758409
+          },
+          "counts_limited": {
+            "tn": 164,
+            "fp": 2,
+            "fn": 1069,
+            "tp": 642,
+            "malware_recall": 0.37521917,
+            "false_positive_rate": 0.01204819,
+            "balanced_accuracy": 0.68158549
+          },
+          "pairs_limited": {
+            "tn": 160,
+            "fp": 6,
+            "fn": 664,
+            "tp": 1047,
+            "malware_recall": 0.61192285,
+            "false_positive_rate": 0.03614458,
+            "balanced_accuracy": 0.78788914
+          },
+          "forest_limited": {
+            "tn": 158,
+            "fp": 8,
+            "fn": 428,
+            "tp": 1283,
+            "malware_recall": 0.74985389,
+            "false_positive_rate": 0.04819277,
+            "balanced_accuracy": 0.85083056
+          }
+        }
+      }
+    ],
+    "sensitivity": {
+      "largest_group": 3388,
+      "benign_groups": 440,
+      "malware_groups": 2616,
+      "balanced_by_prefix": {
+        "rule_20": 0.52505908,
+        "tree3_20": 0.62796428,
+        "counts_20": 0.7331422,
+        "pairs_20": 0.82841952,
+        "forest_20": 0.78178343,
+        "rule_50": 0.55472168,
+        "tree3_50": 0.65907116,
+        "counts_50": 0.78916218,
+        "pairs_50": 0.84202051,
+        "forest_50": 0.74846928,
+        "rule_100": 0.52257934,
+        "tree3_100": 0.68371971,
+        "counts_100": 0.82476333,
+        "pairs_100": 0.84683133,
+        "forest_100": 0.72675008,
+        "tree3_limited": 0.68371971,
+        "counts_limited": 0.71233172,
+        "pairs_limited": 0.79608723,
+        "forest_limited": 0.85103724
+      }
+    }
+  }
+}
