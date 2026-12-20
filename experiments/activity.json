@@ -1,0 +1,22 @@
+{
+  "id": "activity-v1",
+  "question": "Can the same passive observer cover a move followed by writes to its destination without treating every legitimate batch conversion as loss?",
+  "scope": "A separate observational branch. Preserve the existing write-then-move detector. Only generated disposable text files. No system intervention. No executable samples.",
+  "exploratory": "The original 31 Process Monitor logs, earlier Windows studies and their outcomes are known. Six formerly unscored logs show writes to renamed targets. They motivated this direction. Reuse is descriptive only. No known logs enter fitting or calibration.",
+  "train": ["lines", "quote", "header", "units", "checked", "dedup", "index", "columns"],
+  "test": ["tabs", "markup", "sorted", "totals", "verified", "listing", "split", "same_size"],
+  "sessions": 8,
+  "counts": [12,16,24,16],
+  "gap_ms": [0,2,7,18],
+  "seed": 2911,
+  "pairing": "Two new processes per task and session. Equal input bytes, count, timing, move style, read passes, output chunking and ancillary actions. Prepare inputs outside collection. One output preserves all row IDs. The other omits at least one ID per document. Re-read all outputs and verify exact expected rows. The last test pair replaces one record with another of equal length.",
+  "ancillary": "For a given task and slot both classes have identical schedules for a benign helper invocation and a disposable HKCU test value. Only events from the active process instance after its first scoped file event are retained. The model sees presence of direct child starts and successful registry mutations. No names, values, PIDs, hashes, session, literal sizes, commands or labels as model inputs.",
+  "events": ["create","read","write","rename","delete","child_start","registry_set","registry_delete"],
+  "limits": {"milliseconds":1000,"events":1024,"min_prior":2,"max_prior":8},
+  "window": "At the first positive write to a moved destination, use up to eight other distinct previously written move destinations with distinct sources. Include accumulated writes so far and the reads before the first write. Do not decide on the partial write that triggered evaluation. A create, delete or second move invalidates a prior association. No flush on process exit or use of future completions.",
+  "extra": ["read_before_move","repeated_read","multiple_writes","mean_peak_share","mean_peak_loss","input_spread","output_spread","child_seen","registry_set_seen","registry_delete_seen"],
+  "fit": "Reuse context.json forest settings, per-process class weights, threshold grid and tie breaks. Train forests of 10, 17 and 20 inputs, and a depth-2 tree on 20. Calibrate per process on eight held-out training task pairs. Also compare the rule based on total read volume and a rule based on the largest single read. Freeze before the first test session.",
+  "evaluation": "Primary comparison on all 128 fresh Windows test processes: frozen 20-input forest versus original ordering, any eligible reverse window, transferred ten-input forest, two calibrated rules, the small tree and retrained forests with 10 and 17 inputs. Report detections, false alarms, balanced accuracy and first signal before last write. Count missing windows as no alert. Interpret repeats as related. No replacement based on test results.",
+  "coverage": "Repeat on all 31 archived logs and the original 216 + 88 + 96 ETW controls. One alert at most per attributed log or process. Preserve unknowns. Keep both directions separate, then report their union. Prior ETW streams have no ancillary data. Never invent them for scoring.",
+  "integrity": "Record every capture attempt. Retry technical failures only. Zero ETW loss and no ambiguous process attribution. No exclusion for missed warnings, unsupported behavior or late decisions. Development and held-out jobs disjoint."
+}
