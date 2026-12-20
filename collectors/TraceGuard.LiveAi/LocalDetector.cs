@@ -10,6 +10,7 @@ sealed class LocalDetector : IDisposable {
         public readonly HashSet<string> Images=new();
         public readonly RecentActivity Activity=new();
         public ExportEvidence? Evidence;
+        public PairContext? Context;
         public bool Notified;
     }
     sealed class Request(Instance owner, string op, string path, ulong handle) {
@@ -26,11 +27,17 @@ sealed class LocalDetector : IDisposable {
     readonly StreamWriter log;
     readonly string prefix, output;
     readonly StreamingForest model;
+    readonly bool recordContext;
+    readonly StreamingForest? contextModel;
+    readonly List<Instance> observed = new();
     long last;
     public string Hash => model.Hash;
+    public string? ContextHash => contextModel?.Hash;
     public int Count => published.Count;
-    public LocalDetector(string output, string root, string modelPath) {
+    public LocalDetector(string output, string root, string modelPath, bool recordContext=false, string? contextPath=null) {
         this.output=output;
+        this.recordContext=recordContext;
+        contextModel=contextPath==null ? null : new StreamingForest(contextPath, context:true);
         prefix=root.ToLowerInvariant()+"\\";
         model=new StreamingForest(modelPath);
         log=new StreamWriter(new FileStream(Path.Combine(output,"early-decisions.jsonl"),
@@ -52,7 +59,8 @@ sealed class LocalDetector : IDisposable {
                     && status!=null && Convert.ToInt64(status)==0 && req.Owner.Images.Count==1
                     && (req.Op!="create" || Convert.ToInt64(p.GetValueOrDefault("ExtraInfo"))==2)
                     && (req.Op!="rename" || req.Target!=null))
-                Complete(req.Owner,new Change(req.Op,req.Path,req.Target,tick),received);
+                Complete(req.Owner,new Change(req.Op,req.Path,req.Target,tick),received,
+                    recordContext && (req.Op is "read" or "write") ? Convert.ToInt64(p["ExtraInfo"]) : 0);
             return;
         }
         if (!processes.TryGetValue(pid,out var instance)) return;
@@ -70,6 +78,7 @@ sealed class LocalDetector : IDisposable {
         }
         if (!file.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)) return;
         var op=name switch {
+            "FileIO/Read" when recordContext => "read",
             "FileIO/Create" when (Convert.ToUInt32(p.GetValueOrDefault("CreateOptions"))&1)==0 &&
                 (Convert.ToUInt32(p.GetValueOrDefault("FileAttributes"))&16)==0 => "create",
             "FileIO/Write"=>"write", "FileIO/Rename"=>"rename", "FileIO/Delete"=>"delete", _=>null
@@ -79,7 +88,16 @@ sealed class LocalDetector : IDisposable {
         if (source.StartsWith(prefix,StringComparison.Ordinal))
             requests.Add(irp,new Request(instance,op,source,obj));
     }
-    void Complete(Instance owner, Change change, long received) {
+    void Complete(Instance owner, Change change, long received, long bytes) {
+        if (recordContext) {
+            if (owner.Context==null) {
+                if (observed.Count>=512) throw new InvalidDataException("Context process limit");
+                owner.Context=new PairContext();
+                observed.Add(owner);
+            }
+            owner.Context.Observe(change, bytes);
+            if (change.Op=="read") return; // Reads never change the legacy window or its gate.
+        }
         var image=owner.Images.Single();
         owner.Activity.Add(change);
         owner.Evidence ??= new ExportEvidence(output,owner.Pid,owner.Parent,owner.Start,image);
@@ -89,6 +107,19 @@ sealed class LocalDetector : IDisposable {
         if (x[16]<2) return;
         double score=model.Score(x);
         bool verified=owner.Evidence.Confirmed;
+        if (owner.Context is PairContext context) {
+            var vector=context.Inputs();
+            double? priority=contextModel?.Score(vector);
+            bool? priorityAlert=contextModel==null ? null : priority>=contextModel.Threshold && !verified;
+            long evaluated=Stopwatch.GetTimestamp();
+            log.WriteLine(JsonSerializer.Serialize(new {
+                id=published.Count+1,pid=owner.Pid,start=owner.Start,
+                completed=change.Tick,received,decided=evaluated,index=context.Events.Count-1,
+                features=x,score,verified,vector,priority,priorityAlert
+            }));
+            published.Add(Stopwatch.GetTimestamp());
+            return; // Observational arm: even a positive result only goes to the log.
+        }
         long decided=Stopwatch.GetTimestamp();
         log.WriteLine(JsonSerializer.Serialize(new {
             id=published.Count+1,pid=owner.Pid,start=owner.Start,image,path=change.Path,target=change.Target,
@@ -115,6 +146,9 @@ sealed class LocalDetector : IDisposable {
     }
     public void Dispose() {
         log.Dispose();
+        if (recordContext)
+            File.WriteAllLines(Path.Combine(output,"context-events.jsonl"),observed.Select(o=>
+                JsonSerializer.Serialize(new {pid=o.Pid,start=o.Start,events=o.Context!.Events})));
         File.WriteAllText(Path.Combine(output,"early-publication.json"),JsonSerializer.Serialize(published));
         File.WriteAllText(Path.Combine(output,"early-notifications.json"),JsonSerializer.Serialize(notifications));
     }

@@ -26,8 +26,14 @@ def serialize(model, plan, origin):
         and plan["threshold"] == 0.5,
         "Only the reference binary forest is supported",
     )
+    record = dict(version=1, origin=origin, names=names, trees=tree_arrays(model.estimators_))
+    return json.dumps(record, separators=(",", ":"), allow_nan=False) + "\n"
+
+
+def tree_arrays(estimators):
+    """Portable binary class probabilities, without estimator metadata or pickle."""
     trees = []
-    for estimator in model.estimators_:
+    for estimator in estimators:
         tree = estimator.tree_
         nodes = []
         for i in range(tree.node_count):
@@ -38,8 +44,7 @@ def serialize(model, plan, origin):
             else:
                 nodes.append([int(tree.feature[i]), float(tree.threshold[i]), left, right])
         trees.append(nodes)
-    record = dict(version=1, origin=origin, names=names, trees=trees)
-    return json.dumps(record, separators=(",", ":"), allow_nan=False) + "\n"
+    return trees
 
 
 def verify():

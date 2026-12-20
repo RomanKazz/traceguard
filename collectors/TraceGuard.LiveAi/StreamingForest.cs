@@ -5,28 +5,38 @@ using System.Text.Json;
 // Only numbers are portable. This reader cannot load arbitrary serialized Python objects.
 sealed class StreamingForest {
     readonly double[][][] trees;
+    readonly int width;
     public string Hash { get; }
-    public StreamingForest(string path) {
+    public double Threshold { get; }
+    public StreamingForest(string path, bool context = false) {
         var bytes = File.ReadAllBytes(path);
+        if (bytes.Length > 2_000_000) throw new InvalidDataException("Model exceeds size limit");
         Hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         using var doc = JsonDocument.Parse(bytes);
         var model = doc.RootElement;
+        width = context ? PairContext.Names.Length : 17;
+        Threshold = context ? model.GetProperty("threshold").GetDouble() : .5;
         trees = model.GetProperty("trees").Deserialize<double[][][]>()!;
-        if (model.GetProperty("version").GetInt32()!=1 || model.GetProperty("names").GetArrayLength()!=17
-            || trees.Length!=100) throw new InvalidDataException("Unknown forest schema");
+        var names = model.GetProperty("names").Deserialize<string[]>()!;
+        if (model.GetProperty("version").GetInt32() != (context ? 2 : 1) || names.Length!=width
+            || (context && !names.SequenceEqual(PairContext.Names))
+            || !(Threshold > 0 && Threshold < 1) || trees.Length!=100)
+            throw new InvalidDataException("Unknown forest schema");
         foreach (var tree in trees) {
             if (tree.Length is <1 or >63) throw new InvalidDataException("Invalid tree");
             for (int i=0; i<tree.Length; i++) {
                 var node=tree[i];
                 if (node.Length==1 && node[0]>=0 && node[0]<=1) continue;
-                if (node.Length!=4 || node[0] is <0 or >=17 || node[0]!=(int)node[0] ||
+                if (node.Length!=4 || node[0]<0 || node[0]>=width || node[0]!=(int)node[0] ||
                     !double.IsFinite(node[1]) || node.Skip(2).Any(x=>x<=i || x>=tree.Length || x!=(int)x))
                     throw new InvalidDataException("Invalid forest node");
             }
         }
-        Score(new double[17]); // Prepare the evaluator before monitoring begins.
+        Score(new double[width]); // Prepare the evaluator before monitoring begins.
     }
     public double Score(double[] inputs) {
+        if (inputs.Length!=width || inputs.Any(x=>!double.IsFinite(x)))
+            throw new InvalidDataException("Invalid scoring vector");
         double sum=0;
         foreach (var tree in trees) {
             var node=tree[0];

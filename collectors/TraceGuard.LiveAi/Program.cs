@@ -10,7 +10,9 @@ using Microsoft.Diagnostics.Tracing.Session;
 
 if (args.Length == 1 && args[0] == "--self-test") { ScopeFilter.Test(); return 0; }
 if (args.Length == 2 && args[0] == "--check-model") { ReplayCheck.Run(args[1]); return 0; }
-bool demo = args.Length>0 && args[^1]=="--demo";
+bool recordContext = args.Length>0 && args[^1] is "--context-record" or "--context-demo";
+bool scoreContext = recordContext && args[^1]=="--context-demo";
+bool demo = recordContext || (args.Length>0 && args[^1]=="--demo");
 bool local = demo || (args.Length>0 && args[^1]=="--local");
 if (local) args=args[..^1];
 bool trial = args.Length >= 5 && args[4] == "--trial";
@@ -26,7 +28,8 @@ if (demo && (trial || !System.Text.RegularExpressions.Regex.IsMatch(root,
     @"\AC:\\TraceGuardLab\\Protected\\Demo-[0-9a-f]{32}\z"))) return 2;
 var filter = new ScopeFilter(root);
 Directory.CreateDirectory(output); Directory.CreateDirectory(transport);
-using var detector = local ? new LocalDetector(output,root,Path.Combine(output,"forest.json")) : null;
+using var detector = local ? new LocalDetector(output,root,Path.Combine(output,"forest.json"),
+    recordContext,scoreContext ? Path.Combine(output,"context-model.json") : null) : null;
 string acknowledgements = Path.Combine(transport, "predictions");
 Directory.CreateDirectory(acknowledgements);
 using var raw = new StreamWriter(Path.Combine(output, "decoded.jsonl"));
@@ -144,7 +147,8 @@ File.WriteAllText(Path.Combine(transport, "ready.json"), JsonSerializer.Serializ
     collector_sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Assembly.GetExecutingAssembly().Location))).ToLowerInvariant(),
     filter_policy = "scoped_irp_v1",
     source = "live_etw_with_guest_qpc", transport = "shared_folder_jsonl_batches", tick_interval_ms = tickMs,
-    flush_ms=flushMs, local_forest=detector?.Hash, rename_wakeup=local && flushMs>0
+    flush_ms=flushMs, local_forest=detector?.Hash, context_forest=detector?.ContextHash,
+    rename_wakeup=local && flushMs>0
 }));
 // Only this collector's private session. Never overlap two ControlTrace flushes.
 int flushing = 0, flushes = 0, wakeups = 0, watcherErrors = 0;
@@ -176,7 +180,15 @@ if (changes!=null) {
     changes.EnableRaisingEvents=true;
 }
 using var stop = new Timer(_ => session.Stop(true), null, seconds * 1000, Timeout.Infinite);
+// Paired workloads vary in duration. The supervisor leaves a drain interval
+// after its last action, then requests an early end to this session only.
+int requested = 0;
+var completed = Path.Combine(output,"fixtures-complete");
 using var pump = new Timer(_ => {
+    if (recordContext) {
+        if (File.Exists(completed) && Interlocked.Exchange(ref requested, 1)==0) session.Stop(true);
+        return;
+    }
     bool stopNeeded = false;
     if (!Monitor.TryEnter(writerGate)) return;
     try {
@@ -185,7 +197,7 @@ using var pump = new Timer(_ => {
         catch (Exception ex) { failure = ex.ToString(); ending = true; stopNeeded = true; }
     } finally { Monitor.Exit(writerGate); }
     if (stopNeeded) session.Stop(true);
-}, null, tickMs, tickMs);
+}, null, tickMs, recordContext ? 250 : tickMs);
 try { source.Process(); }
 catch (Exception ex) { failure = ex.ToString(); }
 finally {
@@ -205,7 +217,8 @@ finally {
         }
         File.WriteAllText(Path.Combine(output, "collector-summary.json"), JsonSerializer.Serialize(new {
             session_name = name, kernel_callbacks = callbacks, exported_events = exported, flush_ms=flushMs, flushes,
-            local_forest=detector?.Hash,local_scores=detector?.Count, wakeups, watcher_errors=watcherErrors,
+            local_forest=detector?.Hash,context_forest=detector?.ContextHash,
+            local_scores=detector?.Count, wakeups, watcher_errors=watcherErrors,
             filter_policy = "scoped_irp_v1", filter_seen = filter.Seen, filter_kept = filter.Kept,
             filter_pending_peak = filter.PeakPending, unnamed_writes = filter.UnnamedWrites,
             frames = sequence, predictions_received = observedPredictions.Count - warningCount, warnings_received = warningCount,

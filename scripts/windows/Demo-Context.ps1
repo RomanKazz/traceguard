@@ -1,0 +1,132 @@
+#Requires -Version 5.1
+#Requires -RunAsAdministrator
+# Bounded ETW observation. No process intervention or user-supplied documents.
+[CmdletBinding()]
+param(
+    [ValidateSet('demo','smoke','train','test')][string]$Phase = 'demo',
+    [ValidateRange(1,12)][int]$Slot = 1,
+    [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
+    [switch]$ExportStudy
+)
+$ErrorActionPreference = 'Stop'
+$project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$planPath = "$project\experiments\context.json"
+$plan = Get-Content -Raw -LiteralPath $planPath | ConvertFrom-Json
+$scored = $Phase -in @('demo','test')
+if ($Phase -eq 'train' -and $Slot -gt $plan.train_sessions) { throw 'Development slot outside plan' }
+switch ($Phase) {
+    'train' { $jobs = $plan.train }
+    'test'  { $jobs = $plan.test }
+    'smoke' { $jobs = @($plan.train[0],$plan.train[3]) }
+    'demo'  { $jobs = @($plan.test[0],$plan.test[2],$plan.test[-1]) }
+}
+$draft = @()
+for ($i=0; $i -lt $jobs.Count; $i++) {
+    $count = $plan.counts[($Slot + $i) % $plan.counts.Count]
+    $pace = $plan.pace_ms[($Slot - 1 + 3*$i) % $plan.pace_ms.Count]
+    $seed = $plan.seed + 100*$Slot + $i
+    if ($scored) { $seed += 10000 }
+    foreach ($name in $jobs[$i]) {
+        $draft += [pscustomobject]@{task=$name; seed=$seed; count=$count; delay=$pace}
+    }
+}
+$rng = [Random]::new($plan.seed + $Slot)
+for ($i=$draft.Count-1; $i -gt 0; $i--) {
+    $j = $rng.Next($i + 1)
+    $draft[$i],$draft[$j] = $draft[$j],$draft[$i]
+}
+$output = "C:\TraceGuardLab\Demos\$RunId"
+$root = "C:\TraceGuardLab\Protected\Demo-$RunId"
+$transport = "$output\transport"
+$dotnet = (Get-Command dotnet.exe -CommandType Application).Source
+function Get-FileDigest([string]$File) { (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() }
+foreach ($folder in @('C:\TraceGuardLab','C:\TraceGuardLab\Demos','C:\TraceGuardLab\Protected')) {
+    if ((Test-Path -LiteralPath $folder) -and
+        ((Get-Item -LiteralPath $folder).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw 'Unexpected link in test directory'
+    }
+}
+New-Item -Type Directory -Path $output,$root | Out-Null
+Copy-Item -LiteralPath "$project\experiments\early_forest.json" -Destination "$output\forest.json"
+if ((Get-FileDigest "$output\forest.json") -cne $plan.original_model_sha256) { throw 'Different original model' }
+$mode = '--context-record'
+$modelHash = $null
+if ($scored) {
+    $freeze = Get-Content -Raw -LiteralPath "$project\experiments\context_freeze.json" | ConvertFrom-Json
+    Copy-Item -LiteralPath "$project\experiments\context_forest.json" -Destination "$output\context-model.json"
+    $modelHash = Get-FileDigest "$output\context-model.json"
+    if ($modelHash -cne $freeze.model_sha256 -or (Get-FileDigest $planPath) -cne $freeze.plan_sha256) {
+        throw 'Model or plan differs from the frozen version'
+    }
+    $mode = '--context-demo'
+}
+foreach ($name in @('LiveAi','ContextFixtures')) {
+    & $dotnet build "$project\collectors\TraceGuard.$name" -c Release -o "$output\$name" --nologo -v:q
+    if ($LASTEXITCODE -ne 0) { throw "Cannot build $name" }
+}
+$seconds = 75
+$start = New-Object System.Diagnostics.ProcessStartInfo
+$start.FileName = "$output\LiveAi\TraceGuard.LiveAi.exe"
+$start.UseShellExecute = $false
+$start.Arguments = '"{0}" "{1}" "{2}" {3} --flush-ms 25 {4}' -f $output,$transport,$root,$seconds,$mode
+$collector = [Diagnostics.Process]::Start($start)
+try {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    while (!(Test-Path -LiteralPath "$transport\ready.json")) {
+        if ($collector.HasExited -or $timer.Elapsed.TotalSeconds -gt 12) { throw 'ETW startup failed' }
+        Start-Sleep -Milliseconds 50
+    }
+    $cases = foreach ($job in $draft) {
+        if ($collector.HasExited) { throw 'Collector ended before the last job' }
+        $name = $job.task
+        if ($name.StartsWith('ps_')) {
+            & "$PSHOME\powershell.exe" -NoProfile -File "$PSScriptRoot\Context-TextJob.ps1" -RunId $RunId -Job $name -Seed $job.seed -Count $job.count -Delay $job.delay
+        } else {
+            & "$output\ContextFixtures\TraceGuard.ContextFixtures.exe" $RunId $name $job.seed $job.count $job.delay
+        }
+        if ($LASTEXITCODE -ne 0) { throw "Fixture failed: $name" }
+        Get-Content -Raw -LiteralPath "$output\$name.json" | ConvertFrom-Json
+    }
+} finally {
+    if (!$collector.HasExited) {
+        Start-Sleep -Milliseconds 1000
+        [IO.File]::WriteAllText("$output\fixtures-complete","done")
+    }
+    if (!$collector.WaitForExit(80000)) { throw 'ETW timeout' }
+}
+if ($collector.ExitCode -ne 0) { throw 'Capture failed' }
+$info = Get-Content -Raw -LiteralPath "$output\collector-summary.json" | ConvertFrom-Json
+if ($info.events_lost -ne 0 -or $info.session_still_active -or $info.failure -or $info.exported_events -ne 0 -or
+    $info.context_forest -cne $modelHash -or $info.local_forest -cne $plan.original_model_sha256 -or
+    (Get-Item -LiteralPath "$output\decoded.jsonl").Length -ne 0 -or
+    (Get-Item -LiteralPath "$transport\frames.jsonl").Length -ne 0) { throw 'Invalid session or unexpected raw events' }
+$record = [ordered]@{
+    phase=$Phase; slot=$Slot; cases=$cases; plan=(Get-FileDigest $planPath)
+    collector=(Get-FileDigest "$output\LiveAi\TraceGuard.LiveAi.dll")
+    fixture=(Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll")
+    powershell=(Get-FileDigest "$PSScriptRoot\Context-TextJob.ps1")
+}
+[IO.File]::WriteAllText("$output\cases.json",($record | ConvertTo-Json -Compress -Depth 5))
+if ($ExportStudy) {
+    $share = "$project\recordings\context-v1\$RunId"
+    New-Item -Type Directory -Path $share | Out-Null
+    foreach ($file in @('cases.json','collector-summary.json','collector-resources.json','early-decisions.jsonl','early-publication.json','context-events.jsonl')) {
+        Copy-Item -LiteralPath "$output\$file" -Destination "$share\$file"
+    }
+}
+if ($Phase -eq 'demo') {
+    $rows = @(Get-Content -LiteralPath "$output\early-decisions.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
+    $times = [long[]](Get-Content -Raw -LiteralPath "$output\early-publication.json" | ConvertFrom-Json)
+    if ($times.Count -ne $rows.Count -or $rows.Count -ne $info.local_scores) { throw 'Incomplete decision log' }
+    foreach ($case in $cases) {
+        $scores = @($rows | Where-Object { $_.pid -eq $case.pid -and $_.completed -ge $case.begin -and $_.completed -le $case.last })
+        if ($scores.Count -ne ($case.count-1)) { throw 'Incomplete paired evidence' }
+        $priorities = @($scores | Where-Object { $_.priorityAlert })
+        [pscustomobject]@{task=$case.job; preserved=$case.preserved; total=$case.count;
+            old_alert=(@($scores | Where-Object { $_.score -ge 0.5 }).Count -gt 0);
+            context_alert=($priorities.Count -gt 0);
+            timely=($priorities.Count -gt 0 -and $times[$priorities[0].id-1] -lt $case.last)
+        } | ConvertTo-Json -Compress
+    }
+}
+Write-Output "Validated $Phase slot $Slot ($($cases.Count) processes). Local evidence $output"
