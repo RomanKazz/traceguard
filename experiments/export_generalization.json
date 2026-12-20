@@ -1,0 +1,62 @@
+{
+  "id": "export-generalization-v1",
+  "question": "Does including verified conversions during training reduce false alarms on previously unused exports without losing detections?",
+  "motivation": "The frozen 10-feature detector raised 24 false alerts on 32 verified conversions. All of these conversions now become development data. The six pilot logs and the original 216 ETW tests were already inspected. Neither enters fitting or the new Windows test.",
+  "frozen_sha256": {
+    "context.json": "6a20c47e87a026a34b3e9bd3d8ff6bf7d3d8cf8509e68d2e83345ea0b9bf1ff6",
+    "context_train.jsonl": "defa0a098a4966326610f20bf48f5899357831db5ac1fefddd7894fdb7e13980",
+    "context_freeze.json": "395446328b39c4193c792b7b012a326df0a3c1e6e08c3320ceeaa1f324d06d3c",
+    "benign_transfer.json": "86aa486399d0c19a5795986fc103b0de02ecd996f835ea5e2a80405aa3dbc52f",
+    "benign_transfer_events.jsonl": "8aa66de94806e90c77dc8f2d079ba604fa1135ecfa52404f3039fdb7649f2d00",
+    "reprod_extension.json": "6c9ac6babcd96c905052d4c2811b95b330515e9b72eb1b3d51b2686b8dc3d739"
+  },
+  "fitting": "Retain all 128 original training runs and add all 32 benign conversions with model inputs. No generated rows, negative subsampling or imputation. Keep the same ten inputs, weighting, seed, depth, trees, cutoff grid and tie-breaking as context-v1. No names or program IDs. Fit on Windows telemetry only.",
+  "validation": "Reuse the 8 original task-pair groups. Hold out the two CSV jobs together, JSON compaction and UTF-8 conversion in distinct groups. Calibrate on per-process maxima of 11 leave-one-group-out runs. Assess the frozen context forest, the candidate and the original 17-input forest on identical windows. Report both the original and the recalibrated volume rule, and a depth-2 tree on the expanded training set. Freeze all parameters before the new tests.",
+  "sessions": 8,
+  "counts": [
+    8,
+    12,
+    16,
+    24
+  ],
+  "seed": 9811,
+  "pairs": [
+    [
+      "xml_table",
+      "xml_subset"
+    ],
+    [
+      "utf16_list",
+      "utf16_preview"
+    ],
+    [
+      "fixed_columns",
+      "fixed_sample"
+    ],
+    [
+      "html_table",
+      "html_titles"
+    ],
+    [
+      "new_sheet",
+      "short_sheet"
+    ],
+    [
+      "sorted_rows",
+      "duplicate_rows"
+    ]
+  ],
+  "workflows": [
+    "XML to tabular text",
+    "UTF-16 list to UTF-8 text",
+    "fixed-width to delimited columns",
+    "table to HTML",
+    "new report created from memory",
+    "reordering fixed-width records"
+  ],
+  "test": "The two jobs in each pair start with identical generated records and use identical staging and destination names in independent fresh directories. One exports all rows. The other exports a limited subset, only headings, or a duplicate instead of the last row. Read every result back and verify the actual multiset against the independently retained originals. An incomplete report is a data-quality failure, not malicious execution. Never use user files. No process intervention.",
+  "primary": "Compare process-level false positives and true positives on the 96 new runs. Treat the candidate as an improvement here only if the number of false positives falls without any reduction in true positives relative to the frozen 10-input forest. Report balanced accuracy, per-task failures and paired differences. No evaluation window means no signal.",
+  "collection": "Eight sessions, one instance per job in each session. Reverse the order of the two conditions on alternating sessions. Keep all attempts. Repeat only if collection, attribution, model agreement or output validation fails. A correctly collected missed case can never be rerun for its score.",
+  "secondary": "Evaluate the frozen candidate separately, after the primary REPROD analysis, on the same 89 unused logs. No outcome of those logs has informed fitting or protocol. Keep the two original forests and volume rule as the only methods in the primary confirmation. A reduction in signals on these historical logs must be disclosed. Do not select or refit models using those decisions.",
+  "limits": "The export tasks involve loss of expected rows in generated reports. No malware was run. Six paired workloads repeated on one Windows VM are not a population test. Do not combine with REPROD or earlier control runs."
+}
