@@ -40,22 +40,26 @@ static class ReplayCheck {
             scores != results.RootElement.GetProperty("summary").GetProperty("local_scores").GetInt32())
             throw new InvalidDataException("Incomplete corpus");
         Console.WriteLine(JsonSerializer.Serialize(new { sessions, scores }));
-        CheckContext(directory);
+        CheckContext(directory, "context", "context_test.jsonl", "context_results.json");
+        CheckContext(directory, "context", "benign_transfer_events.jsonl", "benign_transfer_results.json");
+        CheckContext(directory, "export", "export_events.jsonl", "export_results.json");
         CheckRecordedInputs(directory, forest);
     }
 
-    static void CheckContext(string directory) {
+    static void CheckContext(string directory, string modelName, string data, string resultFile) {
         string Input(string name) => Path.Combine(directory, name);
-        var model = new StreamingForest(Input("context_forest.json"), context: true);
-        using var frozen = JsonDocument.Parse(File.ReadAllBytes(Input("context_freeze.json")));
-        using var results = JsonDocument.Parse(File.ReadAllBytes(Input("context_results.json")));
+        var model = new StreamingForest(Input(modelName + "_forest.json"), context: true);
+        using var frozen = JsonDocument.Parse(File.ReadAllBytes(Input(modelName + "_freeze.json")));
+        using var results = JsonDocument.Parse(File.ReadAllBytes(Input(resultFile)));
         var reference = frozen.RootElement;
         if (reference.GetProperty("model_sha256").GetString() != model.Hash ||
             reference.GetProperty("thresholds").GetProperty("forest").GetDouble() != model.Threshold)
             throw new InvalidDataException("Context model differs from frozen copy");
-        var expected = results.RootElement.GetProperty("test");
+        bool originalStudy = results.RootElement.TryGetProperty("test", out var expected);
+        if (!originalStudy) expected = results.RootElement.GetProperty("overall");
+        int expectedSessions = (originalStudy ? expected : results.RootElement).GetProperty("sessions").GetInt32();
         int sessions = 0, processes = 0, decisions = 0;
-        foreach (var line in File.ReadLines(Input("context_test.jsonl"))) {
+        foreach (var line in File.ReadLines(Input(data))) {
             using var batch = JsonDocument.Parse(line);
             var session = batch.RootElement;
             long frequency = session.GetProperty("frequency").GetInt64();
@@ -81,11 +85,11 @@ static class ReplayCheck {
                 processes++;
             }
         }
-        if (decisions != expected.GetProperty("decisions").GetInt32() ||
+        if (decisions != expected.GetProperty(originalStudy ? "decisions" : "windows").GetInt32() ||
             processes != expected.GetProperty("processes").GetInt32() ||
-            sessions != expected.GetProperty("sessions").GetInt32())
+            sessions != expectedSessions)
             throw new InvalidDataException("Incomplete context evidence");
-        Console.WriteLine(JsonSerializer.Serialize(new { sessions, processes, decisions }));
+        Console.WriteLine(JsonSerializer.Serialize(new { data, sessions, processes, decisions }));
     }
 
     // REPROD is a separate, offline translation of Process Monitor records.

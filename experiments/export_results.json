@@ -1,0 +1,1750 @@
+{
+  "sha256": {
+    "export_generalization.json": "9738291e570867decd6554f0971d4e3b3a794e404ac0abb6aa9bafb509245039",
+    "export_forest.json": "63bd00032d774ac51116a7f92a05a93c9beb9ff2a23c882ae357a997a7903325",
+    "export_freeze.json": "acfb4c3fccb36ff340814746bcf18f1605065d52b2027699c095c340f981f7c2",
+    "export_events.jsonl": "50818b0a86690bcd8752580ef08373c0f17851e8f7f24cf9cf15f99b67797f4b"
+  },
+  "sessions": 8,
+  "attempts": 8,
+  "lost": 0,
+  "watcher_errors": 0,
+  "overall": {
+    "processes": 96,
+    "scored": 96,
+    "windows": 1344,
+    "metrics": {
+      "previous": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 48,
+        "tn": 48,
+        "balanced_accuracy": 0.5
+      },
+      "forest": {
+        "tp": 40,
+        "fp": 24,
+        "fn": 8,
+        "tn": 24,
+        "balanced_accuracy": 0.666667
+      },
+      "candidate": {
+        "tp": 32,
+        "fp": 4,
+        "fn": 16,
+        "tn": 44,
+        "balanced_accuracy": 0.791667
+      },
+      "volume": {
+        "tp": 40,
+        "fp": 32,
+        "fn": 8,
+        "tn": 16,
+        "balanced_accuracy": 0.583333
+      },
+      "volume_refit": {
+        "tp": 40,
+        "fp": 8,
+        "fn": 8,
+        "tn": 40,
+        "balanced_accuracy": 0.833333
+      },
+      "tree2": {
+        "tp": 32,
+        "fp": 16,
+        "fn": 16,
+        "tn": 32,
+        "balanced_accuracy": 0.666667
+      }
+    },
+    "paired": {
+      "complete": {
+        "both": 4,
+        "forest_only": 20,
+        "candidate_only": 0,
+        "neither": 24
+      },
+      "incomplete": {
+        "both": 32,
+        "forest_only": 8,
+        "candidate_only": 0,
+        "neither": 8
+      }
+    },
+    "improved": false
+  },
+  "post_hoc": {
+    "distinct_sequences": 68,
+    "conflicting_sequences": 8,
+    "identical_pairs_by_task": [
+      0,
+      0,
+      0,
+      0,
+      8,
+      8
+    ],
+    "unavoidable_errors": 16,
+    "max_correct": 80
+  },
+  "tasks": [
+    {
+      "jobs": [
+        "xml_table",
+        "xml_subset"
+      ],
+      "processes": 16,
+      "scored": 16,
+      "windows": 224,
+      "metrics": {
+        "previous": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "forest": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        },
+        "candidate": {
+          "tp": 8,
+          "fp": 4,
+          "fn": 0,
+          "tn": 4,
+          "balanced_accuracy": 0.75
+        },
+        "volume": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        },
+        "volume_refit": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "tree2": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        }
+      },
+      "paired": {
+        "complete": {
+          "both": 4,
+          "forest_only": 4,
+          "candidate_only": 0,
+          "neither": 0
+        },
+        "incomplete": {
+          "both": 8,
+          "forest_only": 0,
+          "candidate_only": 0,
+          "neither": 0
+        }
+      },
+      "improved": true
+    },
+    {
+      "jobs": [
+        "utf16_list",
+        "utf16_preview"
+      ],
+      "processes": 16,
+      "scored": 16,
+      "windows": 224,
+      "metrics": {
+        "previous": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "forest": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        },
+        "candidate": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "volume": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        },
+        "volume_refit": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "tree2": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        }
+      },
+      "paired": {
+        "complete": {
+          "both": 0,
+          "forest_only": 8,
+          "candidate_only": 0,
+          "neither": 0
+        },
+        "incomplete": {
+          "both": 8,
+          "forest_only": 0,
+          "candidate_only": 0,
+          "neither": 0
+        }
+      },
+      "improved": true
+    },
+    {
+      "jobs": [
+        "fixed_columns",
+        "fixed_sample"
+      ],
+      "processes": 16,
+      "scored": 16,
+      "windows": 224,
+      "metrics": {
+        "previous": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "forest": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "candidate": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "volume": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        },
+        "volume_refit": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "tree2": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        }
+      },
+      "paired": {
+        "complete": {
+          "both": 0,
+          "forest_only": 0,
+          "candidate_only": 0,
+          "neither": 8
+        },
+        "incomplete": {
+          "both": 8,
+          "forest_only": 0,
+          "candidate_only": 0,
+          "neither": 0
+        }
+      },
+      "improved": false
+    },
+    {
+      "jobs": [
+        "html_table",
+        "html_titles"
+      ],
+      "processes": 16,
+      "scored": 16,
+      "windows": 224,
+      "metrics": {
+        "previous": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "forest": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "candidate": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "volume": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "volume_refit": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "balanced_accuracy": 1.0
+        },
+        "tree2": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        }
+      },
+      "paired": {
+        "complete": {
+          "both": 0,
+          "forest_only": 0,
+          "candidate_only": 0,
+          "neither": 8
+        },
+        "incomplete": {
+          "both": 8,
+          "forest_only": 0,
+          "candidate_only": 0,
+          "neither": 0
+        }
+      },
+      "improved": false
+    },
+    {
+      "jobs": [
+        "new_sheet",
+        "short_sheet"
+      ],
+      "processes": 16,
+      "scored": 16,
+      "windows": 224,
+      "metrics": {
+        "previous": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "forest": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        },
+        "candidate": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "volume": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        },
+        "volume_refit": {
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "balanced_accuracy": 0.5
+        },
+        "tree2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        }
+      },
+      "paired": {
+        "complete": {
+          "both": 0,
+          "forest_only": 8,
+          "candidate_only": 0,
+          "neither": 0
+        },
+        "incomplete": {
+          "both": 0,
+          "forest_only": 8,
+          "candidate_only": 0,
+          "neither": 0
+        }
+      },
+      "improved": false
+    },
+    {
+      "jobs": [
+        "sorted_rows",
+        "duplicate_rows"
+      ],
+      "processes": 16,
+      "scored": 16,
+      "windows": 224,
+      "metrics": {
+        "previous": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "forest": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "candidate": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "volume": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "volume_refit": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        },
+        "tree2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "balanced_accuracy": 0.5
+        }
+      },
+      "paired": {
+        "complete": {
+          "both": 0,
+          "forest_only": 0,
+          "candidate_only": 0,
+          "neither": 8
+        },
+        "incomplete": {
+          "both": 0,
+          "forest_only": 0,
+          "candidate_only": 0,
+          "neither": 8
+        }
+      },
+      "improved": false
+    }
+  ],
+  "decisions": [
+    {
+      "slot": 1,
+      "job": "xml_table",
+      "group": 0,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 1,
+      "job": "xml_subset",
+      "group": 0,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 1,
+      "job": "utf16_list",
+      "group": 1,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 1,
+      "job": "utf16_preview",
+      "group": 1,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 1,
+      "job": "fixed_columns",
+      "group": 2,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 1,
+      "job": "fixed_sample",
+      "group": 2,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 1,
+      "job": "html_table",
+      "group": 3,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 1,
+      "job": "html_titles",
+      "group": 3,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 1,
+      "job": "new_sheet",
+      "group": 4,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 1,
+      "job": "short_sheet",
+      "group": 4,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 1,
+      "job": "sorted_rows",
+      "group": 5,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 1,
+      "job": "duplicate_rows",
+      "group": 5,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 2,
+      "job": "xml_table",
+      "group": 0,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 2,
+      "job": "xml_subset",
+      "group": 0,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 2,
+      "job": "utf16_list",
+      "group": 1,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 2,
+      "job": "utf16_preview",
+      "group": 1,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 2,
+      "job": "fixed_columns",
+      "group": 2,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 2,
+      "job": "fixed_sample",
+      "group": 2,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 2,
+      "job": "html_table",
+      "group": 3,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 2,
+      "job": "html_titles",
+      "group": 3,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 2,
+      "job": "new_sheet",
+      "group": 4,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 2,
+      "job": "short_sheet",
+      "group": 4,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 2,
+      "job": "sorted_rows",
+      "group": 5,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 2,
+      "job": "duplicate_rows",
+      "group": 5,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 3,
+      "job": "xml_table",
+      "group": 0,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 3,
+      "job": "xml_subset",
+      "group": 0,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 3,
+      "job": "utf16_list",
+      "group": 1,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 3,
+      "job": "utf16_preview",
+      "group": 1,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 3,
+      "job": "fixed_columns",
+      "group": 2,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 3,
+      "job": "fixed_sample",
+      "group": 2,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 3,
+      "job": "html_table",
+      "group": 3,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 3,
+      "job": "html_titles",
+      "group": 3,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 3,
+      "job": "new_sheet",
+      "group": 4,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 3,
+      "job": "short_sheet",
+      "group": 4,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 3,
+      "job": "sorted_rows",
+      "group": 5,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 3,
+      "job": "duplicate_rows",
+      "group": 5,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 4,
+      "job": "xml_table",
+      "group": 0,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 4,
+      "job": "xml_subset",
+      "group": 0,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 4,
+      "job": "utf16_list",
+      "group": 1,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 4,
+      "job": "utf16_preview",
+      "group": 1,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 4,
+      "job": "fixed_columns",
+      "group": 2,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 4,
+      "job": "fixed_sample",
+      "group": 2,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 4,
+      "job": "html_table",
+      "group": 3,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 4,
+      "job": "html_titles",
+      "group": 3,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 4,
+      "job": "new_sheet",
+      "group": 4,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 4,
+      "job": "short_sheet",
+      "group": 4,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 4,
+      "job": "sorted_rows",
+      "group": 5,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 4,
+      "job": "duplicate_rows",
+      "group": 5,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 5,
+      "job": "xml_table",
+      "group": 0,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 5,
+      "job": "xml_subset",
+      "group": 0,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 5,
+      "job": "utf16_list",
+      "group": 1,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 5,
+      "job": "utf16_preview",
+      "group": 1,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 5,
+      "job": "fixed_columns",
+      "group": 2,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 5,
+      "job": "fixed_sample",
+      "group": 2,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 5,
+      "job": "html_table",
+      "group": 3,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 5,
+      "job": "html_titles",
+      "group": 3,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 5,
+      "job": "new_sheet",
+      "group": 4,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 5,
+      "job": "short_sheet",
+      "group": 4,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 5,
+      "job": "sorted_rows",
+      "group": 5,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 5,
+      "job": "duplicate_rows",
+      "group": 5,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 6,
+      "job": "xml_table",
+      "group": 0,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 6,
+      "job": "xml_subset",
+      "group": 0,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 6,
+      "job": "utf16_list",
+      "group": 1,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 6,
+      "job": "utf16_preview",
+      "group": 1,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 6,
+      "job": "fixed_columns",
+      "group": 2,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 6,
+      "job": "fixed_sample",
+      "group": 2,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 6,
+      "job": "html_table",
+      "group": 3,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 6,
+      "job": "html_titles",
+      "group": 3,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 6,
+      "job": "new_sheet",
+      "group": 4,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 6,
+      "job": "short_sheet",
+      "group": 4,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 6,
+      "job": "sorted_rows",
+      "group": 5,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 6,
+      "job": "duplicate_rows",
+      "group": 5,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 7,
+      "job": "xml_table",
+      "group": 0,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 7,
+      "job": "xml_subset",
+      "group": 0,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 7,
+      "job": "utf16_list",
+      "group": 1,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 7,
+      "job": "utf16_preview",
+      "group": 1,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 7,
+      "job": "fixed_columns",
+      "group": 2,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 7,
+      "job": "fixed_sample",
+      "group": 2,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 7,
+      "job": "html_table",
+      "group": 3,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 7,
+      "job": "html_titles",
+      "group": 3,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 7,
+      "job": "new_sheet",
+      "group": 4,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 7,
+      "job": "short_sheet",
+      "group": 4,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 7,
+      "job": "sorted_rows",
+      "group": 5,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 7,
+      "job": "duplicate_rows",
+      "group": 5,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 8,
+      "job": "xml_table",
+      "group": 0,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 8,
+      "job": "xml_subset",
+      "group": 0,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 8,
+      "job": "utf16_list",
+      "group": 1,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 8,
+      "job": "utf16_preview",
+      "group": 1,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 8,
+      "job": "fixed_columns",
+      "group": 2,
+      "y": 0,
+      "windows": 11,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 8,
+      "job": "fixed_sample",
+      "group": 2,
+      "y": 1,
+      "windows": 11,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 8,
+      "job": "html_table",
+      "group": 3,
+      "y": 0,
+      "windows": 15,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": true
+    },
+    {
+      "slot": 8,
+      "job": "html_titles",
+      "group": 3,
+      "y": 1,
+      "windows": 15,
+      "previous": false,
+      "forest": true,
+      "candidate": true,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": true
+    },
+    {
+      "slot": 8,
+      "job": "new_sheet",
+      "group": 4,
+      "y": 0,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 8,
+      "job": "short_sheet",
+      "group": 4,
+      "y": 1,
+      "windows": 23,
+      "previous": false,
+      "forest": true,
+      "candidate": false,
+      "volume": true,
+      "volume_refit": true,
+      "tree2": false
+    },
+    {
+      "slot": 8,
+      "job": "sorted_rows",
+      "group": 5,
+      "y": 0,
+      "windows": 7,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    },
+    {
+      "slot": 8,
+      "job": "duplicate_rows",
+      "group": 5,
+      "y": 1,
+      "windows": 7,
+      "previous": false,
+      "forest": false,
+      "candidate": false,
+      "volume": false,
+      "volume_refit": false,
+      "tree2": false
+    }
+  ]
+}

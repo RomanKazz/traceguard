@@ -1,6 +1,7 @@
 """Paired, independently validated report exports in Windows. Public verification is offline."""
 
 import argparse
+from collections import Counter, defaultdict
 import json
 
 from . import benign
@@ -143,6 +144,33 @@ def compare(records):
     )
 
 
+def collisions(sessions):
+    """Descriptive bound for any fixed decision using only the ten-feature sequence.
+
+    An identical sequence forces the same decision. Count the smaller class
+    in each equivalence class once, even when it contains several pairs.
+    """
+    groups = defaultdict(Counter)
+    equal_pairs = [0] * len(PAIRS)
+    for session in sessions:
+        for i, pair in enumerate(PAIRS):
+            keys = []
+            for label, job in enumerate(pair):
+                events = session["cases"][job]["events"]
+                key = tuple(tuple(v) for _, _, v in replay(events, session["frequency"]))
+                groups[key][label] += 1
+                keys.append(key)
+            equal_pairs[i] += keys[0] == keys[1]
+    lost = sum(min(c[0], c[1]) for c in groups.values())
+    return dict(
+        distinct_sequences=len(groups),
+        conflicting_sequences=sum(len(c) > 1 for c in groups.values()),
+        identical_pairs_by_task=equal_pairs,
+        unavoidable_errors=lost,
+        max_correct=2 * len(PAIRS) * len(sessions) - lost,
+    )
+
+
 def report(*, publish=False, local=False, retrain=False, exact=False):
     model, record = frozen()
     data = series().release() if publish else EVENTS.read_bytes()
@@ -170,6 +198,7 @@ def report(*, publish=False, local=False, retrain=False, exact=False):
         lost=sum(s["lost"] for s in sessions),
         watcher_errors=sum(s["watcher_errors"] for s in sessions),
         overall=overall,
+        post_hoc=collisions(sessions),
         tasks=[
             dict(jobs=pair, **compare([p for p in processes if p["group"] == i]))
             for i, pair in enumerate(PAIRS)

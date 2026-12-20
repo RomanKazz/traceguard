@@ -125,6 +125,8 @@ def main():
     check_context(retrain=True, local=True)
     from .context.benign import report as check_benign
     check_benign(local=True)
+    from .context.exports import report as check_exports
+    check_exports(local=True, retrain=True)
     check_page()
     print('Проверка завершена успешно')
     return 0
