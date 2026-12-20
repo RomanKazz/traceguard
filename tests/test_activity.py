@@ -334,3 +334,57 @@ class PublicActivityComparison(unittest.TestCase):
                     writer.writerows(bad)
                 with patch.object(page, "STRESS_CSV", path), self.assertRaisesRegex(ValueError, reason):
                     page.activity_overview()
+
+
+class RepeatedActivityTraining(unittest.TestCase):
+    def test_vote_drift_is_never_allowed_on_held_out_data_or_for_processes(self):
+        from traceguard.activity.matched import decision_differences
+
+        def model(limit):
+            return {"threshold": 0.5, "trees": [[[0, limit, 1, 2], [0.0], [1.0]]]}
+
+        case = dict(session=1, job="demo", windows=[{"x": [0.5]}, {"x": [1.0]}])
+        pair = (model(0.6), model(0.4))
+        self.assertEqual(
+            decision_differences(*pair, [case], held_out=False),
+            [dict(session=1, job="demo", windows=[1])],
+        )
+        with self.assertRaisesRegex(ValueError, "held-out window"):
+            decision_differences(*pair, [case], held_out=True)
+        case["windows"].pop()
+        with self.assertRaisesRegex(ValueError, "process decision"):
+            decision_differences(*pair, [case], held_out=False)
+
+    def test_unchanged_scores_cannot_hide_a_different_model_or_threshold(self):
+        from unittest.mock import patch
+        from traceguard.activity import matched
+
+        reference, lock = matched.candidate()
+        meta = {k: v for k, v in lock.items() if k != "model_sha256"}
+        # Predictions are identical, but this unrecorded permutation is a different serialized model.
+        modified = dict(reference, trees=list(reversed(reference["trees"])))
+        with (
+            patch.object(matched, "fit", return_value=(modified, meta, [])),
+            patch.object(matched, "corpus", return_value=[]),
+            patch("builtins.print"),
+        ):
+            with self.assertRaisesRegex(ValueError, "Unrecognized mixed forest"):
+                matched.refit(reference, lock, [], False)
+            with self.assertRaisesRegex(ValueError, "parameters differ"):
+                matched.refit(reference, lock, [], True)
+            meta["thresholds"] = dict(meta["thresholds"], forest=0.1)
+            with self.assertRaisesRegex(ValueError, "thresholds"):
+                matched.refit(reference, lock, [], False)
+
+    def test_recorded_replication_is_tied_to_the_frozen_training_inputs(self):
+        from traceguard.activity import matched
+
+        profile = load(matched.REFIT_X64)
+        _, lock = matched.candidate()
+        self.assertEqual(profile["reference_freeze_sha256"], matched.digest(matched.MIX_LOCK))
+        self.assertNotEqual(profile["refit_sha256"], lock["model_sha256"])
+        self.assertEqual(profile["changed_trees"], [88])
+        self.assertEqual(profile["oof"]["forest"], dict(tp=107, fp=34))
+        self.assertEqual(lock["oof"]["forest"], dict(tp=107, fp=33))
+        for rule in ("peak", "volume"):
+            self.assertEqual(lock["oof"][rule], profile["oof"][rule])

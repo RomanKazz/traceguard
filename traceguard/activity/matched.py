@@ -23,6 +23,7 @@ from ..study.models import require
 
 SUMMARY = DATA / "activity_matched_results.json"
 CSV = DATA / "activity_matched.csv"
+REFIT_X64 = DATA / "activity_refit_x64.json"
 
 
 def design():
@@ -161,19 +162,56 @@ def comparison(rows):
     )
 
 
-def refit(model, lock, test, strict):
+def decision_differences(reference, repeated, cases, *, held_out):
+    """Report one-based window numbers. Every process and every held-out vote must agree."""
     from ..context.evidence import evaluate
 
+    changes = []
+    for case in cases:
+        votes = [
+            [evaluate(m["trees"], w["x"]) >= m["threshold"] for w in case["windows"]]
+            for m in (reference, repeated)
+        ]
+        before, after = votes
+        require(any(before) == any(after), "Mixed refit changed a process decision")
+        changed = [i for i, (a, b) in enumerate(zip(before, after), 1) if a != b]
+        require(not held_out or not changed, "Mixed refit changed a held-out window")
+        if changed:
+            changes.append(dict(session=case["session"], job=case["job"], windows=changed))
+    return changes
+
+
+def refit(model, lock, test, strict):
+    """The second profile describes an independent x64 refit. It never supplies predictions."""
+    import hashlib
+
     fitted, meta, development = fit()
-    require(meta == {k: v for k, v in lock.items() if k != "model_sha256"}, "Mixed calibration changed")
-    exact = fitted == model
-    require(not strict or exact, "Mixed forest parameters differ")
-    if not exact:
-        for c in development + test:
-            for w in c["windows"]:
-                a, b = (evaluate(m["trees"], w["x"]) >= m["threshold"] for m in (model, fitted))
-                require(a == b, "Refit changed a mixed model decision")
-    print("Смешанное обучение. Совпадение параметров", exact)
+    expected = {k: v for k, v in lock.items() if k != "model_sha256"}
+    exact = encode(fitted) == encode(model)
+    if strict or exact:
+        require(exact, "Mixed forest parameters differ")
+        require(meta == expected, "Mixed calibration changed")
+        print("Смешанное обучение. Параметры и калибровка совпали.")
+        return None
+
+    # Only the forest's held-out training-fold counts can vary in the recorded replication.
+    # Dataset bindings, thresholds and rule calibration must match the original exactly.
+    oof = {**expected["oof"], "forest": meta["oof"]["forest"]}
+    require(meta == dict(expected, oof=oof), "Mixed inputs, thresholds or rule calibration changed")
+    changes = decision_differences(model, fitted, development, held_out=False)
+    held = corpus("test", frozen()[0]) + test
+    decision_differences(model, fitted, held, held_out=True)
+    observed = dict(
+        reference_freeze_sha256=digest(MIX_LOCK),
+        refit_sha256=hashlib.sha256(encode(fitted).encode()).hexdigest(),
+        oof=oof,
+        changed_trees=[i for i, (a, b) in enumerate(zip(model["trees"], fitted["trees"]), 1) if a != b],
+        development_changes=changes,
+    )
+    print("Смешанное обучение. Результат на другой платформе", observed)
+    require(observed == load(REFIT_X64), "Unrecognized mixed forest refit")
+    print("Совпали все решения по процессам и все окна двух отложенных серий.")
+    return fitted
 
 
 def replay_logs(model, lock):
@@ -230,8 +268,7 @@ def check(*, local=False, retrain=False, strict=False, write=False):
         require(published("matched") == MATCH.read_bytes(), "Local matched receipts differ")
     test = corpus("matched", original)
     verify_pairs(test)
-    if retrain or strict:
-        refit(model, lock, test, strict)
+    repeated = refit(model, lock, test, strict) if retrain or strict else None
     classify, previous = report.scorer(original, reference, mixed=(model, lock))
     methods = (*report.METHODS, "mixed", "volume_mixed", "peak_mixed")
     rows = [report.decision(c, classify, previous, methods=methods) for c in test]
@@ -242,6 +279,11 @@ def check(*, local=False, retrain=False, strict=False, write=False):
         coincident_inputs=report.ambiguity(test, design()["matched"]),
         reused_logs=replay_logs(model, lock),
     )
+    if repeated is not None:
+        require(
+            replay_logs(repeated, lock) == result["reused_logs"], "Mixed refit changed an archived decision"
+        )
+        print("Решения и время первых сигналов в журналах REPROD совпали.")
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
