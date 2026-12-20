@@ -1,5 +1,5 @@
 {
-  "id": "reprod-transfer-v1",
+  "id": "reprod-confirmation-exports-v1",
   "parent": "reprod-confirmation-v1",
   "timing": "The 96 paired Windows report outcomes are known. The candidate and the recalibrated volume rule were fitted before those tests. No confirmation PML scores have been computed. This adds the recalibrated rule to the preplanned secondary check of the candidate. Keep the primary analysis unchanged.",
   "question": "How often do the two methods calibrated on the expanded Windows training set signal on the same confirmation logs as the frozen methods?",
