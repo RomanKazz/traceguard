@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>TraceGuard · Раннее обнаружение в Windows</title>
+<style>
+:root{--ink:#112f3a;--green:#00695d;--teal:#087865;--gold:#ab6026;--muted:#435f69;--line:#c8d6d5;--paper:#fbfcfa;--pale:#e5efeb;--navy:#102b39;--mint:#83efcc}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1120px,91vw);margin:auto}
+header{background:var(--navy);color:white}
+header .wrap,nav,.row,.choice,.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header .wrap{padding:20px 0}
+.brand{font-size:23px;font-weight:780;letter-spacing:-.7px;color:var(--mint)}
+nav{gap:26px;font-size:15px}
+a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none}a:hover{text-decoration:underline}
+section{padding:42px 0 46px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.032em;line-height:1.13}
+h1{font-size:clamp(34px,4.1vw,56px);max-width:980px}
+h2{font-size:clamp(27px,3vw,38px)}h3{font-size:21px}
+p{max-width:890px;color:var(--muted);margin-top:13px}
+.kicker{margin:0 0 13px;color:var(--green);font-weight:680;letter-spacing:.025em;font-size:15px}
+#caption{font-size:18px}
+select,button{font:inherit;background:#fff;color:var(--ink);border:1px solid #8da7a4;padding:8px 14px;border-radius:6px;max-width:100%;cursor:pointer}
+select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #e99745;outline-offset:3px}
+.choice{justify-content:flex-start;gap:0;align-items:stretch}
+.choice button{border-radius:0;font-size:15px;margin-left:-1px}
+.choice button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.choice button:last-child{border-radius:0 6px 6px 0}
+.choice button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green);font-weight:600}
+.row{margin-top:25px}label{font-weight:600;font-size:16px;display:flex;align-items:center;gap:12px}
+label select{font-weight:430}
+.chart{margin:25px 0 18px}
+.bar{display:grid;grid-template-columns:235px auto 155px;align-items:center;gap:22px;padding:12px 0}
+.bar b{font-size:24px;text-align:right;line-height:1.2}
+.bar span{font-size:17px;font-weight:600}
+.track{height:31px;background:var(--pale);border-left:2px solid #819c9a;position:relative}
+.track i{display:block;height:100%;background:#688a96;max-width:100%}.track i.win{background:var(--teal)}
+.takeaway{border-left:4px solid var(--teal);padding-left:17px;max-width:1000px;color:var(--ink);font-weight:530;font-size:19px}
+small,.small{font-size:14px;line-height:1.45;color:var(--muted)}
+.table{overflow:auto;margin-top:22px}table{width:100%;border-collapse:collapse;line-height:1.36;font-size:16px}
+td,th{padding:13px 15px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:610;color:var(--muted);font-size:15px}th:first-child,td:first-child{text-align:left;padding-left:9px}
+td:not(:first-child){white-space:nowrap}tr.focus td{font-weight:670;color:var(--green);background:#e4f4ed}
+.details{margin-top:24px}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+footer{padding:32px 0 58px;font-size:15px;color:var(--muted)}
+footer a{color:var(--green)}
+[hidden]{display:none!important}
+@media(max-width:735px){section{padding:30px 0}nav{gap:14px}nav a{font-size:14px}.choice{width:100%}.choice button{padding:8px 9px;font-size:14px}.bar{grid-template-columns:1fr auto;gap:10px;padding:9px 0}.track{grid-row:2;grid-column:span 2;height:22px}.bar b{font-size:20px}.bar span{font-size:16px}td,th{padding:10px 11px}.row{align-items:flex-start}label{flex-wrap:wrap}.takeaway{font-size:17px}table{font-size:15px;min-width:540px}}
+@media print{body{font-size:13px}header,.choice,select,footer{display:none}section{break-inside:avoid;padding:18px 0}h1{font-size:30px}h2{font-size:23px}*{print-color-adjust:exact}}
+</style>
+<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Границы опыта</a></nav></div></header>
+<main class="wrap">
+<section id="files">
+<p class="kicker" id="kicker"></p>
+<h1>Сколько файлов удалось сохранить?</h1>
+<p id="caption"></p>
+<div class="row"><div class="choice" id="modes" aria-label="Режим работы">
+<button type="button" aria-pressed="true" data-mode="paced">С паузой</button><button type="button" aria-pressed="false" data-mode="32">32 без пауз</button><button type="button" aria-pressed="false" data-mode="128">128 без пауз</button>
+</div><label>Сеанс<select id="pick" aria-label="Выбор сеанса"></select></label></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="chart" id="saved"></div><p class="takeaway" id="effect"></p>
+</div>
+<p class="small">Файл засчитывается, только если сохранились исходное имя и контрольная сумма SHA-256. В каждом опыте участвовали новые тестовые документы.</p>
+</section>
+<section id="alerts">
+<h2>Когда детектор успел предупредить</h2>
+<p>Для этой проверки программа всегда завершала работу. Сигнал считается своевременным, если он поступил строго до завершения последнего переименования. Один запуск даёт не более одной тревоги на метод.</p>
+<div class="table"><table><thead><tr><th>Метод</th><th>Имитации</th><th>Вовремя</th><th>Ложные тревоги</th><th>Ошибки экспорта</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p id="alertnote"></p>
+<details><summary>Ошибки по каждому обычному сценарию</summary><div class="table"><table><thead><tr><th>Обычная работа</th><th>Лес на Mac</th><th>Лес в Windows</th><th>Лес в Windows с проверкой</th></tr></thead><tbody id="controls"></tbody></table></div></details>
+<p class="small">В колонке «Ошибки экспорта» указано, сколько раз детектор подал сигнал при намеренном изменении одного байта. Это отдельная проверка условий доверия. Правила 2 и 4 пересчитаны по тем же векторам и отметкам времени, что и локальная модель.</p>
+</section>
+<section id="timing">
+<h2>Время от первой записи до сигнала</h2>
+<p>Выбор сеанса меняет оба эксперимента. Для всех сеансов показаны медианы, для одного — его фактические значения. Все времена в миллисекундах.</p>
+<div class="row"><label>Сеанс<select id="pick2" aria-label="Сеанс для задержки"></select></label></div>
+<div class="table"><table><thead><tr><th>Тестовая серия</th><th>Длительность</th><th>Лес на Mac с проверкой</th><th>Лес в Windows с проверкой</th><th>Успел в Windows</th></tr></thead><tbody id="speed"></tbody></table></div>
+<details><summary>Из чего складывается время локальной тревоги</summary>
+<p>Каждый этап измерен по одному счётчику Windows. Медианы отдельных этапов могут относиться к разным сеансам. Складывать их для получения общей медианы нельзя.</p>
+<div class="table"><table><thead><tr><th>Тестовая серия</th><th>Накопление событий</th><th>Доставка ETW</th><th>Разбор и модель</th><th>Запись решения</th></tr></thead><tbody id="parts"></tbody></table></div></details>
+</section>
+<section id="scope">
+<h2>Что проверено на стенде</h2>
+<p id="validity"></p>
+<p>Сборщик ETW отслеживает файловые операции в тестовой папке. Одна и та же модель из 100 деревьев работает с секундными окнами на Mac и со скользящей историей в Windows. Меняются также доставка событий и момент проверки экспорта.</p>
+<p>В каждом запуске меняются только специально созданные данные. Тестовые программы имитируют запись и переименование. Опыты не измеряют защиту от реальных вымогателей, троянов или эксплуатации уязвимостей.</p>
+<details><summary>Результаты всех парных запусков с паузой</summary><div class="table"><table><thead><tr><th>Сеанс</th><th>Порядок</th><th>Без остановки</th><th>На Mac</th><th>В Windows</th><th>Разница</th></tr></thead><tbody id="all"></tbody></table></div>
+<p class="small">O — наблюдение, F — остановка по сигналу с Mac, E — остановка по локальному сигналу в Windows. Каждая перестановка встречается дважды.</p></details>
+</section>
+</main>
+<footer class="wrap">Расчёты выполняются в браузере без сети. <a href="https://github.com/RomanKazz/traceguard/blob/main/docs/early.md">Открыть методику на GitHub</a></footer>
+<script>
+'use strict';
+const data=@@DATA@@;
+const {sessions,summary,plan}=data;
+const $=s=>document.getElementById(s);
+const val=(v,n=2)=>v==null?'нет сигнала':v.toLocaleString('ru-RU',{maximumFractionDigits:n});
+const frac=(a,b)=>val(a)+' / '+val(b);
+const names={host:'Лес на Mac',host_checked:'Лес на Mac с проверкой',local_raw:'Лес в Windows',early:'Лес в Windows с проверкой',suffix2:'Правило 2 с проверкой',suffix4:'Правило 4 с проверкой'};
+const tasks={load:'Повторная запись файлов',batch_export:'Зарегистрированный экспорт',lines:'Преобразование строк',slow:'Медленный экспорт',independent:'Экспорт из PowerShell',atomic_save:'Атомарное сохранение',batch_convert:'Пакетная конвертация',batch_reformat:'Форматирование'};
+const speeds={'simulation-32':'32 файла без пауз','simulation-128':'128 файлов без пауз',O:'32 файла с паузой'};
+function row(id,items,focus=false){
+ const tr=document.createElement('tr');if(focus)tr.className='focus';
+ for(const item of items){const td=document.createElement('td');td.textContent=item;tr.appendChild(td)}
+ $(id).appendChild(tr)
+}
+let mode='paced',sample=0;
+const A=summary.methods,n=sessions.length;
+for(const name of plan.methods){
+ const q=A[name];row('comparison',[names[name],frac(q.total_tp,3*n),frac(q.total_timely,3*n),frac(q.total_fp,8*n),frac(q.total_challenge,2*n)],name==='early')
+}
+for(const k of plan.controls)row('controls',[tasks[k],...['host','local_raw','early'].map(m=>frac(A[m].false_alarms[k],n))]);
+for(const [i,s] of sessions.entries())row('all',[i+1,s.order,...[...'OFE'].map(k=>s.modes[k].saved),s.modes.E.saved-s.modes.F.saved]);
+$('alertnote').textContent='Проверка каждого документа снизила число ложных тревог локального леса с '+A.local_raw.total_fp+' до '+A.early.total_fp+'. Независимый экспорт из PowerShell вызвал '+A.early.false_alarms.independent+' из них.';
+$('validity').textContent='Из '+data.attempts.length+' попыток в расчёт вошли '+n+'. В остальных при завершении записи остались незакрытые окна. Потеряно событий по счётчику ETW в принятых сеансах — '+summary.events_lost+'. Ошибок вспомогательного уведомления о переименовании — '+summary.watcher_errors+'. Эти сеансы остались в расчёте.';
+$('kicker').textContent='Windows 11 в Parallels. '+n+' сеансов с безопасной имитацией';
+function bar(label,value,total,color){
+ const el=document.createElement('div');el.className='bar';
+ const t=document.createElement('span');t.textContent=label;
+ const track=document.createElement('div');track.className='track';
+ const fill=document.createElement('i');fill.style.width=100*value/total+'%';fill.className=color||'';track.appendChild(fill);
+ const v=document.createElement('b');v.textContent=frac(value,total);el.append(t,track,v);$('saved').appendChild(el)
+}
+function update(){
+ const selected=sample?sessions[sample-1]:null, amount=selected?1:n, paced=mode==='paced', denominator=(paced?32:Number(mode))*amount;
+ $('saved').replaceChildren();$('speed').replaceChildren();$('parts').replaceChildren();
+ $('caption').textContent=paced?'Стенд запускает свой дочерний процесс и останавливает его по первой тревоге. В каждом запуске 32 файла по 1 МиБ, пауза между файлами 200 мс.':'Программа проверяет сигнал остановки между документами и завершает работу сама. Тестовые файлы по 1 КиБ меняются без искусственных пауз.';
+ if(paced){
+   const counts=[...'OFE'].map(k=>selected?selected.modes[k].saved:summary.paced[k].total);
+   ['Без остановки','По сигналу с Mac','По сигналу из Windows'].forEach((label,i)=>bar(label,counts[i],denominator,i===2?'win':''));
+   $('effect').textContent='Локальный сигнал позволил сохранить дополнительно '+(counts[2]-counts[1])+' из '+denominator+' файлов. '+(selected?'Порядок запуска режимов — '+selected.order+'.':'В среднем за запуск сохранилось на '+val(summary.change.mean)+' файлов больше.');
+ }else{
+   const counts=['observe-','respond-'].map(k=>selected?selected.cooperative[k+mode].saved:summary.cooperative[k+mode].total);
+   bar('Без реакции',counts[0],denominator);bar('С проверкой сигнала',counts[1],denominator,'win');
+   const receipts=selected?Number(selected.cooperative['respond-'+mode].receipt_ms!=null):summary.cooperative['respond-'+mode].receipts;
+   $('effect').textContent='Программа получила сигнал до окончания работы в '+receipts+' из '+amount+' запусков. Этот опыт проверяет добровольную остановку.';
+ }
+ for(const k of plan.simulations){
+   const c=selected?.cases[k],time=summary.timing[k];
+   const first=m=>val(c?c.latency_ms[m]:A[m].latency_ms[k].median,3);
+   row('speed',[speeds[k],val(c?c.duration_ms:time.duration_ms.median,3),first('host_checked'),first('early'),c?(c.timely.includes('early')?'Да':'Нет'):frac(A.early.timely[k],n)]);
+   row('parts',[speeds[k],...['evidence_ms','delivery_ms','evaluation_ms','logging_ms'].map(x=>val(c?c[x]:time[x].median,4))])
+ }
+ for(const id of ['pick','pick2'])$(id).value=sample;
+}
+for(const id of ['pick','pick2']){
+ for(let i=0;i<=n;i++)$(id).add(new Option(i?'№ '+i:'Все сеансы',String(i)));
+ $(id).onchange=e=>{sample=Number(e.target.value);update()}
+}
+for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>{
+ mode=b.dataset.mode;for(const btn of document.querySelectorAll('#modes button'))btn.setAttribute('aria-pressed',String(btn===b));update()
+};
+update();
+</script>
+</html>

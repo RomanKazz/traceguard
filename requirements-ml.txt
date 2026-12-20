@@ -1,0 +1,2 @@
+# Compatible with the project's Python 3.9 runtime.
+scikit-learn==1.6.1

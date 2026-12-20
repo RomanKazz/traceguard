@@ -1,0 +1,83 @@
+"""Command line entry point: python -m traceguard analyze ..."""
+
+import argparse
+import json
+import sys
+
+from .engine import RuleEngine
+from .model import FileEvent
+from .policy import Policy
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="TraceGuard · Анализ файловых событий Windows")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    public = subparsers.add_parser("check", help="повторить опубликованные расчёты без исходных журналов")
+    public.add_argument("--refit", action="store_true", help="заново обучить лес с помощью scikit-learn")
+    subparsers.add_parser("verify", help="проверить проект на сохранённых записях")
+    subparsers.add_parser("early", help="открыть итоговую серию с ранним обнаружением")
+    subparsers.add_parser("demo", help="открыть интерактивное сравнение без Windows")
+    subparsers.add_parser("results", help="открыть результаты остановки и сравнения на внешних данных")
+    analyze = subparsers.add_parser("analyze", help="read JSONL events and print JSONL alerts")
+    analyze.add_argument("--policy", required=True)
+    analyze.add_argument("--events", required=True)
+    args = parser.parse_args(argv)
+
+    if args.command == "check":
+        from .early.public import check
+
+        try:
+            check(refit=args.refit)
+        except (ValueError, KeyError, TypeError, IndexError, OSError, ImportError) as exc:
+            print("Ошибка проверки. " + str(exc), file=sys.stderr)
+            return 1
+        return 0
+    if args.command == "verify":
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        if not (root / "recordings" / "early-v1" / "report.json").is_file():
+            parser.error(
+                "Для полного аудита нужны исходные записи стенда. "
+                "Для открытых данных выполните python -m traceguard check."
+            )
+        from .verify import main as verify
+
+        return verify()
+    if args.command in ("demo", "results", "early"):
+        import webbrowser
+        from pathlib import Path
+
+        page = Path(__file__).resolve().parents[1] / ("docs/TraceGuard_" + args.command + ".html")
+        if not page.is_file():
+            module = {
+                "demo": "traceguard.study report",
+                "results": "traceguard.results_page",
+                "early": "traceguard.early.page",
+            }[args.command]
+            parser.error("Сначала соберите страницу через python -m " + module)
+        print(page)
+        return 0 if webbrowser.open(page.as_uri()) else 1
+
+    try:
+        with open(args.policy, encoding="utf-8") as stream:
+            policy = Policy.from_dict(json.load(stream))
+        engine = RuleEngine(policy)
+        with open(args.events, encoding="utf-8") as stream:
+            for line_number, line in enumerate(stream, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    event = FileEvent.from_dict(json.loads(line))
+                    for alert in engine.process(event):
+                        print(json.dumps(alert.to_dict(), ensure_ascii=False))
+                except (ValueError, json.JSONDecodeError) as exc:
+                    raise ValueError("{}:{}: {}".format(args.events, line_number, exc)) from exc
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print("error: {}".format(exc), file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

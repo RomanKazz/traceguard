@@ -1,0 +1,24 @@
+{
+  "id": "comparison-v1",
+  "purpose": "Paired prospective evaluation on future ETW sessions. All previously inspected data are development only.",
+  "train_live": [
+    "20261126T220851009Z-liveai", "20261126T232329614Z-liveai", "20261126T232407955Z-liveai",
+    "20261126T232446070Z-liveai", "20261215T212503653Z-liveai", "20261215T212747132Z-liveai",
+    "20261215T212825885Z-liveai", "20261215T214346797Z-liveai", "20261215T214430817Z-liveai",
+    "20261215T214612107Z-liveai", "20261215T214935936Z-liveai", "20261215T215016567Z-liveai",
+    "20261215T215107735Z-liveai"
+  ],
+  "include_original_benign_train_only": true,
+  "reference": "isolation-forest-v2-pilot",
+  "reference_sha256": "63d259f13548080426c998496bdd8a95d4704b2b5be5b45191ea04e545d01af2",
+  "seed": 42,
+  "threshold": 0.5,
+  "rule_min_paths": 4,
+  "models": ["rapid", "priority", "v2", "suffix", "lr14", "lr17", "forest"],
+  "test": ["slow_export", "slow_convert", "slow_convert", "slow_export", "native", "utilities"],
+  "native_profile": {"file_count": 40, "file_bytes": 98304, "seed": 20261219},
+  "scenarios": ["edit", "atomic_save", "batch_reformat", "batch_convert", "batch_export", "simulation-32", "simulation-128", "simulation-paced"],
+  "unit": "One process run. Count the first positive guest receipt per method. Timely means strictly before the last action. Do not mix windows across captures.",
+  "success": "Beat the priority policy on timely detections without additional false alarms or missed simulations, or reduce false alarms at equal or better timely and total detections. No post-test threshold adjustment.",
+  "exclusions": "Only transport or validation failures with recorded reasons. Exclude the entire session, preserve it, and repeat the same slot."
+}

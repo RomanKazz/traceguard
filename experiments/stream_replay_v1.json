@@ -1,0 +1,17 @@
+{
+  "name": "stream_replay_v1",
+  "groups": [
+    "20261111T215716267Z",
+    "20261111T222723813Z",
+    "20261111T222750089Z",
+    "20261111T222814388Z",
+    "20261111T224534165Z",
+    "20261111T230904503Z"
+  ],
+  "protected_root": "C:\\TraceGuardLab\\Protected",
+  "window_seconds": 1,
+  "lateness_seconds": 3,
+  "completion_grace_seconds": 1,
+  "tick_ms": 100,
+  "profiles": ["ordered_100ms", "buffered_jitter"]
+}

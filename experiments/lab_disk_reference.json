@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "source": "recordings/20261126T230422212Z-sequence/atomic_save/identity-evidence.json",
+  "files": {
+    "process_executable": {
+      "path": "C:\\TraceGuardLab\\SequenceWorkloads\\TraceGuard.SequenceWorkloads.exe",
+      "sha256": "f7c15e2df0d68d728af414d3f7b2b63ecf5c3ce8a154b9c5dd518dacf0a15c68"
+    },
+    "managed_assembly": {
+      "path": "C:\\TraceGuardLab\\SequenceWorkloads\\TraceGuard.SequenceWorkloads.dll",
+      "sha256": "2583bedfbc578ec9b8a15a9bcbf196ca369c13116ca49c681e80a34e09351060"
+    }
+  }
+}

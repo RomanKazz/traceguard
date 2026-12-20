@@ -1,0 +1,121 @@
+using System.Diagnostics;
+using System.Text.Json;
+
+// A passive observer. It opens no process handles and performs no intervention.
+sealed class LocalDetector : IDisposable {
+    sealed class Instance(long start, int pid, int parent, string name) {
+        public readonly long Start=start;
+        public readonly int Pid=pid, Parent=parent;
+        public readonly string Name=name;
+        public readonly HashSet<string> Images=new();
+        public readonly RecentActivity Activity=new();
+        public ExportEvidence? Evidence;
+        public bool Notified;
+    }
+    sealed class Request(Instance owner, string op, string path, ulong handle) {
+        public readonly Instance Owner=owner;
+        public readonly string Op=op, Path=path;
+        public readonly ulong Handle=handle;
+        public string? Target;
+    }
+
+    readonly Dictionary<int,Instance> processes=new();
+    readonly Dictionary<ulong,Request> requests=new();
+    readonly List<long> published=new();
+    readonly List<object> notifications=new();
+    readonly StreamWriter log;
+    readonly string prefix, output;
+    readonly StreamingForest model;
+    long last;
+    public string Hash => model.Hash;
+    public int Count => published.Count;
+    public LocalDetector(string output, string root, string modelPath) {
+        this.output=output;
+        prefix=root.ToLowerInvariant()+"\\";
+        model=new StreamingForest(modelPath);
+        log=new StreamWriter(new FileStream(Path.Combine(output,"early-decisions.jsonl"),
+            FileMode.CreateNew,FileAccess.Write,FileShare.Read)) { AutoFlush=true };
+    }
+
+    public void Observe(string name, int pid, long tick, long received, ulong irp,
+                        string file, Dictionary<string,object?> p) {
+        if (tick<last) throw new InvalidDataException("Out-of-order event in provisional local stream");
+        last=tick;
+        if (name=="Process/Start") {
+            processes[pid]=new Instance(tick,pid,Convert.ToInt32(p.GetValueOrDefault("ParentID")),
+                Path.GetFileName(Convert.ToString(p.GetValueOrDefault("ImageFileName"))??"").ToLowerInvariant());
+            return;
+        }
+        if (name=="Process/Stop") { processes.Remove(pid); return; }
+        if (name=="FileIO/OperationEnd") {
+            if (requests.Remove(irp,out var req) && p.TryGetValue("NtStatus",out var status)
+                    && status!=null && Convert.ToInt64(status)==0 && req.Owner.Images.Count==1
+                    && (req.Op!="create" || Convert.ToInt64(p.GetValueOrDefault("ExtraInfo"))==2)
+                    && (req.Op!="rename" || req.Target!=null))
+                Complete(req.Owner,new Change(req.Op,req.Path,req.Target,tick),received);
+            return;
+        }
+        if (!processes.TryGetValue(pid,out var instance)) return;
+        if (name=="Image/Load") {
+            if (Path.GetFileName(file).Equals(instance.Name,StringComparison.OrdinalIgnoreCase) && Path.IsPathFullyQualified(file))
+                instance.Images.Add(Path.GetFullPath(file).ToLowerInvariant());
+            return;
+        }
+        if (irp==0 || !Path.IsPathFullyQualified(file)) return;
+        ulong obj=Convert.ToUInt64(p.GetValueOrDefault("FileObject"));
+        if (name=="FileIO/RenamePath") {
+            if (requests.TryGetValue(irp,out var move) && move.Owner==instance && move.Handle==obj && move.Op=="rename")
+                move.Target=Path.GetFullPath(file).ToLowerInvariant();
+            return;
+        }
+        if (!file.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)) return;
+        var op=name switch {
+            "FileIO/Create" when (Convert.ToUInt32(p.GetValueOrDefault("CreateOptions"))&1)==0 &&
+                (Convert.ToUInt32(p.GetValueOrDefault("FileAttributes"))&16)==0 => "create",
+            "FileIO/Write"=>"write", "FileIO/Rename"=>"rename", "FileIO/Delete"=>"delete", _=>null
+        };
+        if (op==null) return;
+        var source=Path.GetFullPath(file).ToLowerInvariant();
+        if (source.StartsWith(prefix,StringComparison.Ordinal))
+            requests.Add(irp,new Request(instance,op,source,obj));
+    }
+    void Complete(Instance owner, Change change, long received) {
+        var image=owner.Images.Single();
+        owner.Activity.Add(change);
+        owner.Evidence ??= new ExportEvidence(output,owner.Pid,owner.Parent,owner.Start,image);
+        owner.Evidence.Observe(change);
+        if (change.Op!="rename") return;
+        var x=owner.Activity.Inputs();
+        if (x[16]<2) return;
+        double score=model.Score(x);
+        bool verified=owner.Evidence.Confirmed;
+        long decided=Stopwatch.GetTimestamp();
+        log.WriteLine(JsonSerializer.Serialize(new {
+            id=published.Count+1,pid=owner.Pid,start=owner.Start,image,path=change.Path,target=change.Target,
+            completed=change.Tick,received,decided,features=x,score,verified,
+            alert=score>=.5 && !verified
+        }));
+        published.Add(Stopwatch.GetTimestamp());
+        // Only a consenting copy of our own fixture can create this named event.
+        // Neither the host nor the collector terminates a process here.
+        if (!OperatingSystem.IsWindows() || score<.5 || verified || owner.Notified ||
+            image!=@"c:\traceguardlab\simulation\traceguard.simulation.exe") return;
+        var root=Path.GetDirectoryName(change.Path);
+        if (root==null || Path.GetDirectoryName(change.Target)!=root ||
+            !System.Text.RegularExpressions.Regex.IsMatch(root,@"\Ac:\\traceguardlab\\protected\\simulation-[0-9a-f]{32}\z"))
+            return;
+        owner.Notified=true;
+        var eventName=@"Local\TraceGuardLab_"+owner.Pid+"_"+Path.GetFileName(root);
+        if (!EventWaitHandle.TryOpenExisting(eventName,out var request)) return;
+        using (request) {
+            long before=Stopwatch.GetTimestamp();
+            if (!request.Set()) throw new IOException("Failed to signal local fixture");
+            notifications.Add(new {id=published.Count,before,after=Stopwatch.GetTimestamp()});
+        }
+    }
+    public void Dispose() {
+        log.Dispose();
+        File.WriteAllText(Path.Combine(output,"early-publication.json"),JsonSerializer.Serialize(published));
+        File.WriteAllText(Path.Combine(output,"early-notifications.json"),JsonSerializer.Serialize(notifications));
+    }
+}

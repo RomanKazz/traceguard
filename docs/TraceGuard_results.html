@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceGuard · Проверка защиты файлов</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122f38;--muted:#4e646d;--a:#007465;--b:#6857ab;--line:#d7e1df}
+body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f1f5f3;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1070px;margin:auto;padding:0 30px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:24px;padding-bottom:24px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:750;font-size:21px;letter-spacing:-.7px}
+a{color:var(--a);text-decoration-thickness:1px;text-underline-offset:3px}
+nav{display:flex;gap:20px;font-size:14px}
+section{padding:32px 38px;margin-bottom:22px;border:1px solid var(--line);border-radius:20px;background:white}
+h1,h2,h3,p{margin:0}h1,h2{font-size:clamp(26px,3.8vw,39px);line-height:1.13;letter-spacing:-.035em;margin:10px 0 15px}
+h3{font-size:18px;line-height:1.3}
+p{color:var(--muted);max-width:800px}b{color:var(--ink)}
+.tag{font-size:12px;font-weight:700;color:var(--a);letter-spacing:.11em;text-transform:uppercase}
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;margin-top:27px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600;margin-bottom:12px}
+.f{color:var(--a)}.s{color:var(--b)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;background:currentColor;border-radius:3px;margin-right:6px}
+.chart{margin-top:12px;display:grid;gap:8px}
+.pair{display:grid;grid-template-columns:67px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:13px}
+.pair>strong{text-align:right;font-size:15px}
+.track{height:16px;position:relative;background:#eff3f3;border-radius:3px}
+.track+.track{margin-top:3px}
+.bar{height:100%;border-radius:3px;background:currentColor}
+.bar span{font-size:12px;color:#fff;font-weight:650;line-height:16px;display:block;text-align:right;padding-right:6px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:7px 52px 0 79px}
+.info{padding:20px;background:#f0f7f5;border-radius:14px}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);margin:12px 0 16px}
+.nums strong{font-size:38px;letter-spacing:-1.5px;line-height:1.2}
+.nums small{display:block;color:var(--ink)}
+.info p,p.note,.warn{font-size:14px}
+.warn{padding:14px 18px;background:#fff3dc;border-radius:10px;color:#694213;margin-top:23px}
+.note{margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:11px 6px}
+th{font-size:13px;color:var(--muted);font-weight:550}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:last-child{font-weight:650}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:15px;font-size:14px}
+details p{margin:10px 0}
+summary{font-weight:650;cursor:pointer}
+footer{padding-top:0;font-size:14px;color:var(--muted)}
+@media(max-width:770px){.split{grid-template-columns:1fr;gap:18px}section{padding:23px}main,header,footer{padding-left:16px;padding-right:16px}}
+@media(max-width:540px){section{padding:18px 14px;border-radius:14px}body{font-size:15px}table{font-size:12px}th,td{font-size:12px;padding:10px 3px}td:first-child{width:31%;overflow-wrap:anywhere}th{font-size:11px}.pair{grid-template-columns:58px 1fr 30px;gap:8px}.axis{margin-left:66px;margin-right:38px}.legend{gap:12px;font-size:13px}.info{padding:16px}nav{gap:14px}}
+nav{flex-wrap:wrap}
+.quality-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.quality-grid>div{background:#f2f5f5;border-radius:12px;padding:17px}
+.quality-grid>div:last-child{background:#e2f4ef;color:#006354}
+.quality-grid strong{font-size:35px;display:block;letter-spacing:-.03em}
+.quality-grid p{font-size:14px}
+.quality-grid b{font-size:15px}
+#quality .track{height:6px;margin:10px 0 7px;background:#d3dedd}
+#quality table{margin-top:12px}
+@media(max-width:620px){.quality-grid{grid-template-columns:1fr;gap:6px}.quality-grid>div{padding:10px 14px}.quality-grid strong{font-size:23px;float:right}.quality-grid .track{display:none}.quality-grid p{font-size:13px}}
+@media print{body{background:white}header,footer{padding:6px}nav{display:none}section{break-inside:avoid;padding:16px}*{print-color-adjust:exact}}
+</style></head>
+<body>
+<header><div class="logo"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="#007465" d="M16 1 30 6v10q0 10-14 17Q2 26 2 16V6Z"/><path d="M6 17h6l3-7 3 12 3-5h5" stroke="white" fill="none" stroke-width="2.3" stroke-linejoin="round"/></svg>TraceGuard</div>
+<nav><a href="#quality">Ошибки</a><a href="#lab">Остановка</a><a href="TraceGuard_demo.html">Повтор событий ↗</a></nav></header>
+<main>
+<section id="quality">
+<div class="tag">01 · Windows 11 / Проверка экспорта</div>
+<h1>Сколько ложных тревог удалось убрать?</h1>
+<p>Пять обычных задач повторили в шести сеансах. Для каждой сравнили исходный лес, лес после дообучения и исходный лес с проверкой результата. Один запуск с несколькими тревогами считается одной ошибкой.</p>
+<div class="quality-grid" id="qualityTotals"></div>
+<p id="reduction"></p>
+<table><thead><tr><th>Обычная задача</th><th>Лес</th><th>Дообучение</th><th>С проверкой</th></tr></thead><tbody id="controls"></tbody></table>
+<p class="note">Система помечает экспорт как подтверждённый, если к моменту оценки все 32 файла совпали с заранее зарегистрированным заданием. При медленном экспорте тревога приходит раньше. Для запуска из PowerShell задания нет. В обоих случаях сигнал сохраняется.</p>
+<div class="warn" id="challenge"></div>
+<details><summary>Проверка обнаружений и сохранённых файлов</summary>
+<p>В каждой строке показано число запусков, в которых сработал метод. В последней строке учитываются только уведомления до последнего изменения файла в режиме наблюдения.</p>
+<table><thead><tr><th>Сценарий</th><th>Лес</th><th>Дообучение</th><th>С проверкой</th></tr></thead><tbody id="detection"></tbody></table>
+<p id="latency"></p><p id="retention"></p>
+<table><thead><tr><th>Сеанс</th><th>Лес</th><th>С проверкой</th><th>Разница</th></tr></thead><tbody id="paired"></tbody></table>
+<p id="qaLimit"></p>
+</details>
+</section>
+<section id="lab">
+<div class="tag">02 · Предыдущая серия / ETW</div>
+<h2>Сколько файлов удалось сохранить?</h2>
+<p>В каждом сеансе три запуска одной программы. Она меняет 32 тестовых файла с паузой 200 мс. Сравниваем наблюдение, остановку по сигналу случайного леса и остановку по правилу добавления расширения.</p>
+<div class="split">
+<div><div class="legend"><span class="f">Случайный лес</span><span class="s">Правило суффикса</span></div>
+<div class="chart" id="chart"></div><div class="axis"><span>0</span><span>16</span><span>32</span></div>
+<p class="note">Справа показана разница в файлах между двумя запусками в одном сеансе. Без остановки все 32 файла изменились во всех сеансах.</p></div>
+<div class="info"><h3>Сохранено за шесть сеансов</h3><div class="nums" id="totals"></div><p id="wins"></p><p class="note" id="lifetime"></p>
+<p class="note">Каждый запуск создаёт новые файлы. Сохранение подтверждено исходным именем и хешем SHA-256 после выхода процесса.</p></div>
+</div>
+<div class="warn" id="risk"></div>
+<details><summary>Как проходила проверка в Windows</summary>
+<p>Для каждого из шести порядков запусков проведён один сеанс. Лес использует 17 признаков и порог 0,5. Правило требует добавления расширения как минимум к четырём именам за секундное окно. Модели зафиксированы до испытаний. Результаты относятся к медленной имитации на одном стенде.</p>
+<p id="load"></p><p id="exclusions"></p>
+<p>Порядок обозначен буквами Н (наблюдение), Л (лес) и П (правило). В таблице приведено время жизни дочернего процесса по ETW в секундах.</p>
+<table><thead><tr><th>Сеанс</th><th>Порядок</th><th>Н</th><th>Л</th><th>П</th></tr></thead><tbody id="times"></tbody></table>
+</details>
+</section>
+</main><footer><span>TraceGuard · Учебная практика</span><span>Расчёты и графики доступны без сети</span></footer>
+<script>
+const d={"trials":[{"order":"OFS","modes":{"O":{"saved":0,"partial":0,"stopped":false,"lifetime_ms":7944.029,"receipt_to_stop_ms":null,"scored_windows":8},"F":{"saved":16,"partial":0,"stopped":true,"lifetime_ms":3340.508,"receipt_to_stop_ms":11.45,"scored_windows":5},"S":{"saved":14,"partial":0,"stopped":true,"lifetime_ms":3939.322,"receipt_to_stop_ms":13.232,"scored_windows":5}},"errors":{"load":{"forest":false,"suffix":false},"export":{"forest":true,"suffix":true}}},{"order":"SFO","modes":{"S":{"saved":13,"partial":0,"stopped":true,"lifetime_ms":4260.668,"receipt_to_stop_ms":13.042,"scored_windows":6},"F":{"saved":14,"partial":0,"stopped":true,"lifetime_ms":3915.95,"receipt_to_stop_ms":24.239,"scored_windows":5},"O":{"saved":0,"partial":0,"stopped":false,"lifetime_ms":7423.534,"receipt_to_stop_ms":null,"scored_windows":8}},"errors":{"load":{"forest":false,"suffix":false},"export":{"forest":true,"suffix":true}}},{"order":"FSO","modes":{"F":{"saved":15,"partial":0,"stopped":true,"lifetime_ms":3908.024,"receipt_to_stop_ms":9.672,"scored_windows":5},"S":{"saved":10,"partial":0,"stopped":true,"lifetime_ms":4862.862,"receipt_to_stop_ms":33.098,"scored_windows":5},"O":{"saved":0,"partial":0,"stopped":false,"lifetime_ms":8220.406,"receipt_to_stop_ms":null,"scored_windows":9}},"errors":{"load":{"forest":false,"suffix":false},"export":{"forest":true,"suffix":true}}},{"order":"OSF","modes":{"O":{"saved":0,"partial":0,"stopped":false,"lifetime_ms":7152.363,"receipt_to_stop_ms":null,"scored_windows":8},"S":{"saved":11,"partial":0,"stopped":true,"lifetime_ms":4817.732,"receipt_to_stop_ms":34.486,"scored_windows":5},"F":{"saved":14,"partial":0,"stopped":true,"lifetime_ms":4025.469,"receipt_to_stop_ms":17.412,"scored_windows":5}},"errors":{"load":{"forest":false,"suffix":false},"export":{"forest":true,"suffix":true}}},{"order":"SOF","modes":{"S":{"saved":13,"partial":1,"stopped":true,"lifetime_ms":4234.659,"receipt_to_stop_ms":54.501,"scored_windows":5},"O":{"saved":0,"partial":0,"stopped":false,"lifetime_ms":7310.559,"receipt_to_stop_ms":null,"scored_windows":8},"F":{"saved":16,"partial":0,"stopped":true,"lifetime_ms":3533.51,"receipt_to_stop_ms":11.875,"scored_windows":5}},"errors":{"load":{"forest":false,"suffix":false},"export":{"forest":true,"suffix":true}}},{"order":"FOS","modes":{"F":{"saved":14,"partial":0,"stopped":true,"lifetime_ms":3976.908,"receipt_to_stop_ms":18.877,"scored_windows":5},"O":{"saved":0,"partial":0,"stopped":false,"lifetime_ms":7273.519,"receipt_to_stop_ms":null,"scored_windows":8},"S":{"saved":12,"partial":0,"stopped":true,"lifetime_ms":4614.01,"receipt_to_stop_ms":28.069,"scored_windows":6}},"errors":{"load":{"forest":false,"suffix":false},"export":{"forest":true,"suffix":true}}}],"rejected":1,"quality":{"methods":{"forest":{"false_alarms":{"load":0,"batch_export":6,"lines":6,"slow":6,"independent":6},"total_fp":24,"detected":{"O":6,"mismatch":6},"timely":6},"refit":{"false_alarms":{"load":0,"batch_export":5,"lines":4,"slow":6,"independent":0},"total_fp":15,"detected":{"O":6,"mismatch":5},"timely":6},"checked":{"false_alarms":{"load":0,"batch_export":0,"lines":0,"slow":6,"independent":6},"total_fp":12,"detected":{"O":6,"mismatch":6},"timely":6}},"saved":{"O":[0,0,0,0,0,0],"F":[14,14,16,14,16,17],"Q":[14,17,15,17,14,17]},"paired_delta":[0,3,-1,3,-2,0],"median_delta":0.0,"primary":true,"rejected":2,"median_ms":3891.0190000000002},"saved":{"O":[0,0,0,0,0,0],"F":[16,14,15,14,16,14],"S":[14,13,10,11,13,12]},"overhead":6.063,"delay":{"F":3911.987,"S":4437.339}};
+const el=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x.toFixed(n).replace('.',',');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const q=d.quality, methods=q.methods, keys=['forest','refit','checked'];
+const labels=['Исходный лес','Дообученный лес','Лес с проверкой'];
+el('qualityTotals').innerHTML=keys.map((k,i)=>{
+ const fp=methods[k].total_fp;
+ return '<div><strong>'+fp+' / 30</strong><b>'+labels[i]+'</b><div class="track"><div class="bar" style="width:'+fp/30*100+'%"></div></div><p>ложных тревог</p></div>'
+}).join('');
+el('reduction').textContent='После проверки результата число ложных тревог снизилось на '+fmt((1-methods.checked.total_fp/methods.forest.total_fp)*100,0)+'% относительно исходного леса в этой серии.';
+const row=(label,get)=>'<tr><td>'+label+'</td>'+keys.map(k=>'<td>'+get(methods[k])+'/6</td>').join('')+'</tr>';
+const tasks={load:'Запись и чтение',batch_export:'Быстрый экспорт',lines:'Замена переносов строк',slow:'Медленный экспорт',independent:'Экспорт из PowerShell'};
+el('controls').innerHTML=Object.entries(tasks).map(([id,label])=>row(label,v=>v.false_alarms[id])).join('');
+el('challenge').textContent='В контрольном опыте программа изменила один байт в одном из 32 итоговых файлов. Дообученный лес выдал тревогу в '+methods.refit.detected.mismatch+' из 6 запусков. Исходный лес с проверкой сохранил сигнал в '+methods.checked.detected.mismatch+' из 6. Это имитация ошибки экспорта.';
+el('detection').innerHTML=row('Ошибка экспорта',v=>v.detected.mismatch)+row('Медленная имитация',v=>v.detected.O)+row('Из них вовремя',v=>v.timely);
+el('latency').textContent=q.median_ms===null?'':('При медленной имитации от запуска процесса до своевременной тревоги в Windows прошло '+fmt(q.median_ms/1000)+' с в медиане для леса с проверкой.');
+el('retention').textContent='В отдельных опытах с остановкой тестового процесса исходный лес сохранил '+sum(q.saved.F)+' из 192 файлов, лес с проверкой — '+sum(q.saved.Q)+' из 192. Дообученный вариант только записывал прогнозы.';
+el('paired').innerHTML=q.paired_delta.map((n,i)=>'<tr><td>'+(i+1)+'</td><td>'+q.saved.F[i]+'</td><td>'+q.saved.Q[i]+'</td><td>'+(n>0?'+':'')+n+'</td></tr>').join('');
+el('qaLimit').textContent='Медиана разницы в парах составила '+q.median_delta+'. Запуски различались по времени поступления событий. Данных для вывода об ускорении недостаточно. Из-за неполных записей PowerShell исключено попыток — '+q.rejected+'.';
+const names={O:'Н',F:'Л',S:'П'};
+const bar=(n,c)=>'<div class="track"><div class="bar '+c+'" style="width:'+n/32*100+'%"><span>'+n+'</span></div></div>';
+const diff=d.saved.F.map((v,i)=>v-d.saved.S[i]);
+d.trials.forEach((s,i)=>{
+ const f=s.modes.F.saved,b=s.modes.S.saved;
+ el('chart').insertAdjacentHTML('beforeend','<div class="pair"><span>Сеанс '+(i+1)+'</span><div>'+bar(f,'f')+bar(b,'s')+'</div><strong>'+(f>b?'+':'')+(f-b)+'</strong></div>');
+ el('times').insertAdjacentHTML('beforeend','<tr><td>'+(i+1)+'</td><td>'+Array.from(s.order,k=>names[k]).join(' · ')+'</td>'+['O','F','S'].map(k=>'<td>'+fmt(s.modes[k].lifetime_ms/1000)+'</td>').join('')+'</tr>');
+});
+el('totals').innerHTML=['F','S'].map(k=>'<div class="'+k.toLowerCase()+'"><strong>'+sum(d.saved[k])+'</strong><small>из '+32*d.trials.length+' · '+(k=='F'?'лес':'правило')+'</small></div>').join('');
+el('wins').innerHTML='<b>По сигналу леса сохранилось больше файлов в '+diff.filter(v=>v>0).length+' из 6 сеансов.</b> Суммарная разница составила '+sum(diff)+' файлов, в среднем '+fmt(sum(diff)/diff.length,1)+' за запуск.';
+el('lifetime').textContent='Медиана времени от запуска до завершения процесса — '+fmt(d.delay.F/1000)+' с для леса и '+fmt(d.delay.S/1000)+' с для правила.';
+const fp=k=>d.trials.filter(t=>t.errors.export[k]).length;
+el('risk').textContent='Обычный экспорт документов вызвал ложные тревоги. Лес — '+fp('forest')+' из 6, правило — '+fp('suffix')+' из 6. Остановка разрешена только для тестового процесса, который запустил сам стенд.';
+el('load').textContent='Среднее время контрольной нагрузки с включённым мониторингом изменилось на '+(d.overhead>0?'+':'')+fmt(d.overhead)+'%. Нагрузка включает запись и чтение 128 файлов по 64 КиБ. В каждом режиме четыре повтора после прогрева.';
+el('exclusions').textContent='Исключено попыток из-за технических ошибок — '+d.rejected+'. Повторялся тот же порядок запусков.';
+</script></body></html>

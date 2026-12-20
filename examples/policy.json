@@ -1,0 +1,6 @@
+{
+  "protected_roots": ["C:\\Lab\\Protected"],
+  "allowed_image_sha256": ["1111111111111111111111111111111111111111111111111111111111111111"],
+  "burst_file_count": 4,
+  "burst_window_seconds": 10
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "name": "benign-v2-scale-pilot",
+  "window_seconds": 1,
+  "policy": "Assign whole recordings before capture. Never move a failed or surprising run between splits. Final test is collected only after model and threshold freeze.",
+  "profiles": [
+    {"id": "train-small", "split": "train", "file_count": 8, "file_bytes": 4096, "seed": 271101},
+    {"id": "train-medium", "split": "train", "file_count": 64, "file_bytes": 65536, "seed": 271102},
+    {"id": "train-large", "split": "train", "file_count": 128, "file_bytes": 262144, "seed": 271103},
+    {"id": "calibration-small", "split": "calibration", "file_count": 24, "file_bytes": 16384, "seed": 271104},
+    {"id": "calibration-large", "split": "calibration", "file_count": 96, "file_bytes": 131072, "seed": 271105},
+    {"id": "test-small", "split": "test", "file_count": 32, "file_bytes": 32768, "seed": 271106},
+    {"id": "test-large", "split": "test", "file_count": 80, "file_bytes": 196608, "seed": 271107}
+  ]
+}

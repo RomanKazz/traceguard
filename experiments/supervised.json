@@ -1,0 +1,12 @@
+{
+  "id": "supervised-v1",
+  "training": "comparison-v1",
+  "freeze_sha256": "616a9a495050500e59b6b28c4e908346cde84a9bf3c83df33ea5a893a839ec7a",
+  "order": ["OFS","SFO","FSO","OSF","SOF","FOS"],
+  "baseline_after": [false,true,false,true,false,true],
+  "modes": {"O":"observe","F":"forest","S":"suffix"},
+  "files": 32, "delay_ms": 200, "threshold": 0.5,
+  "primary": "Per-session number of original files with original hashes after supervised stop. Compare F minus S, report ties and all sessions. Control O must change all files.",
+  "controls": "Ordinary export is never eligible for intervention. Record model alarms. Time a fixed file workload with and without collector; discard each warmup.",
+  "exclusions": "Only transport failure, ETW loss, invalid evidence or failed workload. Preserve failed attempts. No exclusions for late or missed alerts."
+}

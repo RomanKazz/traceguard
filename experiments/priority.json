@@ -1,0 +1,9 @@
+{
+  "name": "priority-v1",
+  "development_data": "rapid-v1",
+  "unit": "Three new ETW captures with the same mixed workloads, no change of the frozen v2 model or four-path rule.",
+  "control_delay_ms": [0, 0, 200],
+  "decision": "Urgent when v2 is anomalous OR the first four qualifying rename completions span at least half a second. Otherwise log the pattern for review. No automatic action.",
+  "targets": {"timely_paced_min": 2, "false_positives_max": 1, "more_detections_than_model": true},
+  "limits": "New runs on the same applications with one stress control. Not a blind test of new software. The threshold is exploratory."
+}

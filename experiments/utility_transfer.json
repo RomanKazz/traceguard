@@ -1,0 +1,1 @@
+{"profiles":[{"file_count":12,"file_bytes":16384,"seed":284001},{"file_count":48,"file_bytes":65536,"seed":284002},{"file_count":80,"file_bytes":262144,"seed":284003}],"scenarios":["xcopy","sort","makecab","expand"],"model":"isolation-forest-v2-pilot","test_purpose":"benign behavior on previously untrained applications"}

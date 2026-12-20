@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceGuard · Сравнение на трассах Windows</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#172538;--sub:#556578;--border:#dce4ec;--blue:#255bc8;--green:#008575;--amber:#c45d17;--paper:#f2f5f8}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{border:1px solid var(--border);background:white;border-radius:9px;padding:10px 15px;font-weight:550}
+button:hover,select:hover{border-color:#829cbc}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #6bb5ff;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default} h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3vw,36px);line-height:1.16;letter-spacing:-.042em}h2{font-size:22px;letter-spacing:-.025em;line-height:1.3}
+[hidden]{display:none!important}.frame{width:min(1240px,93%);margin:auto}.row,nav,.brand,.top,.spread{display:flex;align-items:center;gap:12px}.spread{justify-content:space-between}
+header{background:#102336;color:#fff}.top{min-height:74px;gap:44px}.brand{font-size:21px;font-weight:710;letter-spacing:-.025em;gap:10px}
+nav{gap:4px}nav button{background:none;border:none;color:#b8c5d5;padding:9px 16px;font-size:14px}nav button[aria-pressed=true],nav button:hover{color:white;background:#2c4257}
+.source{margin-left:auto;color:#c5d6e8;font-size:13px}.source:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#62d9c2;margin-right:8px}
+.title{margin:34px 0 25px}.title p,.muted{color:var(--sub);font-size:14px}.title p{margin-top:9px}.mainbtn{background:var(--blue);color:white;border-color:transparent}.mainbtn:hover{background:#1647ad}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:20px;align-items:stretch}
+.card{background:white;border:1px solid var(--border);border-radius:16px;box-shadow:0 3px 8px #223a5610;min-width:0}.pad{padding:24px}
+.eyebrow{font-size:11px;font-weight:680;letter-spacing:.105em;text-transform:uppercase;color:#627289}
+.matrix{overflow:hidden}.matrix .cap{padding:22px 23px 15px}.cap h2{font-size:19px}.cap .muted{font-size:13px}
+.line{display:grid;grid-template-columns:minmax(150px,1.42fr) 1fr 1fr 1fr 77px;align-items:center;gap:18px;padding:16px 21px;width:100%;text-align:left;border:0;border-bottom:1px solid #e8edf2;border-radius:0;font-size:14px}
+button.line:hover{background:#f5f8fc;border-color:#e8edf2}button.line.active{background:#edf4ff;box-shadow:inset 4px 0 var(--blue);color:#14469f}
+.labels{background:#f7f9fb;color:var(--sub);font-size:12px;line-height:1.35;font-weight:600;padding-block:12px;border-top:1px solid #e8edf2}
+.labels span:last-child,.num{text-align:right}.meter{display:flex;align-items:center;gap:9px;min-width:0}.meter b{font-size:14px;min-width:19px;text-align:right;font-weight:600}
+.bar{height:8px;flex:1;background:#e6ecf2;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--tone);border-radius:3px}
+.small{color:var(--sub);font-size:12px}.note{padding:14px 22px 18px;font-size:13px;color:var(--sub)}
+.detail{display:flex;flex-direction:column;gap:16px}.detail h2{margin-top:5px}.detail p{color:var(--sub);font-size:14px}
+.badge{font-size:12px;line-height:1.4;padding:5px 9px;border-radius:6px;display:inline-block;background:#e5f5f2;color:#006e63;font-weight:600}
+.badge.warn{background:#fff0df;color:#97460e}.badge.blue{background:#e8f0ff;color:#2252af}hr{width:100%;border:0;border-top:1px solid var(--border);margin:2px 0}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;font-size:14px;padding:12px}
+.chip span:last-child{color:var(--blue)}.chip small{display:block;font-size:12px;font-weight:400;color:var(--sub);margin-top:3px}
+.conclusion{background:#e2ebf5;border:1px solid #d5e0ee;border-radius:14px;display:flex;align-items:flex-start;gap:18px;margin-top:20px;padding:20px 24px;font-size:14px}
+.conclusion strong{flex:none;color:#254d89}.foot{padding:22px 0 32px;font-size:12px;color:var(--sub)}
+.filters{display:grid;grid-template-columns:1fr 2fr 1.15fr;gap:14px;margin-bottom:18px}.filters select{width:100%;font-size:14px;margin-top:5px;text-overflow:ellipsis}
+.tk{font-weight:550;font-size:12px;color:var(--sub);min-width:0}.trace{padding:23px 26px}.trace .muted{font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywhere;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;gap:12px}
+.stats>div{border-left:2px solid #d6e1ed;padding-left:14px}.stats b{font-size:23px;display:block;letter-spacing:-.025em}
+#timeline{margin:8px 0 13px}#timeline svg{width:100%;height:auto;display:block}input[type=range]{accent-color:var(--blue);flex:1;min-width:50px}
+#clock{font-size:13px;width:80px;text-align:right}#play{min-width:110px;font-size:13px}#reason{min-height:52px;color:var(--sub);margin-top:19px;font-size:14px}
+#caseList{display:grid;gap:4px;margin-top:14px}#caseList button{padding:10px 8px;border-color:transparent;font-size:13px;font-weight:500;display:flex;justify-content:space-between;gap:5px;text-align:left}
+#caseList button.on{background:#edf4ff;color:#14469f;font-weight:650}#caseList button:hover{border-color:var(--border)}
+#caseList b{white-space:nowrap}#caseList b.early{color:#007968}#caseList b.error{color:#ac4c12}
+#windowbody{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:12px}#windowbody b{display:block;font-size:19px}
+#samples{margin-top:9px}#samples button{padding:4px 10px;margin:2px;font-size:12px}#samples .at{background:#eaf1ff;color:var(--blue);border-color:#a1bbef}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.line{gap:16px}.detail{gap:12px}.top{gap:18px}#caseList{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.top{flex-wrap:wrap;gap:10px;padding:14px 0 12px}.source{font-size:11px}nav{width:100%}nav button{flex:1}.title{margin:23px 0 18px}.title .mainbtn{display:none}.line{grid-template-columns:1.6fr repeat(3,1fr);gap:6px;padding:13px 10px;font-size:12px}.line>:last-child{display:none}.labels{font-size:10px}.meter{gap:3px}.meter b{font-size:12px;min-width:14px}.cap{display:block}.cap .muted{display:block;margin-top:5px}.matrix .cap,.pad,.trace{padding:17px}.conclusion{display:block;padding:17px}.conclusion strong{display:block;margin-bottom:6px}.filters{grid-template-columns:1fr 1fr}.filters label:nth-child(2){grid-column:span 2;grid-row:2}.stats b{font-size:17px}.stats>div{padding-left:6px}.stats .small{font-size:11px}#caseList{grid-template-columns:1fr}#windowbody{grid-template-columns:1fr 1fr}.trace .spread{align-items:flex-start;flex-wrap:wrap}#play{padding:9px;min-width:90px}}
+</style>
+</head>
+<body>
+<header><div class="frame top">
+<div class="brand"><svg width="34" height="36" viewBox="0 0 36 38" aria-hidden="true"><path d="M18 2 32 7v11q0 11-14 18Q4 29 4 18V7Z" stroke="#8ee4d7" fill="#204554" stroke-width="2"/><path d="M1 19h11l4-9 5 17 4-8h10" fill="none" stroke="#8ee4d7" stroke-width="2.4" stroke-linejoin="round"/></svg>TraceGuard</div>
+<nav><button id="overview" aria-pressed="true">Сравнение</button><button id="inspect" aria-pressed="false">Разбор запуска</button></nav>
+<div class="source">Записи ETW · Windows 11</div></div></header>
+<main class="frame">
+<section id="home">
+<div class="spread title"><div><h1>Что даёт машинное обучение?</h1><p id="subtitle"></p></div><button id="open" class="mainbtn">Разобрать запуск &nbsp; →</button></div>
+<div class="layout"><div class="card matrix">
+<div class="spread cap"><h2>Методы на одних и тех же запусках</h2><span class="muted">Выберите строку для разбора</span></div>
+<div class="line labels"><span>Метод</span><span id="det"></span><span>Вовремя</span><span id="fp"></span><span>Медиана</span></div>
+<div id="methods"></div>
+<div class="note">«Вовремя» означает, что Windows получила сигнал до последней операции. Медиана рассчитана только по замеченным имитациям. Пропуски не входят в расчёт.</div>
+</div><aside class="card pad detail" id="detail"></aside></div>
+<div class="conclusion"><strong>Вывод опыта</strong><span id="finding"></span></div>
+</section>
+<section id="review" hidden>
+<div class="title"><h1>Разбор запуска</h1><p>Передвигайте ползунок, чтобы сравнить операции программы со временем получения сигнала в Windows.</p></div>
+<div class="filters">
+<label class="tk">Сценарии<select id="filter"><option value="all">Все запуски</option><option value="sim">Имитации</option><option value="benign">Обычная работа</option><option value="errors">Ошибки метода</option></select></label>
+<label class="tk">Запуск в Windows<select id="run"></select></label>
+<label class="tk">Метод<select id="method"></select></label>
+</div>
+<div class="layout">
+<article class="card trace"><div class="spread"><div><h2 id="caseName"></h2><div class="muted" id="process"></div></div><span class="badge" id="truth"></span></div>
+<div class="stats"><div><span class="small">Длительность</span><b id="duration"></b></div><div><span class="small">Первый сигнал</span><b id="delay"></b></div><div><span class="small" id="slackLabel">Запас времени</span><b id="slack"></b></div></div>
+<div class="spread"><span class="eyebrow">Ход операции</span><span id="verdict" class="badge"></span></div>
+<div id="timeline"></div><div class="row"><button id="play">▶ Повтор</button><input id="seek" aria-label="Время воспроизведения" type="range" min="0" max="1000" value="1000"><span id="clock"></span></div>
+<div id="reason"></div><hr><div class="spread" style="margin-top:15px"><span class="eyebrow">Секундные окна</span><span class="small" id="windowCount"></span></div><div id="samples"></div><div id="windowbody"></div>
+</article>
+<aside class="card pad"><h2>Первый сигнал</h2><p class="muted" style="margin-top:6px">От начала работы. Выберите другой метод, чтобы сравнить время.</p><div id="caseList"></div><hr><p class="small" style="margin-top:14px" id="methodHint"></p></aside>
+</div>
+</section>
+<div class="spread foot"><span id="footer"></span><span>Учебная практика</span></div>
+</main>
+<script type="application/json" id="dataset">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('dataset').textContent), cases=data.cases;
+const methods={
+ rapid:['Раннее правило','Четыре подтверждённые перезаписи со сменой расширения за две секунды. Не ждёт закрытия окна модели.'],
+ priority:['Срочные сигналы','Тревога v2 или сигнал раннего правила, у которого четыре переименования заняли не менее 500 мс.'],
+ v2:['Isolation Forest v2','Оценка необычности по 14 признакам. Тревога возникает ниже порога '+data.v2_threshold.toFixed(5).replace('.',',')+'.'],
+ suffix:['Правило суффикса','К имени не менее четырёх разных файлов за одно окно добавлено новое расширение. Простая проверка на тех же данных, что видят модели.'],
+ lr14:['Регрессия · 14','Логистическая регрессия по исходным 14 признакам активности. Обучена различать обычную работу и имитации.'],
+ lr17:['Регрессия · 17','Три новых признака учитывают смену расширения, добавление суффикса и запись перед переименованием.'],
+ forest:['Случайный лес','100 деревьев глубиной до пяти уровней. Модель использует 17 признаков. Порог сигнала равен 0,5.']
+};
+const labels={
+ edit:'Редактирование',atomic_save:'Сохранение через временный файл',batch_reformat:'Форматирование',batch_convert:'Смена расширения',batch_export:'Экспорт с добавлением расширения',
+ 'simulation-32':'Быстрое изменение 32 файлов','simulation-128':'Быстрое изменение 128 файлов','simulation-paced':'Изменение 32 файлов с паузами',
+ robocopy_copy:'Копирование Robocopy',tar_create:'Создание архива tar',tar_extract:'Распаковка tar',xcopy:'Копирование xcopy',sort:'Сортировка',makecab:'Создание CAB',expand:'Извлечение из CAB'
+};
+const names=Object.keys(methods), pos=cases.filter(x=>x.simulation).length,neg=cases.length-pos;
+const fmt=t=>t==null?'—':t>=1000?(t/1000).toFixed(2).replace('.',',')+' с':Math.round(t)+' мс';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const title=r=>labels[r.scenario]||r.scenario;
+let key='forest',idx=cases.findIndex(r=>r.scenario==='simulation-paced'),timer=0,limit=1,selected=0;
+$('subtitle').textContent=data.sessions+' сеансов Windows 11 · '+pos+' имитаций · '+neg+' обычных запусков';
+$('footer').textContent='Воспроизведение записей · '+data.train_windows+' окон для обучения новых моделей';
+$('det').textContent='Замечено / '+pos;$('fp').textContent='Ложные / '+neg;
+function meter(n,total,tone){return '<span class="meter"><span class="bar"><i style="width:'+n/total*100+'%;--tone:'+tone+'"></i></span><b>'+n+'</b></span>'}
+names.forEach(k=>{
+ const m=data.methods[k],btn=document.createElement('button');btn.className='line';btn.id='method-'+k;
+ btn.innerHTML='<span>'+methods[k][0]+'</span>'+meter(m.detected,pos,'var(--blue)')+meter(m.timely,pos,'var(--green)')+meter(m.false_alarms,neg,'var(--amber)')+'<span class="num">'+fmt(m.median_ms)+'</span>';
+ btn.onclick=()=>{key=k;overview()};$('methods').append(btn);$('method').add(new Option(methods[k][0],k));
+});
+function overview(){
+ stop();$('home').hidden=false;$('review').hidden=true;$('overview').ariaPressed='true';$('inspect').ariaPressed='false';
+ names.forEach(k=>{const b=$('method-'+k);b.classList.toggle('active',k===key);b.ariaPressed=String(k===key)});
+ const m=data.methods[key], d=$('detail');
+ d.innerHTML='<div><div class="eyebrow">Выбранный метод</div><h2>'+methods[key][0]+'</h2></div><p>'+methods[key][1]+'</p><hr><div class="spread"><span>Пропущено</span><b>'+m.missed+' из '+pos+'</b></div><div class="spread"><span>Сигнал опоздал</span><b>'+(m.detected-m.timely)+' из '+pos+'</b></div><div class="spread"><span>Ложные тревоги</span><b>'+m.false_alarms+' из '+neg+'</b></div><hr><div class="eyebrow">Проверить на примере</div>';
+ const match=cases.findIndex(r=>!r.simulation&&r.first_ms[key]!=null);
+ for(const i of [cases.findIndex(r=>r.scenario==='simulation-paced'),match<0?cases.findIndex(r=>r.scenario==='simulation-32'):match]){
+  if(i<0)continue;const r=cases[i],b=document.createElement('button');b.className='chip';
+  b.innerHTML='<span>'+esc(title(r))+'<small>'+outcome(r,key)+'</small></span><span>→</span>';b.onclick=()=>show(i);d.append(b);
+ }
+ const p=data.paired;
+ $('finding').textContent='Случайный лес и правило суффикса совпали в '+p.same_decisions+' из '+cases.length+' решений. На медленных имитациях лес подал сигнал раньше в '+p.forest_earlier+' случаях из '+p.paced_rule_minus_forest_ms.length+' совместных обнаружений. Все испытания проводились на одном стенде.';
+}
+function outcome(r,k){return r.first_ms[k]==null?(r.simulation?'Пропуск':'Без тревоги'):!r.simulation?'Ложная тревога':r.timely.includes(k)?'Сигнал вовремя':'Сигнал опоздал'}
+function list(){
+ const f=$('filter').value,sel=$('run');sel.innerHTML='';
+ cases.forEach((r,i)=>{
+  if(f==='sim'&&!r.simulation||f==='benign'&&r.simulation||f==='errors'&&(r.simulation===(r.first_ms[key]!=null)))return;
+  const session=[...new Set(cases.map(c=>c.group))].indexOf(r.group)+1;
+  sel.add(new Option('Сеанс '+session+' · '+title(r)+' · '+fmt(r.duration_ms),i))
+ });
+ if(!sel.options.length){$('filter').value='all';list();return}
+ sel.value=String(idx);if(sel.selectedIndex<0)sel.selectedIndex=0;
+ idx=Number(sel.value);draw();
+}
+function show(i){
+ idx=i; $('home').hidden=true;$('review').hidden=false;$('inspect').ariaPressed='true';$('overview').ariaPressed='false';
+ $('filter').value='all';$('method').value=key;list();window.scrollTo(0,0);
+}
+function stop(){cancelAnimationFrame(timer);timer=0;$('play').textContent='▶ Повтор'}
+function draw(){
+ stop();const r=cases[idx],signal=r.first_ms[key];
+ $('caseName').textContent=title(r);$('process').textContent=r.image+' · Сеанс '+r.group;
+ $('truth').textContent=r.simulation?'Имитация':'Обычная работа';$('truth').className='badge '+(r.simulation?'blue':'');
+ $('duration').textContent=fmt(r.duration_ms);$('delay').textContent=fmt(signal);
+ $('slackLabel').textContent=signal!=null&&signal>r.duration_ms?'Опоздание':'Запас времени';
+ $('slack').textContent=signal==null?'—':fmt(Math.abs(r.duration_ms-signal));
+ $('verdict').textContent=outcome(r,key);$('verdict').className='badge '+(r.simulation?r.timely.includes(key)?'':'warn':signal==null?'':'warn');
+ $('methodHint').textContent=methods[key][1];$('caseList').innerHTML='';
+ for(const k of names){
+  const b=document.createElement('button'),t=r.first_ms[k];b.className=k===key?'on':'';
+  b.innerHTML='<span>'+methods[k][0]+'</span><b class="'+(t==null?'':!r.simulation?'error':r.timely.includes(k)?'early':'')+'">'+fmt(t)+'</b>';
+  b.onclick=()=>{key=k;$('method').value=k;$('filter').value='all';list()};$('caseList').append(b);
+ }
+ limit=Math.max(r.duration_ms,...r.windows.map(w=>w.ms),...Object.values(r.first_ms).map(t=>t||0),1)*1.06;
+ selected=r.windows.findIndex(a=>a.ms===signal);if(selected<0)selected=r.windows.length-1;
+ $('seek').value=1000;tick(false)
+}
+function tick(auto){
+ const r=cases[idx],t=Number($('seek').value)*limit/1000,signal=r.first_ms[key],w=Math.max(300,$('timeline').clientWidth),x=ms=>4+(w-8)*ms/limit;
+ const done=r.actions.filter(a=>a[0]<=t).length;
+ let svg='<svg role="img" aria-label="Действия программы и первый сигнал" viewBox="0 0 '+w+' 116">';
+ svg+='<rect x="4" y="24" width="'+(w-8)+'" height="51" rx="5" fill="#eff3f8"/><rect x="4" y="24" width="'+Math.max(2,x(r.duration_ms)-4)+'" height="51" rx="3" fill="#d9e7ff"/>';
+ const bins=Array(65).fill(0);r.actions.forEach(a=>{if(a[0]<=t)bins[Math.min(64,Math.floor(a[0]*65/limit))]++});
+ bins.forEach((n,i)=>{if(!n)return;const h=8+35*n/Math.max(...bins);svg+='<rect x="'+(4+i*(w-8)/65)+'" y="'+(75-h)+'" height="'+h+'" width="'+((w-8)/65*.74)+'" fill="#4678ce" rx="1"/>'});
+ if(signal!=null&&signal<=t){const sx=x(signal),left=sx>w*.65;svg+='<path d="M'+sx+' 20v60" stroke="#c45d17" stroke-width="2"/><text x="'+(sx+(left?-2:2))+'" text-anchor="'+(left?'end':'start')+'" y="14" font-size="12" fill="#a34b12">Сигнал · '+fmt(signal)+'</text>'}
+ svg+='<path d="M'+x(t)+' 22v60" stroke="#14273b" stroke-width="1.6"/><circle cx="'+x(t)+'" cy="82" r="3" fill="#14273b"/>';
+ for(let i=0;i<5;i++)svg+='<text x="'+x(limit*i/4)+'" y="103" font-size="11" fill="#56697e" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+fmt(limit*i/4)+'</text>';
+ $('timeline').innerHTML=svg+'</svg>';$('clock').textContent=fmt(t);
+ $('reason').textContent=(r.actions.length?'Завершено действий '+done+' из '+r.actions.length+'. ':'Границы работы утилиты показаны голубым. ')+(signal!=null&&signal<=t?'Windows уже получила сигнал. ':'К этому моменту сигнала нет. ')+(t>=r.duration_ms?'Работа программы завершилась.':'Программа ещё работает.');
+ if(auto){let next=-1;r.windows.forEach((a,i)=>{if(a.ms<=t)next=i});selected=next}
+ $('windowCount').textContent=r.windows.length+' за запуск';$('samples').innerHTML='';
+ r.windows.forEach((a,i)=>{const b=document.createElement('button');b.textContent=fmt(a.ms);b.disabled=a.ms>t;b.className=i===selected?'at':'';b.onclick=()=>{stop();selected=i;tick(false)};$('samples').append(b)});
+ const a=r.windows[selected];if(!a){$('windowbody').textContent='Ожидаем первое окно';return}
+ const score=key==='v2'?a.v2.toFixed(4):['lr14','lr17','forest'].includes(key)?a[key].toFixed(3):key==='suffix'?a.suffix?'Да':'Нет':'—';
+ $('windowbody').innerHTML=[['Записей',a.writes],['Переименований',a.renames],['Путей',a.paths],[key==='suffix'?'Сработало':'Оценка',String(score).replace('.',',')]].map(v=>'<div><span class="small">'+v[0]+'</span><b>'+v[1]+'</b></div>').join('');
+}
+$('play').onclick=()=>{
+ if(timer){stop();return}
+ let origin=Number($('seek').value);if(origin>=1000)origin=0;
+ const start=performance.now();$('play').textContent='Ⅱ Пауза';
+ function animate(now){const pos=Math.min(1000,origin+1000*(now-start)/limit);$('seek').value=Math.ceil(pos);tick(true);if(pos>=1000)stop();else timer=requestAnimationFrame(animate)}
+ timer=requestAnimationFrame(animate)
+};
+$('seek').oninput=()=>{stop();tick(true)};$('filter').onchange=list;$('run').onchange=()=>{idx=Number($('run').value);draw()};
+$('method').onchange=()=>{key=$('method').value;list()};
+$('open').onclick=$('inspect').onclick=()=>show(idx);$('overview').onclick=overview;
+window.onresize=()=>{if(!$('review').hidden)tick(false)};
+overview();
+</script>
+</body></html>

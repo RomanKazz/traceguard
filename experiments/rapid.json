@@ -1,0 +1,15 @@
+{
+  "name": "rapid-v1",
+  "model": "isolation-forest-v2-pilot",
+  "model_sha256": "63d259f13548080426c998496bdd8a95d4704b2b5be5b45191ea04e545d01af2",
+  "threshold": -0.10566692633400043,
+  "scope": "Fresh bounded fixture runs only. Prior ETW recordings are development data.",
+  "settings": {"lateness_seconds": 3, "completion_grace_seconds": 1, "early_complete": true, "rapid": true},
+  "rule": "Four distinct sources per process in two seconds. Confirm overwrite, write on same file object and rename changing final extension. No names or literal extensions in the decision.",
+  "decision": "Report v2, rule, and their union separately. First guest receipt in the measured phase. Only the rule may signal a registered cooperative fixture.",
+  "workloads": ["edit", "atomic_save", "batch_reformat", "batch_convert", "simulation-32", "simulation-128", "simulation-paced"],
+  "trials": ["mixed", "mixed", "mixed", "native", "utilities", "AB", "BA"],
+  "native_profile": {"file_count": 72, "file_bytes": 32768, "seed": 20261217},
+  "targets": {"timely_paced_min": 2, "false_positives_max": 1, "intact_min_per_pair": 13},
+  "criteria": "At least two timely paced warnings of three, at most one false alarm in all mixed and native controls together, more than twelve files preserved in each cooperative response. Do not select or retune using these results."
+}
