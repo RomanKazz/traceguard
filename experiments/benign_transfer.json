@@ -1,0 +1,17 @@
+{
+  "id": "benign-transfer-v1",
+  "question": "Can the frozen detectors distinguish ordinary Windows utility runs and valid batch conversions from suspicious changes when no export is registered?",
+  "scope": "Passive Windows ETW in a fresh test directory only. Never stop processes or read existing user files. Use the same observer and gate as context-v1. No changes to models or thresholds.",
+  "sessions": 8,
+  "counts": [8, 12, 16, 24, 8, 12, 16, 24],
+  "seed": 7193,
+  "native": ["robocopy_copy", "tar_create", "tar_extract", "xcopy", "sort", "makecab", "expand"],
+  "conversions": ["csv_atomic", "csv_staging", "json_compact", "utf8_export"],
+  "verification": "Use the existing native suites with fresh fixtures. Compare copied and unpacked bytes, verify sorted output and archive round trips. Both CSV jobs use identical rows and final bytes but different temporary names. Validate every converted JSON record and decoded text against originals. No outcome is labeled by a model.",
+  "metrics": "One decision per launched process. Tabulate alerts, recorded events, processes with a scored window and processes that do not reach the gate for each job and group. Compare the old forest, new forest and frozen volume rule on the same streams. Do not mix these controls with the REPROD or prior Windows denominators.",
+  "eligibility": "Keep all attempts. Repeat only for technical failures such as unrelated ETW loss, missing observations, failed workload validation or incomplete transfer. Match each launched instance to its PID and start tick within the launcher interval. At least one successful observed file operation per instance is required. No gate is a valid negative result. Do not tune on test outcomes.",
+  "limitations": "Seven tasks using Windows command-line programs and four scripted conversions on a single VM. Eight repetitions of each task are dependent. These benign-only workloads are a challenge set, not a population false-positive rate.",
+  "freeze_sha256": "395446328b39c4193c792b7b012a326df0a3c1e6e08c3320ceeaa1f324d06d3c",
+  "original_model_sha256": "d460d1c08c4b58e06cead29f15600029245f6ea51204b6f937b0e2dfcadc621c",
+  "context_model_sha256": "6d44a06fe9389ccaef69d9653d1432d2b3458fb00f13daeb64624454551a6ed5"
+}
