@@ -12,6 +12,7 @@ static class Migration {
     const string Home = @"C:\TraceGuardLab";
     static readonly string[] Train = ["lines","quote","header","units","checked","dedup","index","columns"];
     static readonly string[] Test = ["tabs","markup","sorted","totals","verified","listing","split","same_size"];
+    static readonly string[] Stress = ["strip","indentation","ids","decimal","html","sort_keys","values","archive_rows"];
 
     static void Check(string path) {
         if ((File.GetAttributes(path) & FileAttributes.ReparsePoint)!=0)
@@ -39,16 +40,23 @@ static class Migration {
 
     static string[] Original(Random random, string job) {
         var n=random.Next(20,59);
+        if (Stress.Contains(job))
+            return Enumerable.Range(0,n).Select(i=>$"R{i:D4}{new string(' ',random.Next(11))},"+
+                random.Next(1000000,10000000).ToString()[..random.Next(1,8)]).ToArray();
         var pad=job switch { "units" or "totals"=>10, "index" or "listing"=>5, "columns" or "tabs"=>3, _=>0 };
         return Enumerable.Range(0,n).Select(i=>$"R{i:D4}{new string(' ',pad)},{random.Next(1000,10000):D4}").ToArray();
     }
 
     static string[] ConvertRows(string[] input, string job, bool full) {
         var lines=input.Select(s=>s.Replace(" ","")).ToArray();
-        if (job=="sorted") Array.Reverse(lines);
+        if (job is "sorted" or "sort_keys") Array.Reverse(lines);
         if (!full) {
             if (job=="same_size") lines[^1]=lines[^2];
-            else lines=lines[..(lines.Length/(job is "quote" or "columns" or "sorted" or "tabs" ? 2 : 4))];
+            else if (job is "indentation" or "values") lines=lines[..^1];
+            else {
+                var half = job is "quote" or "columns" or "sorted" or "tabs" or "strip" or "decimal" or "sort_keys";
+                lines=lines[..(lines.Length/(half ? 2 : 4))];
+            }
         }
         return lines.Select(s=>job switch {
             "lines" => s.Replace(',',';'),
@@ -67,6 +75,14 @@ static class Migration {
             "listing" => s[..5]+".",
             "split" => s.Replace(",",", "),
             "same_size" => s.Replace(',', ':'),
+            "strip" => s,
+            "indentation" => s[..5]+"\t"+s[6..],
+            "ids" => s[..5],
+            "decimal" => s+".00",
+            "html" => s[..5]+"<b>"+s[6..]+"</b>",
+            "sort_keys" => s[..5]+"|"+s[6..].PadLeft(7,'0'),
+            "values" => s.Replace(",",": "),
+            "archive_rows" => s.ToLowerInvariant(),
             _ => throw new ArgumentException("Unknown report")
         }).ToArray();
     }
@@ -76,19 +92,20 @@ static class Migration {
     public static int Run(string[] args) {
         if (args.Length==2 && args[1]=="ping") return 0;
         if (args.Length!=5 || !Guid.TryParseExact(args[1],"N",out var token) ||
-            args[2] is not ("moveTrain" or "moveTest" or "moveDemo" or "moveSmoke") ||
+            args[2] is not ("moveTrain" or "moveTest" or "moveDemo" or "moveSmoke" or "moveStress") ||
             !int.TryParse(args[3],out int slot) || slot is <1 or >8) return 2;
         var root=Path.Combine(Home,"Protected",$"Demo-{token:N}");
         var output=Path.Combine(Home,"Demos",token.ToString("N"));
         foreach (var s in new[]{Home,Path.GetDirectoryName(root)!,root,Path.GetDirectoryName(output)!,output}) Check(s);
         bool test=args[2] is "moveTest" or "moveDemo";
+        bool stress=args[2]=="moveStress";
         bool shortRun=args[2] is "moveDemo" or "moveSmoke";
-        string[] names=test ? Test : Train;
+        string[] names=stress ? Stress : test ? Test : Train;
         for (int group=0; group<(shortRun?3:names.Length); ++group) {
             string job=names[group];
             int[] counts=[12,16,24,16], gaps=[0,2,7,18];
             int count=counts[(slot-1+group)%4], delay=gaps[(slot-1+3*group)%4];
-            int seed=2911+slot*100+group+(test?10000:0)+(shortRun?20000:0);
+            int seed=(stress?53911:2911)+slot*100+group+(test?10000:0)+(shortRun?20000:0);
             foreach (bool full in new[]{true,false}) {
                 var task=job+(full?"_ok":"_short");
                 bool prepare=args[4]=="prepare";
@@ -131,13 +148,13 @@ static class Migration {
                     Check(Target(i));
                     byte[] input=before ?? File.ReadAllBytes(Target(i));
                     if (!input.SequenceEqual(src)) return 3;
-                    if (job is "checked" or "dedup" or "verified" or "listing")
+                    if (job is "checked" or "dedup" or "verified" or "listing" or "html" or "sort_keys")
                         if (!File.ReadAllBytes(Target(i)).SequenceEqual(input)) return 3;
                     var parsed=Encoding.UTF8.GetString(input).Split('\n',StringSplitOptions.RemoveEmptyEntries);
                     expected[i]=ConvertRows(parsed,job,full);
                     byte[] bytes=Bytes(expected[i]);
                     using (var stream=new FileStream(Target(i),FileMode.Truncate,FileAccess.Write,FileShare.None,1)) {
-                        if (job is "header" or "columns" or "split" or "tabs") {
+                        if (job is "header" or "columns" or "split" or "tabs" or "strip" or "values") {
                             int mid=bytes.Length/2;
                             stream.Write(bytes,0,mid);
                             stream.Write(bytes,mid,bytes.Length-mid);

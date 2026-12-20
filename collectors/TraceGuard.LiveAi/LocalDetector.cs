@@ -36,6 +36,7 @@ sealed class LocalDetector : IDisposable {
     public string Hash => model.Hash;
     public string? ContextHash => contextModel?.Hash;
     public string? ActivityHash => activity?.Hash;
+    public string? ComparisonHash => activity?.ComparisonHash;
     public int ActivityCount => activity?.Count ?? 0;
     public int Count => published.Count;
     public LocalDetector(string output, string root, string modelPath, bool recordContext=false, string? contextPath=null,

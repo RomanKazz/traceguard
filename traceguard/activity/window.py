@@ -18,6 +18,9 @@ TEST = DATA / "activity_test.jsonl"
 MODEL = DATA / "activity_forest.json"
 FREEZE = DATA / "activity_freeze.json"
 RESULTS = DATA / "activity_results.json"
+FOLLOW = DATA / "activity_stress.json"
+STRESS = DATA / "activity_stress.jsonl"
+PATHS = {"train": TRAIN, "test": TEST, "stress": STRESS}
 
 
 @dataclass

@@ -104,10 +104,13 @@ sealed class MoveActivity {
 }
 
 sealed class ActivityLog(string output, StreamingForest? model) : IDisposable {
+    readonly StreamingForest? tree = model!=null && File.Exists(Path.Combine(output,"activity-comparison.json"))
+        ? new StreamingForest(Path.Combine(output,"activity-comparison.json"), activity:true, comparisonTo:model.Hash) : null;
     readonly StreamWriter log = new(new FileStream(Path.Combine(output,"activity-decisions.jsonl"),
         FileMode.CreateNew, FileAccess.Write, FileShare.Read)) { AutoFlush=true };
     public int Count { get; private set; }
     public string? Hash => model?.Hash;
+    public string? ComparisonHash => tree?.Hash;
 
     public void Observe(int pid, long start, MoveActivity trace, long[] e, long received) {
         trace.Add(e);
@@ -116,9 +119,11 @@ sealed class ActivityLog(string output, StreamingForest? model) : IDisposable {
         if (vector==null) return;
         double? score=model?.Score(vector);
         bool? alert=model==null ? null : score>=model.Threshold;
+        double? treeScore=tree?.Score(vector);
+        bool? treeAlert=tree==null ? null : treeScore>=tree.Threshold;
         long decided=Stopwatch.GetTimestamp();
         log.WriteLine(JsonSerializer.Serialize(new {
-            pid, start, index, received, decided, vector, score, alert
+            pid, start, index, received, decided, vector, score, alert, treeScore, treeAlert
         }));
         Published.Add(Stopwatch.GetTimestamp());
         Count++;

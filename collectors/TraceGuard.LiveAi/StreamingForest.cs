@@ -8,7 +8,7 @@ sealed class StreamingForest {
     readonly int width;
     public string Hash { get; }
     public double Threshold { get; }
-    public StreamingForest(string path, bool context = false, bool activity = false) {
+    public StreamingForest(string path, bool context = false, bool activity = false, string? comparisonTo = null) {
         var bytes = File.ReadAllBytes(path);
         if (bytes.Length > 2_000_000) throw new InvalidDataException("Model exceeds size limit");
         Hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
@@ -16,15 +16,23 @@ sealed class StreamingForest {
         var model = doc.RootElement;
         var schema = activity ? MoveActivity.Names : context ? PairContext.Names : null;
         width = schema?.Length ?? 17;
-        Threshold = schema!=null ? model.GetProperty("threshold").GetDouble() : .5;
-        trees = model.GetProperty("trees").Deserialize<double[][][]>()!;
-        var names = model.GetProperty("names").Deserialize<string[]>()!;
-        if (model.GetProperty("version").GetInt32() != (activity ? 3 : context ? 2 : 1) || names.Length!=width
-            || (schema!=null && !names.SequenceEqual(schema))
-            || !(Threshold > 0 && Threshold < 1) || trees.Length!=100)
+        if (comparisonTo != null) {
+            if (!activity || model.GetProperty("model_sha256").GetString()!=comparisonTo)
+                throw new InvalidDataException("Comparison tree belongs to a different forest");
+            Threshold = model.GetProperty("thresholds").GetProperty("tree2").GetDouble();
+            trees = model.GetProperty("other").GetProperty("tree2").Deserialize<double[][][]>()!;
+        } else {
+            Threshold = schema!=null ? model.GetProperty("threshold").GetDouble() : .5;
+            trees = model.GetProperty("trees").Deserialize<double[][][]>()!;
+            var names = model.GetProperty("names").Deserialize<string[]>()!;
+            if (model.GetProperty("version").GetInt32() != (activity ? 3 : context ? 2 : 1) || names.Length!=width
+                || (schema!=null && !names.SequenceEqual(schema)))
+                throw new InvalidDataException("Unknown forest schema");
+        }
+        if (!(Threshold > 0 && Threshold < 1) || trees.Length!=(comparisonTo!=null ? 1 : 100))
             throw new InvalidDataException("Unknown forest schema");
         foreach (var tree in trees) {
-            if (tree.Length is <1 or >63) throw new InvalidDataException("Invalid tree");
+            if (tree.Length<1 || tree.Length>(comparisonTo!=null ? 7 : 63)) throw new InvalidDataException("Invalid tree");
             for (int i=0; i<tree.Length; i++) {
                 var node=tree[i];
                 if (node.Length==1 && node[0]>=0 && node[0]<=1) continue;

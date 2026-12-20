@@ -3,7 +3,7 @@
 # Bounded ETW observation. No process intervention or user-supplied documents.
 [CmdletBinding()]
 param(
-    [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest')][string]$Phase = 'demo',
+    [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest','moveStress')][string]$Phase = 'demo',
     [ValidateRange(1,12)][int]$Slot = 1,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
     [switch]$ExportStudy
@@ -40,6 +40,11 @@ if ($activity) {
     if ($Slot -gt $controls.sessions) { throw 'Activity slot outside plan' }
     $jobs = @()
     $names = if ($Phase -in @('moveTest','moveDemo')) { $controls.test } else { $controls.train }
+    if ($Phase -eq 'moveStress') {
+        $extra = "$project\experiments\activity_stress.json"
+        $stress = Get-Content -Raw -LiteralPath $extra | ConvertFrom-Json
+        $names = $stress.stress
+    }
     if ($Phase -in @('moveDemo','moveSmoke')) { $names = $names[0..2] }
     foreach ($task in $names) {
         foreach ($ending in @('_ok','_short')) { $draft += [pscustomobject]@{task=($task+$ending)} }
@@ -88,16 +93,25 @@ if ($scored) {
 }
 $build = @('LiveAi','ContextFixtures')
 $activityHash = $null
+$comparison = $null
 $options = @()
 if ($activity) {
     $mode = '--activity-record'
     $options = @('-p:EnableSourceControlManagerQueries=false','-p:IncludeSourceRevisionInInformationalVersion=false')
-    if ($Phase -in @('moveTest','moveDemo')) {
+    if ($Phase -in @('moveTest','moveDemo','moveStress')) {
         $held = Get-Content -Raw -LiteralPath "$project\experiments\activity_freeze.json" | ConvertFrom-Json
         Copy-Item -LiteralPath "$project\experiments\activity_forest.json" -Destination "$output\activity-model.json"
         $activityHash = Get-FileDigest "$output\activity-model.json"
         if ($activityHash -cne $held.model_sha256 -or (Get-FileDigest $challenge) -cne $held.plan_sha256) {
             throw 'Unexpected activity model or plan'
+        }
+        if ($Phase -in @('moveStress','moveDemo')) {
+            Copy-Item -LiteralPath "$project\experiments\activity_freeze.json" -Destination "$output\activity-comparison.json"
+            $comparison = Get-FileDigest "$output\activity-comparison.json"
+            if ($Phase -eq 'moveStress' -and ($stress.freeze_sha256 -cne $comparison -or
+                $stress.model_sha256 -cne $activityHash -or $stress.plan_sha256 -cne $held.plan_sha256)) {
+                throw 'Models changed after the first test'
+            }
         }
         $mode = '--activity-demo'
     }
@@ -167,8 +181,10 @@ $record = [ordered]@{
     collector=(Get-FileDigest "$output\LiveAi\TraceGuard.LiveAi.dll")
 }
 if ($activity) {
-    if (!$info.activity_enabled -or $info.activity_forest -cne $activityHash) { throw 'Unexpected activity collector' }
+    if (!$info.activity_enabled -or $info.activity_forest -cne $activityHash -or
+        $info.activity_comparison -cne $comparison) { throw 'Unexpected activity collector' }
     $record.plan = Get-FileDigest $challenge
+    if ($Phase -eq 'moveStress') { $record.plan = Get-FileDigest $extra }
     $record.fixture = Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll"
     $record.powershell = Get-FileDigest $PSCommandPath
 } elseif ($Phase -eq 'benign') {
@@ -197,13 +213,21 @@ if ($ExportStudy) {
 if ($Phase -eq 'moveDemo') {
     $rows = @(Get-Content -LiteralPath "$output\activity-decisions.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
     $streams = @(Get-Content -LiteralPath "$output\activity-events.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
+    $times = [long[]](Get-Content -Raw -LiteralPath "$output\activity-publication.json" | ConvertFrom-Json)
+    if ($times.Count -ne $rows.Count -or $rows.Count -ne $info.activity_scores) { throw 'Incomplete decisions' }
+    for ($i=0; $i -lt $rows.Count; $i++) {
+        $rows[$i] | Add-Member -NotePropertyName published -NotePropertyValue $times[$i]
+    }
     foreach ($case in $cases) {
         $found = @($streams | Where-Object { $_.pid -eq $case.pid -and $_.start -le $case.begin -and
                       $_.events[0][0] -ge $case.begin -and $_.events[0][0] -le $case.last })
         if ($found.Count -ne 1) { throw 'Ambiguous activity instance' }
         $scores = @($rows | Where-Object { $_.pid -eq $case.pid -and $_.start -eq $found[0].start })
+        $forest = $scores | Where-Object { $_.alert } | Select-Object -First 1
+        $tree = $scores | Where-Object { $_.treeAlert } | Select-Object -First 1
         [pscustomobject]@{task=$case.job; rows=$case.rows; retained=$case.retained; evaluations=$scores.Count;
-            alert=(@($scores | Where-Object { $_.alert }).Count -gt 0)
+            alert=($null -ne $forest); timely=($null -ne $forest -and $forest.published -lt $case.last);
+            tree_alert=($null -ne $tree); tree_timely=($null -ne $tree -and $tree.published -lt $case.last)
         } | ConvertTo-Json -Compress
     }
 }

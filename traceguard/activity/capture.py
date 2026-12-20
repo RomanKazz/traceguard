@@ -2,7 +2,7 @@
 
 import json
 import uuid
-from .window import LOCAL, PLAN, SPEC, MODEL, FREEZE, TRAIN, TEST, replay
+from .window import LOCAL, PLAN, SPEC, MODEL, FREEZE, FOLLOW, PATHS, replay
 from ..collection_v2 import digest
 from ..context.capture import FILES, run_guest
 from ..context.features import MODEL as ORIGINAL
@@ -25,11 +25,12 @@ def trial(folder, phase, slot):
 
     receipt = load(folder / "cases.json")
     info = load(folder / "collector-summary.json")
-    expected = digest(MODEL) if phase == "test" else None
+    expected = None if phase == "train" else digest(MODEL)
     frequency = info["qpc_frequency"]
     require(
         receipt["phase"] == "move" + phase.title()
-        and receipt["plan"] == digest(PLAN)
+        and receipt["plan"] == digest(FOLLOW if phase == "stress" else PLAN)
+        and info.get("activity_comparison") == (digest(FREEZE) if phase == "stress" else None)
         and receipt["slot"] == slot
         and info["local_forest"] == load(PLAN.with_name("context.json"))["original_model_sha256"]
         and info["context_forest"] == digest(ORIGINAL)
@@ -101,7 +102,10 @@ def trial(folder, phase, slot):
                 "Activity snapshot or delivery mismatch",
             )
             used.add(i)
-            scores.append([index, r["score"], r["alert"], times[i] - start])
+            evidence = [index, r["score"], r["alert"], times[i] - start]
+            if phase == "stress":
+                evidence.extend([r["treeScore"], r["treeAlert"]])
+            scores.append(evidence)
         cases[c["job"]] = dict(
             events=relative,
             first=start - events[0][0],
@@ -136,6 +140,8 @@ def trial(folder, phase, slot):
 def read():
     data = load(LEDGER) if LEDGER.exists() else dict(plan=digest(PLAN), attempts=[])
     require(data["plan"] == digest(PLAN), "Study plan changed")
+    if any(a["phase"] == "stress" for a in data["attempts"]):
+        require(data.get("follow") == digest(FOLLOW), "Follow-up plan changed")
     return data
 
 
@@ -154,7 +160,10 @@ def published(phase):
         folder = LOCAL / a["id"]
         require(checks(folder) == a["digests"], "Local study evidence changed")
         s = trial(folder, phase, a["slot"])
-        require(s["build"] == record["build"], "Binary or launcher changed")
+        require(
+            s["build"] == record["stress_build" if phase == "stress" else "build"],
+            "Binary or launcher changed",
+        )
         lines.append(encode(dict(attempts=attempts, **s)))
         attempts = 0
     require(len(lines) == SPEC["sessions"] and attempts == 0, "Incomplete study")
@@ -162,13 +171,17 @@ def published(phase):
 
 
 def collect(phase):
-    from .study import samples, frozen
+    from .study import samples, frozen, followup
 
-    path = TEST if phase == "test" else TRAIN
-    require(phase in ("train", "test") and not path.exists(), "Unknown or already closed series")
+    require(phase in PATHS and not PATHS[phase].exists(), "Unknown or already closed series")
+    path = PATHS[phase]
     LOCAL.mkdir(exist_ok=True)
     state = read()
-    model = frozen()[0] if phase == "test" else None
+    model = None if phase == "train" else frozen()[0]
+    build = "stress_build" if phase == "stress" else "build"
+    if phase == "stress":
+        followup()
+        state.setdefault("follow", digest(FOLLOW))
     if phase == "train":
         require(
             not FREEZE.exists()
@@ -189,8 +202,8 @@ def collect(phase):
         try:
             run_guest("move" + phase.title(), slot, token)
             s = trial(LOCAL / token, phase, slot)
-            state.setdefault("build", s["build"])
-            require(state["build"] == s["build"], "Collector, fixture or launcher changed")
+            state.setdefault(build, s["build"])
+            require(state[build] == s["build"], "Collector, fixture or launcher changed")
             cases = samples(dict(s, attempts=1), phase, slot, model)
             attempt.update(status="ok", digests=checks(LOCAL / token))
             print(

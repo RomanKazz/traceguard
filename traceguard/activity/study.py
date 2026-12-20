@@ -3,7 +3,23 @@
 from collections import Counter
 import json
 import re
-from .window import PLAN, SPEC, MODEL, FREEZE, TRAIN, TEST, NAMES, CHILD, SET, REMOVE, WRITE, RENAME, replay
+from .window import (
+    PLAN,
+    SPEC,
+    MODEL,
+    FREEZE,
+    TRAIN,
+    TEST,
+    FOLLOW,
+    PATHS,
+    NAMES,
+    CHILD,
+    SET,
+    REMOVE,
+    WRITE,
+    RENAME,
+    replay,
+)
 from ..collection_v2 import digest
 from ..context.evidence import encode, evaluate, inspect_trees
 from ..context.features import MODEL as TRANSFER, FREEZE as PRIOR, replay as forward
@@ -16,11 +32,30 @@ RULES = ("volume", "peak")
 HEX = re.compile(r"[a-f0-9]{64}")
 
 
+def followup():
+    extra = load(FOLLOW)
+    tasks = extra["stress"]
+    require(
+        all(
+            extra[k + "_sha256"] == digest(p)
+            for k, p in (("plan", PLAN), ("test", TEST), ("model", MODEL), ("freeze", FREEZE))
+        )
+        and extra["sessions"] == SPEC["sessions"]
+        and len(tasks) == len(set(tasks)) == 8
+        and not set(tasks) & set(SPEC["train"] + SPEC["test"])
+        and sorted(tasks) == sorted(job for group in extra["fractions"].values() for job in group),
+        "Changed follow-up inputs or overlapping tasks",
+    )
+    return extra
+
+
 def samples(session, phase, slot, model):
     require(
         set(session) == {"attempts", "slot", "frequency", "lost", "watcher_errors", "build", "cases"}
         and session["slot"] == slot
         and session["lost"] == 0
+        and type(session["slot"]) is type(session["lost"]) is int
+        and 1 <= slot <= SPEC["sessions"]
         and type(session["attempts"]) is int
         and session["attempts"] > 0
         and type(session["watcher_errors"]) is int
@@ -30,7 +65,10 @@ def samples(session, phase, slot, model):
         "Unexpected activity metadata",
     )
     frequency = session["frequency"]
-    jobs = SPEC[phase]
+    stress = phase == "stress"
+    plan = followup() if stress else SPEC
+    lock = load(FREEZE) if stress else None
+    jobs = plan[phase]
     raw = session["cases"]
     require(
         set(raw) == {j + s for j in jobs for s in ("_ok", "_short")}
@@ -41,7 +79,7 @@ def samples(session, phase, slot, model):
     for group, task in enumerate(jobs):
         count = SPEC["counts"][(slot - 1 + group) % 4]
         delay = SPEC["gap_ms"][(slot - 1 + 3 * group) % 4]
-        seed = SPEC["seed"] + 100 * slot + group + 10000 * (phase == "test")
+        seed = plan["seed"] + 100 * slot + group + 10000 * (phase == "test")
         proofs = []
         for y, suffix in enumerate(("_ok", "_short")):
             job = task + suffix
@@ -65,8 +103,11 @@ def samples(session, phase, slot, model):
                 valid = records == saved == keys
             elif task == "same_size":
                 valid = records == saved and keys == records - count
+            elif stress and task in plan["fractions"]["one_missing_per_document"]:
+                valid = keys == saved == records - count
             else:
-                factor = 2 if task in ("quote", "columns", "sorted", "tabs") else 4
+                half = plan["fractions"]["half"] if stress else ("quote", "columns", "sorted", "tabs")
+                factor = 2 if task in half else 4
                 valid = keys == saved and records - (factor - 1) * count <= keys * factor <= records
             require(valid, "Independent row verification failed")
             events = sample["events"]
@@ -83,20 +124,38 @@ def samples(session, phase, slot, model):
             )
             decisions = list(replay(events, frequency))
             counts = Counter(e[1] for e in events)
+            targets = {e[3] for e in events if e[1] == RENAME}
             require(
-                counts[RENAME] == count
-                and counts[WRITE] >= count
+                counts[RENAME] == count == len(targets) == len({e[2] for e in events if e[1] == RENAME})
+                and targets == {e[2] for e in events if e[1] == WRITE and e[4] > 0}
+                and all(start <= e[0] <= start + end for e in events if e[1] in (WRITE, RENAME))
                 and len(decisions) == len(sample["scores"]),
                 "Incomplete file activity or decisions",
             )
             observed = [counts[CHILD], counts[SET], counts[REMOVE]]
             # Missing ancillary events count as a measurement, not an exclusion.
             windows = []
-            for (index, v), (i, value, alert, when) in zip(decisions, sample["scores"]):
+            previous = 0
+            for (index, v), (i, value, alert, when, *tree) in zip(decisions, sample["scores"]):
                 require(
-                    i == index and type(when) is int and 0 <= events[i][0] - start <= when < 2**53,
+                    type(i) is int
+                    and i == index
+                    and type(when) is int
+                    and previous <= when
+                    and 0 <= events[i][0] - start <= when < 2**53,
                     "Inconsistent activity timing",
                 )
+                previous = when
+                if stress:
+                    require(
+                        len(tree) == 2
+                        and type(tree[0]) in (float, int)
+                        and abs(evaluate(lock["other"]["tree2"], v) - tree[0]) < 1e-12
+                        and tree[1] is (tree[0] >= lock["thresholds"]["tree2"]),
+                        "Tree score changed",
+                    )
+                else:
+                    require(not tree, "Unplanned score")
                 if model is not None:
                     require(
                         type(value) in (float, int)
@@ -106,11 +165,12 @@ def samples(session, phase, slot, model):
                     )
                 else:
                     require(value is None and alert is None, "Training must not use a fitted activity model")
-                windows.append(dict(x=v, alert=alert, when=when))
+                windows.append(dict(x=v, alert=alert, when=when, tree=tree[1] if stress else None))
             legacy = [v for _, _, v in forward([e for e in events if e[1] < CHILD], frequency)]
             result.append(
                 dict(
                     group=group,
+                    stress=stress,
                     session=slot,
                     job=job,
                     y=y,
@@ -127,7 +187,7 @@ def samples(session, phase, slot, model):
 
 
 def corpus(phase, model=None):
-    rows = [json.loads(line) for line in (TRAIN if phase == "train" else TEST).read_bytes().splitlines()]
+    rows = [json.loads(line) for line in PATHS[phase].read_bytes().splitlines()]
     require(
         len(rows) == SPEC["sessions"] and all(r["build"] == rows[0]["build"] for r in rows),
         "Incomplete series or changed build",
