@@ -1,0 +1,1456 @@
+{
+  "logs": 31,
+  "attributed_logs": 30,
+  "instances": 37,
+  "complete_instances": 37,
+  "scored_instances": 16,
+  "windows": 196999,
+  "complete_logs": 30,
+  "alerts": {
+    "previous": 15,
+    "forest": 16,
+    "volume": 16
+  },
+  "records": [
+    {
+      "member": 398,
+      "instances": [
+        {
+          "observed": 12,
+          "all_users": 0,
+          "operations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        },
+        {
+          "observed": 11,
+          "all_users": 0,
+          "operations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        },
+        {
+          "observed": 5896,
+          "all_users": 0,
+          "operations": [
+            8,
+            21,
+            12,
+            0,
+            3
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 100
+    },
+    {
+      "member": 154,
+      "instances": [
+        {
+          "observed": 686,
+          "all_users": 0,
+          "operations": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 17,
+      "instances": [
+        {
+          "observed": 846508,
+          "all_users": 0,
+          "operations": [
+            272,
+            328087,
+            317752,
+            1929,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 1806,
+          "decision_sha256": "acfe9a2c85e29a89f56f9e92cfebada822c42b2d797d846d09ad89e38c78785c",
+          "positives": {
+            "previous": 1806,
+            "forest": 1366,
+            "volume": 1568
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 332,
+      "instances": [
+        {
+          "observed": 296381,
+          "all_users": 0,
+          "operations": [
+            2673,
+            42635,
+            26152,
+            12403,
+            9
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 12399,
+          "decision_sha256": "4fb90f0c4d2e256b55e3b02cf6e26053f7207449ad552b31e80569702d80be3c",
+          "positives": {
+            "previous": 12399,
+            "forest": 531,
+            "volume": 534
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 363,
+      "instances": [
+        {
+          "observed": 5026,
+          "all_users": 0,
+          "operations": [
+            6,
+            555,
+            9,
+            0,
+            2
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        },
+        {
+          "observed": 766864,
+          "all_users": 0,
+          "operations": [
+            1692,
+            89216,
+            185163,
+            24310,
+            1
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 24309,
+          "decision_sha256": "d1e879254204151362ac7a1be4ea08a1b8104334acafdfaca1b137ab800b3543",
+          "positives": {
+            "previous": 24309,
+            "forest": 20921,
+            "volume": 13631
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 399,
+      "instances": [
+        {
+          "observed": 933729,
+          "all_users": 0,
+          "operations": [
+            4214,
+            66777,
+            53615,
+            24396,
+            4
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 110,
+      "instances": [
+        {
+          "observed": 84001,
+          "all_users": 0,
+          "operations": [
+            250,
+            4577,
+            1254,
+            236,
+            236
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 46,
+          "decision_sha256": "ca0ad38ee13fd9bd2d71a541c375f3a0467f7e00e3ad298ff5ae973fcf562da8",
+          "positives": {
+            "previous": 0,
+            "forest": 46,
+            "volume": 46
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 0,
+      "new_files": 33
+    },
+    {
+      "member": 233,
+      "instances": [
+        {
+          "observed": 18268,
+          "all_users": 0,
+          "operations": [
+            0,
+            227,
+            0,
+            0,
+            10
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        },
+        {
+          "observed": 718936,
+          "all_users": 0,
+          "operations": [
+            1348,
+            58501,
+            29524,
+            12506,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 55,
+          "decision_sha256": "94e43189bee517f5615d056ae7df670be55d7f5a6d8cb865899284d2b26c5b37",
+          "positives": {
+            "previous": 55,
+            "forest": 36,
+            "volume": 36
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 244,
+      "instances": [
+        {
+          "observed": 937635,
+          "all_users": 0,
+          "operations": [
+            4214,
+            67449,
+            55024,
+            24394,
+            4
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 348,
+      "instances": [
+        {
+          "observed": 931005,
+          "all_users": 0,
+          "operations": [
+            4052,
+            113690,
+            103203,
+            24192,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 24186,
+          "decision_sha256": "c5ea1ef8a665abd963108a6419b3e6603ece73d1b8d769c6fef968707fe145cc",
+          "positives": {
+            "previous": 24186,
+            "forest": 23294,
+            "volume": 19553
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 39,
+      "instances": [
+        {
+          "observed": 296945,
+          "all_users": 0,
+          "operations": [
+            2671,
+            42564,
+            26147,
+            12403,
+            9
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 11828,
+          "decision_sha256": "4939b062f0d21317cb2e9b37e3c30b85aba494c645657fbfe0ddada4fec88caa",
+          "positives": {
+            "previous": 11828,
+            "forest": 507,
+            "volume": 1186
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 296,
+      "instances": [
+        {
+          "observed": 15197,
+          "all_users": 0,
+          "operations": [
+            2,
+            884,
+            6,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 2
+    },
+    {
+      "member": 277,
+      "instances": [
+        {
+          "observed": 29430,
+          "all_users": 0,
+          "operations": [
+            1031,
+            2484,
+            5916,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        },
+        {
+          "observed": 30917,
+          "all_users": 0,
+          "operations": [
+            16,
+            2371,
+            1502,
+            647,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 644,
+          "decision_sha256": "d0e06ee491b304b9b1869ce892b5a400ec1e6f93c265a9e7006730736f54b9c0",
+          "positives": {
+            "previous": 644,
+            "forest": 611,
+            "volume": 611
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 162,
+      "instances": [
+        {
+          "observed": 933753,
+          "all_users": 0,
+          "operations": [
+            4214,
+            67490,
+            53712,
+            24353,
+            4
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 309,
+      "instances": [
+        {
+          "observed": 6728,
+          "all_users": 0,
+          "operations": [
+            0,
+            36,
+            0,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        },
+        {
+          "observed": 280576,
+          "all_users": 0,
+          "operations": [
+            1352,
+            42824,
+            26373,
+            12508,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 11759,
+          "decision_sha256": "73fab700b77eb307a3d03cc12e42fdadaca5f848e4b3618b5a9c20c5840d6c88",
+          "positives": {
+            "previous": 11759,
+            "forest": 3420,
+            "volume": 5776
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 40,
+      "instances": [
+        {
+          "observed": 23203,
+          "all_users": 0,
+          "operations": [
+            984,
+            1351,
+            1271,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        },
+        {
+          "observed": 29691,
+          "all_users": 0,
+          "operations": [
+            16,
+            2402,
+            1497,
+            647,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 644,
+          "decision_sha256": "6f9d17fcdefd8c73a1a53daa59adc6c54a0d9fc159b3fff7e50c2c7eee60899f",
+          "positives": {
+            "previous": 644,
+            "forest": 638,
+            "volume": 639
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 24,
+      "instances": [
+        {
+          "observed": 12867,
+          "all_users": 0,
+          "operations": [
+            2,
+            729,
+            4,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 0,
+      "new_files": 1
+    },
+    {
+      "member": 247,
+      "instances": [],
+      "alerts": {
+        "previous": null,
+        "forest": null,
+        "volume": null
+      },
+      "status": "unattributed",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 324,
+      "instances": [
+        {
+          "observed": 932984,
+          "all_users": 0,
+          "operations": [
+            4214,
+            66694,
+            53598,
+            24358,
+            4
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 113,
+      "instances": [
+        {
+          "observed": 12866,
+          "all_users": 0,
+          "operations": [
+            2,
+            734,
+            3,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 0,
+      "new_files": 1
+    },
+    {
+      "member": 228,
+      "instances": [
+        {
+          "observed": 974155,
+          "all_users": 0,
+          "operations": [
+            4314,
+            117098,
+            107702,
+            25257,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 25248,
+          "decision_sha256": "b7239d6062422d9f3f767acf7a888965370858cf5e5bc0a8f54d4323796dfa20",
+          "positives": {
+            "previous": 24256,
+            "forest": 24304,
+            "volume": 20531
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 21,
+      "instances": [
+        {
+          "observed": 934987,
+          "all_users": 0,
+          "operations": [
+            4214,
+            67080,
+            54842,
+            24361,
+            4
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 4,
+      "instances": [
+        {
+          "observed": 1181055,
+          "all_users": 0,
+          "operations": [
+            118,
+            571321,
+            570578,
+            0,
+            114
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 0,
+      "new_files": 1
+    },
+    {
+      "member": 300,
+      "instances": [
+        {
+          "observed": 873197,
+          "all_users": 0,
+          "operations": [
+            4051,
+            107074,
+            103138,
+            24212,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 24209,
+          "decision_sha256": "a8722b29e1f1fc5c6be8dca50bbda2494f2ad73aaef474d4eb84d96976512499",
+          "positives": {
+            "previous": 24209,
+            "forest": 23447,
+            "volume": 19981
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 137,
+      "instances": [
+        {
+          "observed": 12866,
+          "all_users": 0,
+          "operations": [
+            2,
+            733,
+            4,
+            0,
+            0
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 0,
+      "new_files": 1
+    },
+    {
+      "member": 134,
+      "instances": [
+        {
+          "observed": 142175,
+          "all_users": 0,
+          "operations": [
+            7,
+            2571,
+            25418,
+            0,
+            1
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 0,
+      "new_files": 2
+    },
+    {
+      "member": 130,
+      "instances": [
+        {
+          "observed": 239800,
+          "all_users": 0,
+          "operations": [
+            716,
+            22954,
+            31623,
+            12820,
+            9
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 2044,
+          "decision_sha256": "d7cbb78906abcb2e50ea855003a708b0eb628274accb5c4bae565654414859cf",
+          "positives": {
+            "previous": 2044,
+            "forest": 1945,
+            "volume": 1951
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 2
+    },
+    {
+      "member": 271,
+      "instances": [
+        {
+          "observed": 364804,
+          "all_users": 0,
+          "operations": [
+            2671,
+            74148,
+            57653,
+            12403,
+            9
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 12391,
+          "decision_sha256": "87a46992cdce6d0e9021728027d49cd829a5e0b9af8e52a1cd6d3bad70af4771",
+          "positives": {
+            "previous": 12391,
+            "forest": 802,
+            "volume": 876
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 97,
+      "instances": [
+        {
+          "observed": 873479,
+          "all_users": 0,
+          "operations": [
+            4051,
+            107356,
+            103392,
+            24204,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 24201,
+          "decision_sha256": "1320e2ab7b39bcb65ff14b6652591fc316b0ea5e989e1c5b6b9d6b6a93929422",
+          "positives": {
+            "previous": 24201,
+            "forest": 23416,
+            "volume": 19923
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 1
+    },
+    {
+      "member": 43,
+      "instances": [
+        {
+          "observed": 3554897,
+          "all_users": 0,
+          "operations": [
+            3459,
+            1591604,
+            1598751,
+            21539,
+            0
+          ],
+          "status": "scored",
+          "missing": [],
+          "windows": 21230,
+          "decision_sha256": "5afe40bae825c8d82e6741d801bf9a094a05ff820428ad413797f4e58680881a",
+          "positives": {
+            "previous": 21230,
+            "forest": 2749,
+            "volume": 85
+          }
+        }
+      ],
+      "alerts": {
+        "previous": true,
+        "forest": true,
+        "volume": true
+      },
+      "status": "scored",
+      "density_change": 1,
+      "new_files": 2
+    },
+    {
+      "member": 346,
+      "instances": [
+        {
+          "observed": 935907,
+          "all_users": 0,
+          "operations": [
+            4214,
+            66932,
+            54543,
+            24362,
+            4
+          ],
+          "status": "no_gate",
+          "missing": [],
+          "windows": 0,
+          "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "positives": {
+            "previous": 0,
+            "forest": 0,
+            "volume": 0
+          }
+        }
+      ],
+      "alerts": {
+        "previous": false,
+        "forest": false,
+        "volume": false
+      },
+      "status": "no_gate",
+      "density_change": 1,
+      "new_files": 1
+    }
+  ],
+  "readable_logs": 31,
+  "overall": {
+    "logs": 31,
+    "evaluable": 30,
+    "scored": 16,
+    "no_gate": 14,
+    "unattributed": 1,
+    "incomplete": 0,
+    "unknown": 1,
+    "alerts": {
+      "previous": 15,
+      "forest": 16,
+      "volume": 16
+    },
+    "negatives": {
+      "previous": 15,
+      "forest": 14,
+      "volume": 14
+    },
+    "possible_alerts": {
+      "previous": [
+        15,
+        16
+      ],
+      "forest": [
+        16,
+        17
+      ],
+      "volume": [
+        16,
+        17
+      ]
+    }
+  },
+  "paired": {
+    "previous_vs_forest": {
+      "both": 15,
+      "first_only": 0,
+      "second_only": 1,
+      "neither": 14
+    },
+    "previous_vs_volume": {
+      "both": 15,
+      "first_only": 0,
+      "second_only": 1,
+      "neither": 14
+    },
+    "forest_vs_volume": {
+      "both": 16,
+      "first_only": 0,
+      "second_only": 0,
+      "neither": 14
+    }
+  },
+  "groups": {
+    "one_file": {
+      "logs": 25,
+      "evaluable": 24,
+      "scored": 13,
+      "no_gate": 11,
+      "unattributed": 1,
+      "incomplete": 0,
+      "unknown": 1,
+      "alerts": {
+        "previous": 13,
+        "forest": 13,
+        "volume": 13
+      },
+      "negatives": {
+        "previous": 11,
+        "forest": 11,
+        "volume": 11
+      },
+      "possible_alerts": {
+        "previous": [
+          13,
+          14
+        ],
+        "forest": [
+          13,
+          14
+        ],
+        "volume": [
+          13,
+          14
+        ]
+      }
+    },
+    "multiple_files": {
+      "logs": 6,
+      "evaluable": 6,
+      "scored": 3,
+      "no_gate": 3,
+      "unattributed": 0,
+      "incomplete": 0,
+      "unknown": 0,
+      "alerts": {
+        "previous": 2,
+        "forest": 3,
+        "volume": 3
+      },
+      "negatives": {
+        "previous": 4,
+        "forest": 3,
+        "volume": 3
+      },
+      "possible_alerts": {
+        "previous": [
+          2,
+          2
+        ],
+        "forest": [
+          3,
+          3
+        ],
+        "volume": [
+          3,
+          3
+        ]
+      }
+    },
+    "density_changed": {
+      "logs": 25,
+      "evaluable": 24,
+      "scored": 15,
+      "no_gate": 9,
+      "unattributed": 1,
+      "incomplete": 0,
+      "unknown": 1,
+      "alerts": {
+        "previous": 15,
+        "forest": 15,
+        "volume": 15
+      },
+      "negatives": {
+        "previous": 9,
+        "forest": 9,
+        "volume": 9
+      },
+      "possible_alerts": {
+        "previous": [
+          15,
+          16
+        ],
+        "forest": [
+          15,
+          16
+        ],
+        "volume": [
+          15,
+          16
+        ]
+      }
+    },
+    "density_unchanged": {
+      "logs": 6,
+      "evaluable": 6,
+      "scored": 1,
+      "no_gate": 5,
+      "unattributed": 0,
+      "incomplete": 0,
+      "unknown": 0,
+      "alerts": {
+        "previous": 0,
+        "forest": 1,
+        "volume": 1
+      },
+      "negatives": {
+        "previous": 6,
+        "forest": 5,
+        "volume": 5
+      },
+      "possible_alerts": {
+        "previous": [
+          0,
+          0
+        ],
+        "forest": [
+          1,
+          1
+        ],
+        "volume": [
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "checksums": {
+    "reprod_extension.json": "6c9ac6babcd96c905052d4c2811b95b330515e9b72eb1b3d51b2686b8dc3d739",
+    "reprod_capture.json": "7a7fe3cd8deeb15787e41d561f2244da78cde8fa75a1fe403b93caaf095f60e3",
+    "reprod_extension_logs.json": "97810df9e50d8ac210e46abd934044749c174c2ea28f787769c29df208700fe6",
+    "reprod_sentinels.json": "e06d600141159b799d1f9ea94ec7a2f10a3bdb827eb40aedb12c9b89ef7e2eb1",
+    "reprod_sentinels.csv": "d1467ac604ac276b5577ea49a8256443daf8c9cbfc0ed09f558135ecca5597d3",
+    "reprod_extension_vectors.jsonl.gz": "eb4e17b4da146e035a0cf3261ac14ede4f39a668838f5906a78a96081721a8db"
+  },
+  "coverage": {
+    "checkpoint": {
+      "logs": 23,
+      "evaluable": 22,
+      "scored": 11,
+      "no_gate": 11,
+      "unattributed": 1,
+      "incomplete": 0,
+      "unknown": 1,
+      "alerts": {
+        "previous": 10,
+        "forest": 11,
+        "volume": 11
+      },
+      "negatives": {
+        "previous": 12,
+        "forest": 11,
+        "volume": 11
+      },
+      "possible_alerts": {
+        "previous": [
+          10,
+          11
+        ],
+        "forest": [
+          11,
+          12
+        ],
+        "volume": [
+          11,
+          12
+        ]
+      }
+    },
+    "additional": {
+      "logs": 8,
+      "evaluable": 8,
+      "scored": 5,
+      "no_gate": 3,
+      "unattributed": 0,
+      "incomplete": 0,
+      "unknown": 0,
+      "alerts": {
+        "previous": 5,
+        "forest": 5,
+        "volume": 5
+      },
+      "negatives": {
+        "previous": 3,
+        "forest": 3,
+        "volume": 3
+      },
+      "possible_alerts": {
+        "previous": [
+          5,
+          5
+        ],
+        "forest": [
+          5,
+          5
+        ],
+        "volume": [
+          5,
+          5
+        ]
+      }
+    },
+    "selected": {
+      "logs": 89,
+      "evaluable": 30,
+      "scored": 16,
+      "no_gate": 14,
+      "unattributed": 1,
+      "incomplete": 0,
+      "unknown": 59,
+      "alerts": {
+        "previous": 15,
+        "forest": 16,
+        "volume": 16
+      },
+      "negatives": {
+        "previous": 15,
+        "forest": 14,
+        "volume": 14
+      },
+      "possible_alerts": {
+        "previous": [
+          15,
+          74
+        ],
+        "forest": [
+          16,
+          75
+        ],
+        "volume": [
+          16,
+          75
+        ]
+      }
+    },
+    "unavailable": 58
+  }
+}

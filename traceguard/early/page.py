@@ -10,6 +10,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from .public import PROJECT, RESULT, PLAN, check
 from ..api_validation import RESULTS as API_RESULTS
 from ..reprod import RESULTS as REPROD_RESULTS
+from .. import reprod_extension
+from ..context import benign, exports
 from ..context.evidence import corpus, tasks
 from ..context.features import TEST, FREEZE, PLAN_DATA, RESULTS, TABLE
 from ..native_suite import load
@@ -23,6 +25,7 @@ OFFLINE_FILES = (
     PAGE,
     CSV,
     TABLE,
+    reprod_extension.TABLE,
     PAGE.with_name("TraceGuard_results.html"),
     PAGE.with_name("TraceGuard_demo.html"),
 )
@@ -40,9 +43,18 @@ GUIDE = """TraceGuard · Демонстрация без подключения 
 сохранились только в одном задании. В таблице context_sessions.csv
 есть решения по каждому из 216 запусков этой отдельной серии.
 
-В разделе «REPROD» переключите единицу подсчёта с журнала на окно.
-В шести журналах есть 15 813 окон для каждой модели. Журнал 394
-не дал ни одного окна и остался в числе проверок без сигнала.
+В разделе «Экспорт» показаны результаты ещё 96 запусков, не входивших в обучение.
+Выберите создание таблицы из памяти, затем сортировку строк.
+В обоих случаях десять признаков совпали при разных результатах.
+
+В разделе «REPROD» собраны результаты для 31 журнала из 89 выбранных.
+Остальные 58 не удалось получить. Они исключены из подсчёта сигналов.
+Меняйте группу и выбирайте отдельный журнал. В таблице
+reprod_extension.csv есть строка на каждый из 89 журналов.
+Статус unavailable означает, что записи нет. Решения оставлены пустыми.
+Отдельно можно открыть пилотную серию и перейти от журналов к окнам.
+В шести пилотных журналах есть 15 813 окон для каждой модели.
+Журнал 394 остался в числе проверок без сигнала.
 Расчёт выполнен по записям запусков вымогателей.
 Источник — A. Gehani и соавторы, REPROD, 2023, CC BY 4.0.
 https://doi.org/10.5281/zenodo.8123115
@@ -91,8 +103,38 @@ def context_traces():
     )
 
 
+def follow_up():
+    """Keep enough identifiers for an audit, without raw paths or model input sequences."""
+    data = load(reprod_extension.RESULTS)
+    extra = load(reprod_extension.EXTRA_RESULTS)
+    coverage = data["coverage"]
+    groups = dict(
+        overall=data["overall"],
+        checkpoint=coverage["checkpoint"],
+        additional=coverage["additional"],
+        **data["groups"],
+    )
+    rows = []
+    require(len(data["records"]) == len(extra["records"]) == 31, "Missing follow-up records")
+    for r, s in zip(data["records"], extra["records"]):
+        require(r["member"] == s["member"] and r["status"] == s["status"], "Different follow-up record")
+        rows.append(
+            dict(
+                member=r["member"],
+                status=r["status"],
+                files=r["new_files"],
+                density=r["density_change"],
+                processes=len(r["instances"]),
+                windows=sum(p["windows"] for p in r["instances"]),
+                alerts={**r["alerts"], **s["alerts"]},
+            )
+        )
+    return dict(groups=groups, records=rows, paired=data["paired"], transfer=extra["overall"])
+
+
 def render():
     data = load(RESULT)
+    reports = load(exports.RESULTS)
     payload = dict(
         summary=data["summary"],
         sessions=data["sessions"],
@@ -100,6 +142,9 @@ def render():
         plan=load(PLAN),
         context=context_traces(),
         real=load(REPROD_RESULTS),
+        follow=follow_up(),
+        benign=load(benign.RESULTS)["overall"],
+        exports={k: reports[k] for k in ("overall", "tasks", "post_hoc")},
         api=load(API_RESULTS)["summary"],
     )
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace(

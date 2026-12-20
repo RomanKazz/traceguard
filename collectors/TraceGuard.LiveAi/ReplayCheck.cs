@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Security.Cryptography;
+using System.IO.Compression;
 
 // Portable consistency check for CI. Does not start an ETW session, modify
 // files, contact the guest, load joblib or open handles to other processes.
@@ -43,7 +44,8 @@ static class ReplayCheck {
         CheckContext(directory, "context", "context_test.jsonl", "context_results.json");
         CheckContext(directory, "context", "benign_transfer_events.jsonl", "benign_transfer_results.json");
         CheckContext(directory, "export", "export_events.jsonl", "export_results.json");
-        CheckRecordedInputs(directory, forest);
+        CheckRecordedInputs(directory, forest, extended: false);
+        CheckRecordedInputs(directory, forest, extended: true);
     }
 
     static void CheckContext(string directory, string modelName, string data, string resultFile) {
@@ -93,16 +95,25 @@ static class ReplayCheck {
     }
 
     // REPROD is a separate, offline translation of Process Monitor records.
-    // This checks the same two decision functions, without opening any PML.
-    static void CheckRecordedInputs(string directory, StreamingForest baseline) {
+    // Recompute the decision sequences with no original logs or network access.
+    static void CheckRecordedInputs(string directory, StreamingForest baseline, bool extended) {
         string Input(string name) => Path.Combine(directory, name);
+        string prefix = extended ? "reprod_extension" : "reprod";
         var context = new StreamingForest(Input("context_forest.json"), context: true);
-        using var summary = JsonDocument.Parse(File.ReadAllBytes(Input("reprod_results.json")));
+        using var summary = JsonDocument.Parse(File.ReadAllBytes(Input(prefix + "_results.json")));
         var expected = summary.RootElement.GetProperty("records");
+        using var follow = extended ? JsonDocument.Parse(File.ReadAllBytes(Input("reprod_transfer_results.json"))) : null;
+        using var calibration = JsonDocument.Parse(File.ReadAllBytes(Input("export_freeze.json")));
+        var candidate = new StreamingForest(Input("export_forest.json"), context: true);
+        double cutoff = calibration.RootElement.GetProperty("thresholds").GetProperty("volume").GetDouble();
+        using var source = File.OpenRead(Input(prefix + "_vectors.jsonl" + (extended ? ".gz" : "")));
+        using var unzip = extended ? new GZipStream(source, CompressionMode.Decompress) : null;
+        using var lines = new StreamReader((Stream?)unzip ?? source);
         int logs = 0, windows = 0;
-        foreach (var line in File.ReadLines(Input("reprod_vectors.jsonl"))) {
+        while (lines.ReadLine() is string line) {
             using var log = JsonDocument.Parse(line);
             var record = expected[logs++];
+            using var extra = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             if (log.RootElement.GetProperty("member").GetInt32() != record.GetProperty("member").GetInt32())
                 throw new InvalidDataException("Unexpected recording");
             int instances = 0;
@@ -117,18 +128,25 @@ static class ReplayCheck {
                 }
                 int oldAlerts = 0, newAlerts = 0;
                 var sequence = new byte[rows.GetArrayLength()];
+                var additions = new byte[sequence.Length];
                 int position = 0;
                 foreach (var row in rows.EnumerateArray()) {
                     var x = row[1].Deserialize<double[]>()!;
                     var v = row[2].Deserialize<double[]>()!;
                     bool oldAlert = baseline.Score(x) >= baseline.Threshold;
                     bool newAlert = context.Score(v) >= context.Threshold;
+                    if (extended) {
+                        double volume = v[2] >= .5 ? 0 : v[3] < .5 ? 1 : v[9];
+                        additions[position] = (byte)((candidate.Score(v) >= candidate.Threshold ? 1 : 0) +
+                                                     (volume >= cutoff ? 2 : 0));
+                    }
                     sequence[position++] = (byte)((oldAlert ? 1 : 0) + (newAlert ? 2 : 0));
                     if (oldAlert) oldAlerts++;
                     if (newAlert) newAlerts++;
                     windows++;
                 }
                 var positives = totals.GetProperty("positives");
+                if (extended) extra.AppendData(additions);
                 var fingerprint = Convert.ToHexString(SHA256.HashData(sequence)).ToLowerInvariant();
                 if (fingerprint != totals.GetProperty("decision_sha256").GetString() ||
                     oldAlerts != positives.GetProperty("previous").GetInt32() ||
@@ -137,9 +155,17 @@ static class ReplayCheck {
             }
             if (instances != record.GetProperty("instances").GetArrayLength())
                 throw new InvalidDataException("Missing process");
+            if (follow is not null) {
+                var reference = follow.RootElement.GetProperty("records")[logs-1];
+                if (reference.GetProperty("member").GetInt32() != record.GetProperty("member").GetInt32() ||
+                    reference.GetProperty("decision_sha256").GetString() !=
+                        Convert.ToHexString(extra.GetHashAndReset()).ToLowerInvariant())
+                    throw new InvalidDataException("Follow-up decisions differ");
+            }
         }
-        if (logs != expected.GetArrayLength() || windows != summary.RootElement.GetProperty("windows").GetInt32())
+        if (logs != expected.GetArrayLength() || windows != summary.RootElement.GetProperty("windows").GetInt32() ||
+            (follow is not null && logs != follow.RootElement.GetProperty("records").GetArrayLength()))
             throw new InvalidDataException("Incomplete external replay");
-        Console.WriteLine(JsonSerializer.Serialize(new { logs, windows }));
+        Console.WriteLine(JsonSerializer.Serialize(new { prefix, logs, windows }));
     }
 }

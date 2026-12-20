@@ -1,0 +1,523 @@
+{
+  "overall": {
+    "logs": 31,
+    "evaluable": 30,
+    "scored": 16,
+    "no_gate": 14,
+    "unattributed": 1,
+    "incomplete": 0,
+    "unknown": 1,
+    "alerts": {
+      "forest": 16,
+      "candidate": 15,
+      "volume": 16,
+      "volume_refit": 11
+    },
+    "negatives": {
+      "forest": 14,
+      "candidate": 15,
+      "volume": 14,
+      "volume_refit": 19
+    },
+    "possible_alerts": {
+      "forest": [
+        16,
+        17
+      ],
+      "candidate": [
+        15,
+        16
+      ],
+      "volume": [
+        16,
+        17
+      ],
+      "volume_refit": [
+        11,
+        12
+      ]
+    }
+  },
+  "paired": {
+    "forest_vs_candidate": {
+      "both": 15,
+      "first_only": 1,
+      "second_only": 0,
+      "neither": 14
+    },
+    "volume_vs_volume_refit": {
+      "both": 11,
+      "first_only": 5,
+      "second_only": 0,
+      "neither": 14
+    }
+  },
+  "records": [
+    {
+      "member": 398,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 154,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 17,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "2715136727d1d07b798fd795cc44b26b64143b12c31f46b0fe7cb053df2e7b61"
+    },
+    {
+      "member": 332,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "cbe88def4d445a41c85c349235b0912d6e2072094fef658c6149b471f0f492f2"
+    },
+    {
+      "member": 363,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": false
+      },
+      "decision_sha256": "394c45bc2d806dae136c38a295925299772a222386af2c3e718b2b01cb4dde08"
+    },
+    {
+      "member": 399,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 110,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": false,
+        "volume_refit": true
+      },
+      "decision_sha256": "ca0ad38ee13fd9bd2d71a541c375f3a0467f7e00e3ad298ff5ae973fcf562da8"
+    },
+    {
+      "member": 233,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "ceaa172b7477f95cef4fc19f59a8e708ae9ffbdc49fbae20e2f19b40205e91dc"
+    },
+    {
+      "member": 244,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 348,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "d40d81c917b88b2823d0b52eaa3a2dd0bee93a120811bf02781a87da209e7f99"
+    },
+    {
+      "member": 39,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "ab8176be0f0a0831298fe87dd1653764538fd56274dfbe2ccc570b6e3336624f"
+    },
+    {
+      "member": 296,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 277,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": false
+      },
+      "decision_sha256": "93ea361d269fd6586a196ac943882f6f445d98e0f5d6d735a259095d7e81812b"
+    },
+    {
+      "member": 162,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 309,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "33eeebe4306672a51b16c3943c2d4de3ec7b5ab54d10fc822773c52ab850ac10"
+    },
+    {
+      "member": 40,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": false
+      },
+      "decision_sha256": "0d05f2892c9d6a138690d095522630feb619631e3555a46b1cc27ca6675d60ed"
+    },
+    {
+      "member": 24,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 247,
+      "status": "unattributed",
+      "alerts": {
+        "forest": null,
+        "volume": null,
+        "candidate": null,
+        "volume_refit": null
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 324,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 113,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 228,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "29059aced8ca81012bc78a56918225af7b23baf79d00f1bfed353d9413dc8e4c"
+    },
+    {
+      "member": 21,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 4,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 300,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": false
+      },
+      "decision_sha256": "9a9eece5831ee6090b83c97c19d71f0b282aaaf72efe60079a541c341f524c91"
+    },
+    {
+      "member": 137,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 134,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "member": 130,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "11f1478869568abae2f61ecb15f6c8b2d126ea7914063fb3948ce55cb8f225fc"
+    },
+    {
+      "member": 271,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "a9ba7000ee042b02e457c2e4598d043d8e417ba0f40d64bff48adc1e68e4799b"
+    },
+    {
+      "member": 97,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": false
+      },
+      "decision_sha256": "e279f120fe484ad2b104a56e413c4c7d673f31ef80776aab0cd9fe48ad668182"
+    },
+    {
+      "member": 43,
+      "status": "scored",
+      "alerts": {
+        "forest": true,
+        "volume": true,
+        "candidate": true,
+        "volume_refit": true
+      },
+      "decision_sha256": "2690b8968f520f2ade80ddd54d451a8f9a9e4e4061e1c6ca1f03fd7791cdeaa4"
+    },
+    {
+      "member": 346,
+      "status": "no_gate",
+      "alerts": {
+        "forest": false,
+        "volume": false,
+        "candidate": false,
+        "volume_refit": false
+      },
+      "decision_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "coverage": {
+    "checkpoint": {
+      "logs": 23,
+      "evaluable": 22,
+      "scored": 11,
+      "no_gate": 11,
+      "unattributed": 1,
+      "incomplete": 0,
+      "unknown": 1,
+      "alerts": {
+        "forest": 11,
+        "candidate": 10,
+        "volume": 11,
+        "volume_refit": 8
+      },
+      "negatives": {
+        "forest": 11,
+        "candidate": 12,
+        "volume": 11,
+        "volume_refit": 14
+      },
+      "possible_alerts": {
+        "forest": [
+          11,
+          12
+        ],
+        "candidate": [
+          10,
+          11
+        ],
+        "volume": [
+          11,
+          12
+        ],
+        "volume_refit": [
+          8,
+          9
+        ]
+      }
+    },
+    "additional": {
+      "logs": 8,
+      "evaluable": 8,
+      "scored": 5,
+      "no_gate": 3,
+      "unattributed": 0,
+      "incomplete": 0,
+      "unknown": 0,
+      "alerts": {
+        "forest": 5,
+        "candidate": 5,
+        "volume": 5,
+        "volume_refit": 3
+      },
+      "negatives": {
+        "forest": 3,
+        "candidate": 3,
+        "volume": 3,
+        "volume_refit": 5
+      },
+      "possible_alerts": {
+        "forest": [
+          5,
+          5
+        ],
+        "candidate": [
+          5,
+          5
+        ],
+        "volume": [
+          5,
+          5
+        ],
+        "volume_refit": [
+          3,
+          3
+        ]
+      }
+    },
+    "selected": {
+      "logs": 89,
+      "evaluable": 30,
+      "scored": 16,
+      "no_gate": 14,
+      "unattributed": 1,
+      "incomplete": 0,
+      "unknown": 59,
+      "alerts": {
+        "forest": 16,
+        "candidate": 15,
+        "volume": 16,
+        "volume_refit": 11
+      },
+      "negatives": {
+        "forest": 14,
+        "candidate": 15,
+        "volume": 14,
+        "volume_refit": 19
+      },
+      "possible_alerts": {
+        "forest": [
+          16,
+          75
+        ],
+        "candidate": [
+          15,
+          74
+        ],
+        "volume": [
+          16,
+          75
+        ],
+        "volume_refit": [
+          11,
+          70
+        ]
+      }
+    },
+    "unavailable": 58
+  },
+  "checksums": {
+    "reprod_transfer.json": "aa3aaa6beb185b0e226346be4e78ff50600d163b84c2757187faf52f028c7af4",
+    "reprod_extension_results.json": "1e9269ce0f176cf16624127210d88f89f9785cf36003f20b420c482e6f435340",
+    "reprod_extension_vectors.jsonl.gz": "eb4e17b4da146e035a0cf3261ac14ede4f39a668838f5906a78a96081721a8db"
+  }
+}

@@ -69,18 +69,41 @@ footer a{color:var(--green)}
 .slider input:focus-visible{outline:3px solid #e99745;outline-offset:3px}
 #context select,#api select{max-width:min(100%,85vw)}
 #api-table td:last-child{background-image:linear-gradient(to right,#08786518 var(--rate),transparent var(--rate))}
-#reprod .row{justify-content:flex-start}
-#reprod table{min-width:0}
+#reprod .row,#exports .row{justify-content:flex-start}
+#reprod table,#exports table{min-width:0}
+#exports th,#exports td{padding:10px 12px}
+#exports th:first-child{width:37%}
+#exports td:nth-child(2),#exports td:nth-child(3){width:24%}
+.scorebar{display:grid;grid-template-columns:minmax(0,1fr) 68px;align-items:center;gap:8px}
+.scorebar i{background:linear-gradient(to right,var(--fill) var(--percentage),var(--pale) var(--percentage));height:13px}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;gap:18px}
+.readout div{border-top:2px solid var(--teal);padding:13px 0 0}
+.readout strong{font-size:clamp(23px,3vw,34px);line-height:1.15;display:block;margin-bottom:5px}
+.readout span{display:block;color:var(--muted);font-size:15px}
+#reprod h3{margin:26px 0 12px}
+#reprod details .row{margin-top:15px}
+#real-witness{padding:14px 18px;background:var(--pale);color:var(--ink);border-radius:6px;max-width:none}
+#reprod select,#exports select{max-width:min(100%,85vw)}
 #reprod .short{display:none}
+@media(max-width:850px){
+ #exports td:nth-child(2),#exports td:nth-child(3){width:auto}
+ .scorebar{display:flex;flex-direction:column-reverse;align-items:stretch;gap:4px}
+ .scorebar i{height:6px}
+}
 @media(max-width:600px){
  #reprod th,#reprod td{padding:10px 3px;font-size:clamp(13px,3.55vw,15px)}
  #reprod .short{display:inline}
  #reprod .full{display:none}
+ .readout{grid-template-columns:1fr;gap:12px}
+ .readout div{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:10px}
+ .readout strong{min-width:94px;font-size:22px;margin:0}
+ #exports th,#exports td{padding:9px 3px;font-size:clamp(12.5px,3.5vw,15px)}
+ #exports th:first-child{width:34%}
 }
 @media(max-width:735px){.paircards{grid-template-columns:1fr;gap:12px}.paircards article{padding:15px}.slider{display:block}.slider input{width:100%;margin-top:6px}.row label{min-width:0;max-width:100%}.paircards .topline{font-size:15px}.paircards h4{font-size:17px}.paircards dl{font-size:14px}.paircards strong{font-size:19px}}
 @media print{body{font-size:13px}header,.choice,select,footer{display:none}section{break-inside:avoid;padding:18px 0}h1{font-size:30px}h2{font-size:23px}*{print-color-adjust:exact}}
 </style>
-<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Новые сценарии</a><a href="#reprod">REPROD</a><a href="#api">Windows API</a></nav></div></header>
+<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Новые сценарии</a><a href="#exports">Экспорт</a><a href="#reprod">REPROD</a><a href="#api">Windows API</a></nav></div></header>
 <main class="wrap">
 <section id="files">
 <p class="kicker" id="kicker"></p>
@@ -139,17 +162,50 @@ footer a{color:var(--green)}
 <p>Для одинаковых входов детерминированная модель выдаёт одинаковое решение. Отсутствие сигнала в такой ситуации не гарантирует сохранность содержимого. Выберите последнюю пару в списке выше, чтобы увидеть пример.</p>
 </details>
 </section>
+<section id="exports">
+<p class="kicker">Проверка на новых заданиях · 8 сеансов Windows</p>
+<h2>Что изменилось после дообучения</h2>
+<p id="controls-summary"></p>
+<p>Один процесс сохранял все строки, другой пропускал или дублировал записи. Я перечитал готовые файлы и сверил строки с оригиналами. Зелёная полоса показывает найденные потери, оранжевая — ложные тревоги.</p>
+<div class="row"><label for="export-type">Операция</label><select id="export-type"><option value="all">Все шесть операций</option></select></div>
+<div class="table" role="region" aria-label="Сравнение методов на полных и неполных отчётах"><table>
+<thead><tr><th>Метод</th><th>Потери найдены</th><th>Ложные тревоги</th><th>Сбал. точность</th></tr></thead>
+<tbody id="export-scores"></tbody></table></div>
+<p class="takeaway" id="export-result" aria-live="polite"></p>
+<details><summary>Чего нельзя узнать по десяти признакам</summary>
+<p id="export-bound"></p>
+<p>Для замены модели требовалось сократить ложные тревоги без дополнительных пропусков. Дообученный лес это условие не выполнил. Восемь повторений каждой операции проводились в одной виртуальной машине. Неполные отчёты моделируют утрату строк.</p></details>
+</section>
 <section id="reprod">
 <p class="kicker">Внешняя проверка · журналы Process Monitor из REPROD</p>
 <h2>Сигналы на записях запусков вымогателей</h2>
-<p>Исследователи записали действия программ в Windows. Для проверки заранее выбраны шесть журналов. Оба леса и правило получили одни и те же события. Их пороги остались такими же, как в опыте на учебном стенде.</p>
+<p>После пилота из шести журналов я выбрал ещё 89 записей. Получил и обработал первые 31 по заданному порядку. Загрузка остальных 58 прервалась. Модели и пороги зафиксированы заранее. Для сигнала по журналу достаточно одного срабатывания у любого экземпляра исходного процесса.</p>
+<div class="row"><label for="cohort">Группа</label><select id="cohort">
+<option value="overall">Вся серия (31 журнал)</option>
+<option value="checkpoint">Первые 23 по плану</option>
+<option value="additional">Следующие 8 журналов</option>
+<option value="one_file">Один новый файл</option>
+<option value="multiple_files">Несколько новых файлов</option>
+<option value="density_changed">Плотность изменилась</option>
+<option value="density_unchanged">Плотность без изменений</option>
+</select></div>
+<p id="cohort-label" class="small"></p>
+<div class="readout" id="cohort-methods" aria-label="Число журналов с сигналом"></div>
+<p id="cohort-result" class="takeaway" aria-live="polite"></p>
+<div class="row"><label for="log-number">Журнал из этой группы</label><select id="log-number"></select></div>
+<p id="real-witness" aria-live="polite"></p>
+<p class="small">Группы получены из сводной таблицы авторов. Плотность характеризует распределение байтов контрольных файлов. Её изменение само по себе не доказывает шифрование. Журнал без подходящих окон остаётся в числе проверок без сигнала.</p>
+<details><summary>Дополнительная проверка после дообучения</summary>
+<p id="follow-up"></p>
+<p>Оба варианта обучены только на данных Windows со стенда. Состав журналов в этой проверке не менялся. Выводы об общей точности и ложных тревогах требуют обычных программ из сопоставимой среды.</p></details>
+<details id="pilot"><summary>Пилотная серия из шести журналов</summary>
+<p>Первые шесть журналов выбраны до расчёта решений. В новую серию они не входят. Один журнал может содержать тысячи перекрывающихся окон.</p>
 <div class="row"><label for="real-view">Что показать</label><select id="real-view"><option value="log">Сигнал в журнале</option><option value="window">Число окон с сигналом</option></select></div>
 <div class="table" tabindex="0" role="region" aria-label="Решения по шести журналам"><table><thead><tr><th><span class="full">Журнал</span><span class="short">№</span></th><th><span class="full">Всего окон</span><span class="short">Окна</span></th><th><span class="full">Исходный лес</span><span class="short">Первый<br>лес</span></th><th>Новый<span class="short"><br></span> лес</th><th>Правило<span class="full"> по объёму</span></th></tr></thead><tbody id="real-logs"></tbody></table></div>
 <p class="takeaway" id="real-result" aria-live="polite"></p>
 <p>В журнале 180 новый лес и правило заметили активность, которую пропустил исходный лес. В журнале 394 у трёх экземпляров наблюдаемого процесса не было успешных переименований. Без них оценка не начинается.</p>
-<details><summary>Как интерпретировать результат</summary>
-<p>Журнал засчитывается один раз, даже если в нём тысячи положительных решений. Журнал без окон тоже учитывается. Шесть записей подобраны по активности и размеру файла. Легитимной контрольной группы из того же источника нет. По этой серии нельзя судить об общей точности, задержке остановки или числе сохранённых файлов.</p>
-<p class="small">Таблица рассчитана по данным A. Gehani и соавторов, <a href="https://doi.org/10.5281/zenodo.8123115">REPROD</a>, 2023, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/RomanKazz/traceguard/blob/main/docs/reprod.md">Методика и команды проверки</a>.</p></details>
+</details>
+<p class="small">Расчёты выполнены по данным A. Gehani и соавторов, <a href="https://doi.org/10.5281/zenodo.8123115">REPROD</a>, 2023, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/RomanKazz/traceguard/blob/main/docs/reprod.md">Методика и команды проверки</a>.</p>
 </section>
 <section id="api">
 <p class="kicker">Отдельное исследование · опубликованные последовательности Windows API</p>
@@ -229,6 +285,79 @@ for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>{
 update();
 const pct=x=>val(100*x,2)+'%';
 const ctx=data.context, api=data.api;
+const reports=data.exports, controls=data.benign;
+const reportNames=['Из XML в таблицу','Из UTF-16 в UTF-8','Из колонок в TSV','Из таблицы в HTML','Таблица из памяти','Сортировка строк'];
+const reportMethods=[['previous','Лес, 17 признаков'],['forest','Лес, 10 признаков'],['candidate','Дообученный лес'],['volume','Объём, 0,35'],['volume_refit','Объём, 0,60'],['tree2','Дерево глубины 2']];
+const bound=reports.post_hoc;
+$('controls-summary').textContent='В отдельной серии из '+controls.processes+' обычных запусков модель получила данные для оценки в '+controls.scored+' случаях и выдала '+controls.false_alerts.forest+' ложные тревоги. Эти '+controls.scored+' записи добавили к обучению и проверили новую модель на '+reports.overall.processes+' других запусках.';
+$('export-bound').textContent='Среди '+reports.overall.processes+' запусков оказалось '+bound.distinct_sequences+' различных последовательностей признаков. В '+bound.conflicting_sequences+' группах один и тот же вход соответствует разным исходам. Отсюда как минимум '+bound.unavoidable_errors+' ошибок для любого фиксированного решения по этим данным. Правило с порогом 0,60 достигло предела в '+bound.max_correct+' правильных ответов. Расчёт относится только к этой серии.';
+reportNames.forEach((name,i)=>$('export-type').add(new Option(name,i)));
+function showExports(){
+ const pick=$('export-type').value,all=pick==='all',s=all?reports.overall:reports.tasks[+pick];
+ const table=$('export-scores');table.replaceChildren();
+ for(const [key,name] of reportMethods){
+  const m=s.metrics[key], a=m.tp+m.fn,b=m.tn+m.fp;
+  row('export-scores',[name,'','',pct(m.balanced_accuracy)]);
+  const tr=table.lastElementChild;
+  for(const [col,number,total,color] of [[1,m.tp,a,'var(--teal)'],[2,m.fp,b,'var(--gold)']]){
+   const wrap=document.createElement('span'), fill=document.createElement('i');
+   wrap.className='scorebar';fill.setAttribute('aria-hidden','true');
+   fill.style.setProperty('--percentage',(number*100/total)+'%');fill.style.setProperty('--fill',color);
+   wrap.append(fill,document.createTextNode(frac(number,total)));tr.cells[col].append(wrap)
+  }
+ }
+ const notes=['При преобразовании XML сокращение объёма возможно и при сохранении всех строк.',
+ 'После смены кодировки текст занимает меньше байт. Дообученный лес распознал полные отчёты без ложных тревог.',
+ 'Переход от фиксированных колонок к табуляции сократил объём. Смена порога правила убрала ложные тревоги на этих файлах.',
+ 'Оба леса с учётом чтения распознали пустые отчёты. В полных отчётах сохранились все строки.',
+ 'Таблица создана в памяти без чтения исходного файла. Первый лес с десятью признаками подавал сигнал на оба результата, дообученный молчал в обоих случаях.',
+ 'При сортировке одна запись замещена копией другой той же длины. Все методы пропустили эту потерю.'];
+ const old=s.metrics.forest, now=s.metrics.candidate;
+ $('export-result').textContent=all?
+   'Ложных тревог стало на '+(old.fp-now.fp)+' меньше, но появились ещё '+(old.tp-now.tp)+' пропусков. Поэтому я сохранил основную модель.':
+   notes[+pick]+(bound.identical_pairs_by_task[+pick]?' Во всех восьми парах десять признаков совпали.':'');
+}
+$('export-type').onchange=showExports;showExports();
+const follow=data.follow,allLogs=follow.records;
+const coverageMethods=[['previous','Исходный лес, 17 признаков'],['forest','Лес с учётом чтения, 10 признаков'],['volume','Правило по чтению и объёму']];
+function showLog(){
+ const entry=allLogs.find(r=>r.member===+$('log-number').value);
+ const out=$('real-witness');
+ if(!entry){out.textContent='В группе нет журналов.';return}
+ const prefix='Экземпляров процесса — '+entry.processes+'. ';
+ if(entry.status==='unattributed')out.textContent='Исходный процесс не найден. Результат неизвестен.';
+ else if(entry.status==='incomplete')out.textContent=prefix+'Часть обязательных полей не подтверждена. Результат неизвестен.';
+ else if(entry.status==='no_gate')out.textContent=prefix+'Не появилось ни одного подходящего окна. Все три метода остались без сигнала.';
+ else{
+  const signals=coverageMethods.filter(([key])=>entry.alerts[key]).map(([,label])=>label);
+  out.textContent=prefix+'Окон для оценки — '+val(entry.windows)+'. '+
+   (signals.length===3?'Сигнал дали все три метода.':signals.length?'Методов с сигналом — '+signals.length+'. '+signals.join(' · ')+'.':'Сигналов не было ни у одного метода.')
+ }
+}
+function showGroup(){
+ const key=$('cohort').value,group=follow.groups[key],out=$('cohort-methods');
+ const logs=allLogs.filter((r,i)=>({overall:true,checkpoint:i<follow.groups.checkpoint.logs,additional:i>=follow.groups.checkpoint.logs,one_file:r.files===1,multiple_files:r.files>1,density_changed:r.density===1,density_unchanged:r.density===0})[key]);
+ out.replaceChildren();
+ $('cohort-label').textContent='Журналов в группе — '+group.logs+'. С оценкой — '+group.scored+', без подходящих окон — '+group.no_gate+', с неизвестным результатом — '+group.unknown+'.';
+ for(const [id,title] of coverageMethods){
+  const box=document.createElement('div'),value=document.createElement('strong'),label=document.createElement('span');
+  value.textContent=group.evaluable?frac(group.alerts[id],group.evaluable):'—';
+  label.textContent=title;box.append(value,label);out.append(box)
+ }
+ const valid=logs.filter(r=>r.alerts.forest!==null);
+ const different=valid.filter(r=>r.alerts.forest!==r.alerts.volume).length;
+ $('cohort-result').textContent='В знаменателе только журналы с известным результатом. '+
+ (different?'Решения второго леса и правила различались в '+different+' из '+valid.length+' случаев.':'Второй лес и правило дали одинаковые решения.')+
+ ' Здесь нельзя измерить точность обнаружения или число спасённых файлов.';
+ const choice=$('log-number');choice.replaceChildren();
+ for(const r of logs)choice.add(new Option('№ '+r.member,r.member));
+ const example=logs.find(r=>r.alerts.forest!==r.alerts.volume)||logs.find(r=>r.alerts.forest!==r.alerts.previous)||logs[0];
+ if(example)choice.value=example.member;
+ showLog()
+}
+const secondary=follow.transfer;
+$('follow-up').textContent='Из '+secondary.evaluable+' журналов с установленным результатом лес с учётом чтения дал сигнал в '+secondary.alerts.forest+', дообученный — в '+secondary.alerts.candidate+'. Правило с порогом 0,35 дало сигнал в '+secondary.alerts.volume+', с порогом 0,60 — в '+secondary.alerts.volume_refit+'.';
+$('log-number').onchange=showLog;$('cohort').onchange=showGroup;showGroup();
 function showRecordings(){
  const byLog=$('real-view').value==='log', real=data.real;
  $('real-logs').replaceChildren();

@@ -127,6 +127,9 @@ def main():
     check_benign(local=True)
     from .context.exports import report as check_exports
     check_exports(local=True, retrain=True)
+    from . import reprod, reprod_extension
+    reprod.check()
+    reprod_extension.extra_check(reprod_extension.check())
     check_page()
     print('Проверка завершена успешно')
     return 0

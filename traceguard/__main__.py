@@ -33,6 +33,7 @@ def main(argv=None) -> int:
         from .context.exports import report as exports_check
         from .api_validation import check as api_check
         from .reprod import check as external_check
+        from . import reprod_extension
 
         try:
             check(refit=args.refit, strict=args.exact)
@@ -41,6 +42,7 @@ def main(argv=None) -> int:
             exports_check(retrain=args.refit, exact=args.exact)
             api_check()
             external_check()
+            reprod_extension.extra_check(reprod_extension.check())
         except (ValueError, KeyError, TypeError, IndexError, OSError, ImportError) as exc:
             print("Ошибка проверки. " + str(exc), file=sys.stderr)
             return 1
