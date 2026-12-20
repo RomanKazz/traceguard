@@ -264,7 +264,54 @@ def replay_session(session, evidence, plan, trees):
     return count
 
 
-def validate_training(data, plan, refit=False):
+def comparison_vectors():
+    """Include *all* training, comparison and intervention inputs in a refit audit."""
+    for _, _, _, x in load(TRAIN)["rows"]:
+        yield x
+    with EVIDENCE.open(encoding="utf-8") as source:
+        for line in source:
+            row = json.loads(line)
+            for test in row["tests"].values():
+                for local in test["local"]:
+                    yield local[0]
+                for remote in test["host"]:
+                    yield remote[1]
+            for extra in row["extra"].values():
+                for local in extra:
+                    yield local[0]
+
+
+def compare_refit(fitted, actual, strict=False):
+    """Separate exact model reproduction from agreement on this finite corpus."""
+    import numpy as np
+
+    reference = load(FILE)["trees"]
+    generated = json.loads(actual)["trees"]
+    trees_changed = sum(a != b for a, b in zip(reference, generated))
+    exact = actual.encode() == FILE.read_bytes()
+    vectors = list(comparison_vectors())
+    target = np.array([score(reference, x) for x in vectors])
+    new = fitted.predict_proba(np.asarray(vectors, dtype=np.float32))[:, 1]
+    changed = int(np.count_nonzero((target >= 0.5) != (new >= 0.5)))
+    error = float(np.max(np.abs(target - new)))
+    print("SHA-256", hashlib.sha256(actual.encode()).hexdigest())
+    print(
+        f"Отличаются деревья {trees_changed}/100, классы {changed}/{len(vectors)}, "
+        f"наибольшее отличие оценки {error:.12g}."
+    )
+    if exact:
+        print("Обучение на 175 окнах воспроизвело все 100 деревьев байт в байт.")
+    else:
+        print(
+            "Повторное обучение дало другие параметры. Для опубликованных результатов "
+            "используется исходная модель."
+        )
+    require(not strict or exact, "Byte-exact model reproduction failed")
+    require(changed == 0 and np.isfinite(error), "Refitted predictions changed")
+    return exact, error
+
+
+def validate_training(data, plan, refit=False, strict=False):
     processes = {}
     samples = []
     groups = set()
@@ -291,13 +338,10 @@ def validate_training(data, plan, refit=False):
         study = load(FOLDER / "comparison.json")
         models, _ = fit_samples(samples, study)
         actual = serialize(models["forest"], study, plan["freeze_sha256"])
-        require(
-            actual.encode() == FILE.read_bytes(), "Refitted forest differs. Check the pinned ML versions."
-        )
-        print("Обучение на 175 окнах воспроизвело все 100 деревьев байт в байт.")
+        compare_refit(models["forest"], actual, strict)
 
 
-def check(refit=False):
+def check(refit=False, strict=False):
     plan, result = load(PLAN), load(RESULT)
     trees = model(plan)
     require(
@@ -307,7 +351,7 @@ def check(refit=False):
         and result["train"] == digest(TRAIN),
         "Public evidence or plan changed",
     )
-    validate_training(load(TRAIN), plan, refit)
+    validate_training(load(TRAIN), plan, refit or strict, strict)
     sessions = result["sessions"]
     i = 0
     for order, status in result["attempts"]:

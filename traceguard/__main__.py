@@ -13,6 +13,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="TraceGuard · Анализ файловых событий Windows")
     subparsers = parser.add_subparsers(dest="command", required=True)
     public = subparsers.add_parser("check", help="повторить опубликованные расчёты без исходных журналов")
+    public.add_argument(
+        "--exact", action="store_true", help="потребовать побайтового совпадения после повторного обучения"
+    )
     public.add_argument("--refit", action="store_true", help="заново обучить лес с помощью scikit-learn")
     subparsers.add_parser("verify", help="проверить проект на сохранённых записях")
     subparsers.add_parser("early", help="открыть итоговую серию с ранним обнаружением")
@@ -27,7 +30,7 @@ def main(argv=None) -> int:
         from .early.public import check
 
         try:
-            check(refit=args.refit)
+            check(refit=args.refit, strict=args.exact)
         except (ValueError, KeyError, TypeError, IndexError, OSError, ImportError) as exc:
             print("Ошибка проверки. " + str(exc), file=sys.stderr)
             return 1
