@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Security.Cryptography;
 
 // Portable consistency check for CI. Does not start an ETW session, modify
 // files, contact the guest, load joblib or open handles to other processes.
@@ -40,6 +41,7 @@ static class ReplayCheck {
             throw new InvalidDataException("Incomplete corpus");
         Console.WriteLine(JsonSerializer.Serialize(new { sessions, scores }));
         CheckContext(directory);
+        CheckRecordedInputs(directory, forest);
     }
 
     static void CheckContext(string directory) {
@@ -84,5 +86,56 @@ static class ReplayCheck {
             sessions != expected.GetProperty("sessions").GetInt32())
             throw new InvalidDataException("Incomplete context evidence");
         Console.WriteLine(JsonSerializer.Serialize(new { sessions, processes, decisions }));
+    }
+
+    // REPROD is a separate, offline translation of Process Monitor records.
+    // This checks the same two decision functions, without opening any PML.
+    static void CheckRecordedInputs(string directory, StreamingForest baseline) {
+        string Input(string name) => Path.Combine(directory, name);
+        var context = new StreamingForest(Input("context_forest.json"), context: true);
+        using var summary = JsonDocument.Parse(File.ReadAllBytes(Input("reprod_results.json")));
+        var expected = summary.RootElement.GetProperty("records");
+        int logs = 0, windows = 0;
+        foreach (var line in File.ReadLines(Input("reprod_vectors.jsonl"))) {
+            using var log = JsonDocument.Parse(line);
+            var record = expected[logs++];
+            if (log.RootElement.GetProperty("member").GetInt32() != record.GetProperty("member").GetInt32())
+                throw new InvalidDataException("Unexpected recording");
+            int instances = 0;
+            foreach (var instance in log.RootElement.GetProperty("instances").EnumerateArray()) {
+                var totals = record.GetProperty("instances")[instances++];
+                var rows = instance.GetProperty("windows");
+                if (rows.GetArrayLength() != totals.GetProperty("windows").GetInt32())
+                    throw new InvalidDataException("Unaccounted model inputs");
+                if (totals.GetProperty("status").GetString() == "incomplete") {
+                    if (rows.GetArrayLength() != 0) throw new InvalidDataException("Incomplete recording");
+                    continue;
+                }
+                int oldAlerts = 0, newAlerts = 0;
+                var sequence = new byte[rows.GetArrayLength()];
+                int position = 0;
+                foreach (var row in rows.EnumerateArray()) {
+                    var x = row[1].Deserialize<double[]>()!;
+                    var v = row[2].Deserialize<double[]>()!;
+                    bool oldAlert = baseline.Score(x) >= baseline.Threshold;
+                    bool newAlert = context.Score(v) >= context.Threshold;
+                    sequence[position++] = (byte)((oldAlert ? 1 : 0) + (newAlert ? 2 : 0));
+                    if (oldAlert) oldAlerts++;
+                    if (newAlert) newAlerts++;
+                    windows++;
+                }
+                var positives = totals.GetProperty("positives");
+                var fingerprint = Convert.ToHexString(SHA256.HashData(sequence)).ToLowerInvariant();
+                if (fingerprint != totals.GetProperty("decision_sha256").GetString() ||
+                    oldAlerts != positives.GetProperty("previous").GetInt32() ||
+                    newAlerts != positives.GetProperty("forest").GetInt32())
+                    throw new InvalidDataException("External scores differ");
+            }
+            if (instances != record.GetProperty("instances").GetArrayLength())
+                throw new InvalidDataException("Missing process");
+        }
+        if (logs != expected.GetArrayLength() || windows != summary.RootElement.GetProperty("windows").GetInt32())
+            throw new InvalidDataException("Incomplete external replay");
+        Console.WriteLine(JsonSerializer.Serialize(new { logs, windows }));
     }
 }

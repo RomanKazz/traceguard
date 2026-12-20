@@ -26,7 +26,7 @@ jobs:
       - name: Lint, test and retrain
         run: |
           python -m ruff check --select E9,F traceguard tests scripts
-          python -m ruff format --check --line-length 110 traceguard/early traceguard/context traceguard/api_validation.py tests/test_early.py tests/test_context.py tests/test_api_validation.py
+          python -m ruff format --check --line-length 110 traceguard/early traceguard/context traceguard/api_validation.py traceguard/reprod*.py tests/test_early.py tests/test_context.py tests/test_api_validation.py tests/test_reprod.py
           python -m unittest discover -s tests -q
           python -m traceguard check --refit
           python -m traceguard.early.page --check

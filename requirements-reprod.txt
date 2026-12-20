@@ -1,0 +1,3 @@
+# Optional reading of published Process Monitor logs. Not needed for numeric replay.
+procmon-parser==0.4.0
+construct==2.10.70
