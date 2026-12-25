@@ -70,6 +70,25 @@ void RunFixture(char mode,string trialName) {
     if (Directory.Exists(folder)) throw new IOException("Trial already started");
     var info = new ProcessStartInfo(exe) { UseShellExecute=false };
     foreach (var a in new[] {folder, "32", burst ? "burst" : "paced", "observe", folder}) info.ArgumentList.Add(a);
+    string channel = mode=='E' ? "early-decisions.jsonl" : "prediction-receipts.jsonl";
+    using var log = new FileStream(Path.Combine(output, channel), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+    // Exclude the history before creating this child. A record already being
+    // written belongs to an earlier run. Discard its remaining bytes through LF.
+    bool skipTail = false;
+    if (mode=='E' && log.Length>0) {
+        log.Seek(-1,SeekOrigin.End);
+        skipTail = log.ReadByte()!='\n';
+    }
+    using var reader = new StreamReader(log);
+    // A watcher is only a wake-up hint. Every decision is validated below.
+    using var changed = burst && mode=='E' ? new FileSystemWatcher(output, channel) : null;
+    var gate = new object();
+    bool notified = false;
+    if (changed!=null) {
+        changed.NotifyFilter=NotifyFilters.Size|NotifyFilters.LastWrite;
+        changed.Changed+=(_,_)=>{ lock(gate) { notified=true; Monitor.Pulse(gate); } };
+        changed.EnableRaisingEvents=true;
+    }
     long launched = Now();
     using var child = Process.Start(info) ?? throw new Exception("Fixture failed");
     var handle = child.Handle; // Keep a handle to this exact instance until it exits.
@@ -86,9 +105,6 @@ void RunFixture(char mode,string trialName) {
         !Regex.IsMatch(Path.GetFileName(root), @"\ASimulation-[a-f0-9]{32}\z")) throw new Exception("Foreign fixture");
     string? decision = null;
     long? requested = null;
-    string channel = mode=='E' ? "early-decisions.jsonl" : "prediction-receipts.jsonl";
-    using var log = new FileStream(Path.Combine(output, channel), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-    using var reader = new StreamReader(log);
     string pending = "";
     while (!child.HasExited) {
         if (Stopwatch.GetElapsedTime(launched).TotalSeconds > 15) throw new TimeoutException();
@@ -97,6 +113,7 @@ void RunFixture(char mode,string trialName) {
         while (pending.IndexOf('\n') is int n && n >= 0) {
             var line = pending[..n];
             pending = pending[(n+1)..];
+            if (skipTail) { skipTail=false; continue; }
             using var ack = JsonDocument.Parse(line);
             if (mode=='E') {
                 var row=ack.RootElement;
@@ -130,7 +147,12 @@ void RunFixture(char mode,string trialName) {
             child.Kill();
             break;
         }
-        if (requested != null || child.WaitForExit(burst ? 1 : 10)) break;
+        if (requested!=null || child.HasExited) break;
+        if (changed==null) child.WaitForExit(10);
+        else lock (gate) {
+            if (!notified) Monitor.Wait(gate, 5);
+            notified=false;
+        }
     }
     if (!child.WaitForExit(3000)) throw new TimeoutException();
     long exited = Now();
