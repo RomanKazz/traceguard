@@ -226,10 +226,22 @@ footer a{color:var(--green)}
 <details><summary>Дополнительная проверка после дообучения</summary>
 <p id="follow-up"></p>
 <p>Оба варианта обучены только на данных Windows со стенда. Состав журналов в этой проверке не менялся. Выводы об общей точности и ложных тревогах требуют обычных программ из сопоставимой среды.</p></details>
-<details id="fresh"><summary>Следующие шесть журналов REPROD · отдельная проверка</summary>
-<p>Номера зафиксированы до анализа. Сигналы получены при записи до переименования. Для обратного порядка не нашлось подходящих окон. Обычных программ в этой выборке нет.</p>
-<div class="table"><table><thead><tr><th>Журнал</th><th>События</th><th>Окна</th><th>До сигнала, с</th></tr></thead><tbody id="fresh-rows"></tbody></table></div>
-<p class="small">Время отсчитано от первого учтённого события в экземпляре процесса, давшем сигнал. Это время по записи. Скорость остановки по нему определить нельзя.</p>
+<details id="fresh"><summary>Две новые серии REPROD · время до первого сигнала</summary>
+<p>Для обеих серий номера журналов и модели выбраны до проверки. Лес и правило получают одни и те же события. Журнал учитывается один раз, даже если исходный процесс запускался несколько раз.</p>
+<div class="row"><label for="fresh-series">Серия</label><select id="fresh-series">
+<option value="holdout">Следующие 6 журналов</option><option value="validation" selected>Ещё 12 журналов</option>
+</select></div>
+<p class="takeaway" id="fresh-result" aria-live="polite"></p>
+<p class="small">Время в секундах от первого учтённого события каждого экземпляра процесса. Номер после точки различает экземпляры. Прочерк означает отсутствие окна или сигнала.</p>
+<div class="table"><table><thead><tr><th>Журнал</th><th>Первое окно</th><th>Лес</th><th>Правило</th></tr></thead><tbody id="fresh-rows"></tbody></table></div>
+<p id="fresh-compare"></p>
+<div id="fresh-missed" hidden>
+<h3>Почему не было оценки</h3>
+<p>Здесь только журналы, в которых не было подходящих окон ни у одного экземпляра процесса. Для каждого экземпляра показано число операций и число разных путей, встречавшихся и при записи, и при переименовании.</p>
+<div class="table"><table><thead><tr><th>Журнал</th><th>Записей</th><th>Смен имени</th><th>Общих путей</th></tr></thead><tbody id="missed-rows"></tbody></table></div>
+<p class="small">Для подсчёта общих путей берутся и старые, и новые имена за всё время работы. Совпадение имени само по себе ещё не означает, что записи и смена имени произошли в нужном порядке за одну секунду.</p>
+</div>
+<p class="small">Метки взяты из записей запусков вымогателей. Они не показывают, сколько времени заняла бы остановка. Для оценки ложных тревог нужны записи обычных программ.</p>
 </details>
 <details id="pilot"><summary>Пилотная серия из шести журналов</summary>
 <p>Первые шесть журналов выбраны до расчёта решений. В новую серию они не входят. Один журнал может содержать тысячи перекрывающихся окон.</p>
@@ -323,7 +335,28 @@ function displayBurst(){
 data.burst.repeat.saved_per_run.forEach((v,i)=>$('burst-pair').add(new Option('Пара '+(i+1),String(i))));
 $('burst-pair').onchange=displayBurst;
 displayBurst();
-for(const log of data.new_logs) row('fresh-rows',[log.member,val(log.events),val(log.forward_windows),log.context_times.filter(t=>t.first_alert_s!=null).map(t=>val(t.first_alert_s,3)).join(' / ')||'нет сигнала']);
+function displayHeldOut(){
+ const series=data.new_logs[$('fresh-series').value], t=series.totals;
+ $('fresh-result').textContent='Журналов с известным процессом — '+series.known+' из '+series.records.length+'. Из них с сигналом леса — '+t.original_combined+', с сигналом правила — '+t.rule_combined+'. Без подходящих окон — '+series.no_windows.length+'.';
+ $('fresh-rows').replaceChildren();
+ const sec=x=>x==null?'—':val(x,3);
+ let earlier=0,later=0,same=0;
+ for(const r of series.records){
+  if (!r.instances) row('fresh-rows',[r.member,'Неизвестно','—','—']);
+  r.timing.forEach((v,i)=>{
+   const f=v.forest_s,q=v.rule_s;
+   row('fresh-rows',[r.instances>1?r.member+'.'+(i+1):r.member,sec(v.window_s),sec(f),sec(q)]);
+   if(f!=null && q!=null){if(f<q) earlier++;else if(f>q) later++;else same++}
+  })
+ }
+ $('fresh-compare').textContent='Экземпляров процесса с обоими сигналами — '+(earlier+later+same)+'. Лес опередил правило — '+earlier+', правило опередило лес — '+later+', совпадений по времени — '+same+'. Время сравнивается до округления.';
+ const missed=series.records.filter(r=>series.no_windows.includes(r.member) && r.timing.every(v=>v.shared_paths!=null));
+ $('fresh-missed').hidden=!missed.length;
+ $('missed-rows').replaceChildren();
+ for(const r of missed) r.timing.forEach((v,i)=>row('missed-rows',[r.instances>1?r.member+'.'+(i+1):r.member,val(v.writes),val(v.renames),val(v.shared_paths)]));
+}
+$('fresh-series').onchange=displayHeldOut;
+displayHeldOut();
 for(const [k,label] of Object.entries({original:'Исходный лес',mixed:'Лес на двух сериях',expanded:'Лес на четырёх сериях',peak:'Крупнейшее чтение'})){
  const r=data.new_tasks[k];
  row('new-tasks',[label,frac(r.tp,r.tp+r.fn),frac(r.fp,r.fp+r.tn)],k==='original')

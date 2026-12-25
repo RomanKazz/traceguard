@@ -11,7 +11,7 @@ from .public import PROJECT, RESULT, PLAN, check
 from ..api_validation import RESULTS as API_RESULTS
 from ..reprod import RESULTS as REPROD_RESULTS
 from .. import reprod_extension
-from ..activity import matched, report as activity
+from ..activity import external, matched, report as activity
 from ..context import benign, exports
 from ..context.evidence import corpus, tasks
 from ..context.features import TEST, FREEZE, PLAN_DATA, RESULTS, TABLE
@@ -28,6 +28,7 @@ OFFLINE_FILES = (
     CSV,
     TABLE,
     reprod_extension.TABLE,
+    external.TABLE,
     activity.TABLE,
     STRESS_CSV,
     matched.CSV,
@@ -46,6 +47,7 @@ GUIDE = """TraceGuard. Результаты экспериментов
   early_sessions.csv      — сохранность файлов и задержки в 12 сеансах
   context_sessions.csv    — 216 запусков с учётом чтения перед записью
   reprod_extension.csv    — статусы 89 выбранных журналов вымогателей
+  reprod_timing.csv       — время первого окна и сигналов по экземплярам процессов
   activity_sessions.csv   — запись после переименования
   activity_stress.csv     — проверка на строках разной длины
   activity_matched.csv    — попарное сравнение вариантов форматирования
@@ -207,7 +209,9 @@ def render():
         follow=follow_up(),
         activity=activity_overview(),
         burst=load(activity.DATA / "burst_results.json")["results"],
-        new_logs=load(activity.DATA / "reprod_holdout_results.json")["records"],
+        new_logs={
+            name: load(activity.DATA / f"reprod_{name}_results.json") for name in ("holdout", "validation")
+        },
         new_tasks=load(activity.DATA / "activity_holdout_results.json")["overall"],
         review=load(activity.DATA / "export_review_results.json")["tp_fp"],
         benign=load(benign.RESULTS)["overall"],

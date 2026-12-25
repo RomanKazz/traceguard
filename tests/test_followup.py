@@ -59,6 +59,100 @@ class HoldoutTests(unittest.TestCase):
                 list(external.decisions([[3, [1]], bad], model))
 
 
+class ValidationTests(unittest.TestCase):
+    def test_validation_misses_and_paired_times_reported_in_the_study(self):
+        result = load(external.DATA / "reprod_validation_results.json")
+        self.assertEqual(result["known"], 12)
+        self.assertEqual(result["no_windows"], [47, 89, 59, 313])
+        self.assertEqual(result["totals"]["original_combined"], 8)
+        self.assertFalse(result["only_forest"] or result["only_rule"])
+        pairs = {}
+        for record in result["records"]:
+            for clock in record["timing"]:
+                if record["member"] in result["no_windows"]:
+                    self.assertEqual(clock["shared_paths"], 0)
+                    self.assertEqual(clock["renames"] > 0, record["member"] == 59)
+                if clock["forest_s"] is not None and clock["rule_s"] is not None:
+                    self.assertNotIn(record["member"], pairs)
+                    pairs[record["member"]] = clock["rule_s"] - clock["forest_s"]
+        self.assertEqual({k for k, dt in pairs.items() if dt > 0}, {337, 211, 294, 230})
+        self.assertEqual({k for k, dt in pairs.items() if dt < 0}, {167})
+        self.assertEqual({k for k, dt in pairs.items() if dt == 0}, {378, 68, 260})
+        self.assertAlmostEqual(max(pairs.values()), 9.66, places=2)
+
+    def test_recordings_follow_both_previous_groups(self):
+        members = external.cohort("validation")
+        self.assertEqual(members, load(external.DATA / "reprod_extension.json")["members"][37:49])
+        self.assertFalse(set(members).intersection(external.cohort("holdout")))
+        self.assertEqual(len(set(members)), 12)
+        with self.assertRaises(ValueError):
+            external.cohort("unknown")
+
+    @staticmethod
+    def example(member, instances):
+        model = dict(names=["x"] * 10, trees=[[[0, 0.5, 1, 2], [0.0], [1.0]]], threshold=0.5)
+        row = dict(member=member, instances=instances)
+        item = external.assess(row, dict.fromkeys(("context", "original", "expanded"), model))
+        external.compare_volume(row, item, dict(forward=0.5, reverse=0.5))
+        return item
+
+    def test_log_vote_is_a_union_but_clocks_are_per_instance(self):
+        zero = [0.0] * 10
+        high = [1.0] * 10
+        a = dict(events=4, forward=[[20_000_000, high]], reverse=[[0, zero]])
+        b = dict(events=2, forward=[], reverse=[[3_000_000, high]])
+        log = self.example(10, [a, b])
+        self.assertEqual([t["forest_s"] for t in log["timing"]], [2.0, 0.3])
+        self.assertEqual([t["rule_s"] for t in log["timing"]], [0.0, None])
+        totals = external.summarize([log])
+        self.assertEqual(totals["both_orders"], [10])
+        self.assertEqual(totals["totals"]["original_combined"], 1)
+        self.assertEqual(totals["totals"]["rule_combined"], 1)
+
+    def test_no_gate_versus_unknown_and_disagreement(self):
+        empty = self.example(1, [])
+        no_score = self.example(2, [dict(events=4, forward=[], reverse=[])])
+        rule = self.example(3, [dict(events=3, forward=[[1, [0] * 10]], reverse=[])])
+        forest = self.example(4, [dict(events=3, forward=[], reverse=[[1, [1] * 10]])])
+        summary = external.summarize([empty, no_score, rule, forest])
+        self.assertIsNone(empty["rule_combined"])
+        self.assertIs(no_score["rule_combined"], False)
+        self.assertEqual(summary["known"], 3)
+        self.assertEqual(summary["unknown"], [1])
+        self.assertEqual(summary["no_windows"], [2])
+        self.assertEqual(summary["only_rule"], [3])
+        self.assertEqual(summary["only_forest"], [4])
+
+    def test_path_overlap_is_distinct_and_includes_old_and_new_names(self):
+        writes = [(0, external.WRITE, i, 0, n, 0) for i, n in ((1, 9), (1, 4), (2, 8), (3, 0), (7, 1))]
+        moves = [(1, external.RENAME, 1, 2, 0, 0), (2, external.RENAME, 3, 4, 0, 0)]
+        self.assertEqual(external.operation_counts(writes + moves), dict(writes=4, renames=2, shared_paths=2))
+        self.assertEqual(external.operation_counts(moves)["shared_paths"], 0)
+        self.assertEqual(external.operation_counts(writes)["shared_paths"], 0)
+
+    def test_counts_are_per_instance_and_only_cover_observed_events(self):
+        record = dict(events=34, writes=6, renames=0, shared_paths=0, forward=[], reverse=[])
+        result = self.example(47, [record])
+        self.assertEqual(result["timing"][0]["writes"], 6)
+        self.assertIsNone(result["timing"][0]["window_s"])
+        for bad in (dict(renames=29), dict(writes=-1), dict(renames=True)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.example(47, [dict(record, **bad)])
+
+    def test_first_six_log_decisions_can_hide_timing_differences(self):
+        records = load(external.DATA / "reprod_holdout_results.json")["records"]
+        pairs = [
+            (t["forest_s"], t["rule_s"])
+            for r in records
+            for t in r["timing"]
+            if t["forest_s"] is not None and t["rule_s"] is not None
+        ]
+        self.assertEqual(
+            [sum(f < q for f, q in pairs), sum(f == q for f, q in pairs), sum(f > q for f, q in pairs)],
+            [4, 1, 1],
+        )
+
+
 class ReviewTests(unittest.TestCase):
     def test_only_exact_and_complete_sets_are_confirmed(self):
         a, b = "a" * 64, "b" * 64

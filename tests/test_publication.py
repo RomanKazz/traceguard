@@ -71,7 +71,7 @@ class PublishedEvidence(unittest.TestCase):
                 self.assertTrue(path.is_file() or path.is_dir(), f"{doc.relative_to(ROOT)}: {href}")
                 self.assertNotIn(path.relative_to(ROOT).parts[0], {"recordings", "output", ".tools", "tmp"})
 
-    def test_slides_match_the_archived_and_matched_results(self):
+    def test_slides_match_the_external_and_held_out_results(self):
         with ZipFile(ROOT / "presentation/TraceGuard.pptx") as deck:
 
             def data_rows(index):
@@ -81,8 +81,7 @@ class PublishedEvidence(unittest.TestCase):
 
             logs = load(ROOT / "experiments/activity_results.json")["reused_logs"]
             known = logs["known"]
-            self.assertEqual(
-                data_rows(8)[-1],
+            results = [
                 [
                     f"{n} из {known}"
                     for n in (
@@ -90,25 +89,41 @@ class PublishedEvidence(unittest.TestCase):
                         logs["combined_alerts"]["volume"],
                         known - logs["combined_scored"],
                     )
-                ],
-            )
-            data = load(ROOT / "experiments/activity_matched_results.json")
+                ]
+            ]
+            for cohort in ("holdout", "validation"):
+                data = load(ROOT / f"experiments/reprod_{cohort}_results.json")
+                known = data["known"]
+                results.append(
+                    [
+                        f"{n} из {known}"
+                        for n in (
+                            data["totals"]["original_combined"],
+                            data["totals"]["rule_combined"],
+                            len(data["no_windows"]),
+                        )
+                    ]
+                )
+            self.assertEqual(data_rows(8), results)
+            data = load(ROOT / "experiments/activity_holdout_results.json")
             expected = []
-            for method in ("forest", "mixed", "peak"):
+            for method in ("original", "expanded", "peak"):
                 metrics = data["overall"][method]
-                changed = data["uniform_to_variable"][method]["switched"]
                 expected.append(
                     [
                         f"{metrics['tp']} из {metrics['tp'] + metrics['fn']}",
                         f"{metrics['fp']} из {metrics['fp'] + metrics['tn']}",
-                        f"{changed} из {data['test']['processes'] // 2}",
+                        f"{metrics['balanced_accuracy'] * 100:.2f} %".replace(".", ","),
                     ]
                 )
             self.assertEqual(data_rows(9), expected)
 
     def test_file_retention_chart_and_workbook(self):
-        paced = load(public.RESULT)["summary"]["paced"]
-        expected = [("Без остановки", paced["O"]["total"]), ("С остановкой", paced["E"]["total"])]
+        burst = load(ROOT / "experiments/burst_results.json")["results"]
+        expected = [
+            (label, burst[arm]["saved"])
+            for label, arm in (("Журнал", "initial"), ("Сигнал", "signal"), ("Повтор", "repeat"))
+        ]
         with ZipFile(ROOT / "presentation/TraceGuard.pptx") as deck:
             chart = ET.fromstring(deck.read("ppt/slides/charts/chart1.xml"))
             labels = chart.findall(".//{*}ser/{*}cat//{*}pt/{*}v")

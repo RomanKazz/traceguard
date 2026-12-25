@@ -26,7 +26,7 @@ def check(retrain=False, strict=False, local=False, *, write=False):
     matched.check(retrain=retrain, strict=strict, local=local, write=write)
     holdout.check(retrain=retrain, strict=strict, local=local, write=write)
     review.check(local=local, write=write and local)
-    external.check(write=write)
+    external.check_series(write=write)
     burst.check(local=local)
     return data
 
@@ -43,6 +43,8 @@ def main():
     fresh.add_argument(
         "--download", action="store_true", help="загрузить отсутствующие архивы с записями PML"
     )
+    validation = commands.add_parser("validation-source", help="сверить векторы следующей серии REPROD")
+    validation.add_argument("--download", action="store_true", help="загрузить отсутствующие записи PML")
     commands.add_parser("freeze-expanded", help="зафиксировать лес до начала новых заданий")
     commands.add_parser("report", help="пересчитать таблицу и сводку")
     commands.add_parser("freeze", help="однократно зафиксировать пороги и лес до начала теста")
@@ -59,10 +61,10 @@ def main():
             from .archive import source
 
             source()
-        elif args.command == "holdout-source":
+        elif args.command in ("holdout-source", "validation-source"):
             from .external import source
 
-            source(download=args.download)
+            source(download=args.download, series=args.command.split("-")[0])
         elif args.command == "freeze-expanded":
             from .holdout import freeze
 

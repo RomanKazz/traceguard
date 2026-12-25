@@ -1,23 +1,66 @@
-"""Out-of-sample, offline evaluation of the next six REPROD event logs."""
+"""Replay the two held-out REPROD cohorts. Each identified log counts once."""
 
+import csv
 import gzip
 import hashlib
+import io
 import json
 import math
+import re
 from .holdout import expanded
 from .window import DATA, ROOT, CHILD, replay
 from .study import frozen
 from ..collection_v2 import digest
 from ..context.evidence import encode, evaluate
-from ..context.features import MODEL as CONTEXT, replay as forward
+from ..context.features import MODEL as CONTEXT, FREEZE as FORWARD_LOCK, RENAME, WRITE, replay as forward
+from ..context.learn import rule_volume
 from ..native_suite import load
 from ..reprod_input import FREQUENCY, archive_digest, read_recording
 from ..study.models import require
 
-LOCAL = ROOT / "recordings/reprod-holdout"
-VECTORS = DATA / "reprod_holdout.jsonl.gz"
+PLAN = DATA / "reprod_validation.json"
+TABLE = DATA / "reprod_timing.csv"
 LOGS = DATA / "reprod_holdout_logs.json"
-RESULTS = DATA / "reprod_holdout_results.json"
+
+
+def cohort(series):
+    """Keep the original six and the next twelve separate, including their provenance."""
+    require(series in ("holdout", "validation"), "Unknown external series")
+    if series == "holdout":
+        return expanded()[0]["members"]
+    plan = load(PLAN)
+    ids = plan["members"]
+    require(
+        all(digest(DATA / file) == expected for file, expected in plan["inputs"].items())
+        and ids == load(DATA / "reprod_extension.json")["members"][37:49]
+        and ids == load(DATA / "reprod_capture.json")["unavailable"][6:18]
+        and len(set(ids)) == 12
+        and not set(ids).intersection(expanded()[0]["members"])
+        and [row["member"] for row in plan["archives"]] == ids,
+        "Changed evaluation plan or overlapping recordings",
+    )
+    return ids
+
+
+def manifest(series):
+    ids = cohort(series)
+    entries = load(DATA / f"reprod_{series}_logs.json")
+    require(
+        [x["member"] for x in entries] == ids
+        and len({x["sha256"] for x in entries}) == len(ids)
+        and all(re.fullmatch("[0-9a-f]{64}", x["sha256"]) for x in entries),
+        "Changed recording order or identity",
+    )
+    if series == "validation":
+        plan = load(PLAN)
+        require(
+            all(
+                dict(expected, sha256=actual["sha256"]) == actual
+                for expected, actual in zip(plan["archives"], entries)
+            ),
+            "Archive differs from the predeclared metadata",
+        )
+    return entries
 
 
 def vectors(events):
@@ -31,28 +74,51 @@ def vectors(events):
     )
 
 
-def source(download=False):
-    """Optional raw audit. Only explicitly selected, hash-pinned PML archives are read."""
+def operation_counts(events):
+    """Count shared normalized path keys within a process. No time or order constraint."""
+    writes = renames = 0
+    written, moved = set(), set()
+    for _, op, src, dst, size, _ in events:
+        if op == WRITE and size > 0:
+            written.add(src)
+            writes += 1
+        elif op == RENAME:
+            moved.update((src, dst))
+            renames += 1
+    return dict(writes=writes, renames=renames, shared_paths=len(written & moved))
+
+
+def read_source(file, record, *, operations):
+    require(
+        file.stat().st_size == record["bytes"] and archive_digest(file) == record["sha256"],
+        "Different PML archive",
+    )
+    rows = []
+    for events in read_recording(file, expected_size=record["pml_bytes"], activity=True):
+        item = vectors(events)
+        if operations:
+            item.update(operation_counts(events))
+        rows.append(item)
+    return dict(member=record["member"], instances=rows)
+
+
+def source(download=False, *, series="holdout"):
+    """Read only explicitly selected, hash-pinned PML archives, one at a time."""
     from ..reprod_input import fetch_archive
 
-    manifest = load(LOGS)
-    require([r["member"] for r in manifest] == expanded()[0]["members"], "Invalid holdout cohort")
-    LOCAL.mkdir(parents=True, exist_ok=True)
-    with gzip.open(VECTORS, "rb") as stream:
-        for record in manifest:
+    logs = manifest(series)
+    folder = ROOT / f"recordings/reprod-{series}"
+    folder.mkdir(parents=True, exist_ok=True)
+    with gzip.open(DATA / f"reprod_{series}.jsonl.gz", "rb") as stream:
+        for record in logs:
             k = record["member"]
             if download:
-                fetch_archive(record, LOCAL)
-            file = LOCAL / f"trace-{k}.zip"
-            require(
-                file.stat().st_size == record["bytes"] and archive_digest(file) == record["sha256"],
-                "Different PML archive",
-            )
-            instances = read_recording(file, expected_size=record["pml_bytes"], activity=True)
-            row = dict(member=k, instances=[vectors(e) for e in instances])
+                fetch_archive(record, folder)
+            file = folder / f"trace-{k}.zip"
+            row = read_source(file, record, operations=series == "validation")
             require(encode(row).encode() == stream.readline(), "Different source evidence")
             print("REPROD", k, "совпадает", flush=True)
-            del instances, row
+            del row
         require(not stream.read(1), "Unexpected log")
 
 
@@ -101,30 +167,169 @@ def assess(row, models):
     return item
 
 
-def check(write=False):
-    plan, model = expanded()
-    models = dict(context=load(CONTEXT), original=frozen()[0], expanded=model)
-    records = []
-    manifest = load(LOGS)
-    require([r["member"] for r in manifest] == plan["members"], "Unplanned holdout logs")
-    with gzip.open(VECTORS, "rb") as f:
-        for k in plan["members"]:
-            row = json.loads(f.readline())
-            require(row["member"] == k and set(row) == {"member", "instances"}, "Changed log order")
-            records.append(assess(row, models))
-        require(not f.read(1), "Extra holdout logs")
+def earliest(*values):
+    return min((v for v in values if v is not None), default=None)
+
+
+def compare_volume(row, item, cutoffs):
+    # Timelines start independently for every recorded instance. Compare times
+    # only within an instance, and take the union of decisions at the log level.
+    instances = row["instances"]
+    item["timing"] = []
+    for i, instance in enumerate(instances):
+        clocks = {}
+        for direction, limit in cutoffs.items():
+            first = next((tick for tick, x in instance[direction] if rule_volume(x) >= limit), None)
+            clocks[direction + "_rule"] = None if first is None else first / FREQUENCY
+        fwd = item["context_times"][i]
+        rev = item["original_times"][i]
+
+        clocks.update(
+            window_s=earliest(fwd["first_window_s"], rev["first_window_s"]),
+            forest_s=earliest(fwd["first_alert_s"], rev["first_alert_s"]),
+            rule_s=earliest(clocks["forward_rule"], clocks["reverse_rule"]),
+            events=instance["events"],
+        )
+        if "renames" in instance:
+            writes, renames = instance["writes"], instance["renames"]
+            require(
+                type(writes) is type(renames) is int
+                and min(writes, renames) >= 0
+                and writes + renames <= instance["events"]
+                and len(instance["forward"]) <= renames
+                and len(instance["reverse"]) <= writes,
+                "Impossible file operation counts",
+            )
+            shared = instance["shared_paths"]
+            require(
+                type(shared) is int and 0 <= shared <= min(writes, 2 * renames),
+                "Impossible shared path count",
+            )
+            clocks.update(writes=writes, renames=renames, shared_paths=shared)
+        item["timing"].append(clocks)
+    for direction in cutoffs:
+        key = direction + "_rule"
+        item[key] = any(t[key] is not None for t in item["timing"]) if instances else None
+    item["rule_combined"] = item["forward_rule"] or item["reverse_rule"]
+
+
+def timeline_csv(series):
+    """One row per instance. Blanks denote absent clocks, never zero seconds."""
+    stream = io.StringIO()
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(
+        [
+            "series",
+            "member",
+            "instance",
+            "instance_events",
+            "writes",
+            "renames",
+            "shared_paths",
+            "first_window_s",
+            "first_forest_s",
+            "first_rule_s",
+            "status",
+        ]
+    )
+    for name in series:
+        for record in load(DATA / f"reprod_{name}_results.json")["records"]:
+            if not record["instances"]:
+                writer.writerow(
+                    [name, record["member"], None, None, None, None, None, None, None, None, "unattributed"]
+                )
+            for index, clocks in enumerate(record["timing"], 1):
+                times = [clocks[k] for k in ("window_s", "forest_s", "rule_s")]
+                writer.writerow(
+                    [
+                        name,
+                        record["member"],
+                        index,
+                        clocks["events"],
+                        clocks.get("writes"),
+                        clocks.get("renames"),
+                        clocks.get("shared_paths"),
+                        *times,
+                        "no_window" if times[0] is None else "scored",
+                    ]
+                )
+    return stream.getvalue().encode("ascii")
+
+
+def check_series(*, write=False):
+    for series in ("holdout", "validation"):
+        check(write=write, series=series)
+    data = timeline_csv(("holdout", "validation"))
+    if write:
+        TABLE.write_bytes(data)
+    require(TABLE.read_bytes() == data, "Outdated timing table")
+
+
+def summarize(records):
     valid = [r for r in records if r["instances"]]
-    result = dict(
-        vectors=digest(VECTORS),
-        logs=digest(LOGS),
+    methods = (
+        "context",
+        "original",
+        "expanded",
+        "original_combined",
+        "expanded_combined",
+        "forward_rule",
+        "reverse_rule",
+        "rule_combined",
+    )
+    unscored = [r["member"] for r in valid if not (r["forward_windows"] or r["reverse_windows"])]
+    return dict(
         known=len(valid),
+        unknown=[r["member"] for r in records if not r["instances"]],
+        no_windows=unscored,
+        both_orders=[r["member"] for r in valid if r["context"] and r["original"]],
+        only_forest=[r["member"] for r in valid if r["original_combined"] and not r["rule_combined"]],
+        only_rule=[r["member"] for r in valid if r["rule_combined"] and not r["original_combined"]],
+        expanded_changes=[r["member"] for r in valid if r["original_combined"] != r["expanded_combined"]],
+        totals={k: sum(r[k] for r in valid) for k in methods},
+    )
+
+
+def check(write=False, *, series="holdout"):
+    logs = manifest(series)
+    _, model = expanded()
+    original, lock = frozen()
+    models = dict(context=load(CONTEXT), original=original, expanded=model)
+    cutoffs = dict(forward=load(FORWARD_LOCK)["thresholds"]["volume"], reverse=lock["thresholds"]["volume"])
+    path = DATA / f"reprod_{series}.jsonl.gz"
+    output = DATA / f"reprod_{series}_results.json"
+    records = []
+    with gzip.open(path, "rb") as f:
+        for entry in logs:
+            row = json.loads(f.readline())
+            require(
+                row["member"] == entry["member"] and set(row) == {"member", "instances"}, "Changed log order"
+            )
+            for r in row["instances"]:
+                fields = {"events", "forward", "reverse"}
+                if series == "validation":
+                    fields.update(("writes", "renames", "shared_paths"))
+                require(set(r) == fields, "Missing or unexpected process measurements")
+                require(
+                    type(r["events"]) is int and r["events"] >= len(r["forward"]) + len(r["reverse"]),
+                    "Invalid event count",
+                )
+            item = assess(row, models)
+            compare_volume(row, item, cutoffs)
+            records.append(item)
+        require(not f.read(1), "Extra holdout logs")
+    result = dict(
+        vectors=digest(path),
+        logs=digest(DATA / f"reprod_{series}_logs.json"),
+        cutoffs=cutoffs,
         records=records,
-        totals={k: sum(r[k] for r in valid) for k in (*models, "original_combined", "expanded_combined")},
+        **summarize(records),
     )
     if write:
-        RESULTS.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    require(result == load(RESULTS), "Different holdout decisions")
+        output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    require(result == load(output), "Different holdout decisions")
     print(
-        "Новые журналы REPROD. Определён процесс", len(valid), "из", len(records), "Сигналы", result["totals"]
+        f"REPROD {series}. Журналов {len(records)}, с известным процессом {result['known']}, без оценки {len(result['no_windows'])}. "
+        f"Сигнал леса в {result['totals']['original_combined']}, правила в {result['totals']['rule_combined']}."
     )
     return result

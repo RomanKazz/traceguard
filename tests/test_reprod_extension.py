@@ -9,6 +9,8 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
+from http.client import IncompleteRead
 
 from traceguard import reprod as pilot
 from traceguard import reprod_catalog as catalog
@@ -84,12 +86,74 @@ class SplitVolumes(unittest.TestCase):
             with self.assertRaises(ValueError):
                 adapter.fetch_archive(entry, Path(tmp))
 
+    def test_disconnected_range_continues_at_next_unread_byte(self):
+        class Broken(io.BytesIO):
+            def read(self, size):
+                if self.tell():
+                    raise ConnectionResetError()
+                return super().read(2)
+
+        first = Broken(b"ab")
+        second = io.BytesIO(b"cd")
+        for stream, start in [(first, 30), (second, 32)]:
+            stream.status = 206
+            stream.headers = {"Content-Range": f"bytes {start}-33/100"}
+        destination = io.BytesIO()
+        with patch("urllib.request.urlopen", side_effect=[first, second]) as get, patch("time.sleep"):
+            adapter.receive_range(destination, "https://zenodo.org/", 30, 33, 100)
+        self.assertEqual(destination.getvalue(), b"abcd")
+        self.assertEqual(
+            [x.args[0].get_header("Range") for x in get.call_args_list], ["bytes=30-33", "bytes=32-33"]
+        )
+
+    def test_truncated_response_and_connection_timeout_resume_without_duplicate_bytes(self):
+        first, rest = io.BytesIO(b"x"), io.BytesIO(b"yz")
+        for stream, start in ((first, 6), (rest, 7)):
+            stream.status = 206
+            stream.headers = {"Content-Range": f"bytes {start}-8/100"}
+        destination = io.BytesIO()
+        attempts = [first, URLError(TimeoutError()), rest]
+        with patch("urllib.request.urlopen", side_effect=attempts) as get, patch("time.sleep"):
+            adapter.receive_range(destination, "https://zenodo.org/", 6, 8, 100)
+        self.assertEqual(destination.getvalue(), b"xyz")
+        self.assertEqual(
+            [x.args[0].get_header("Range") for x in get.call_args_list],
+            ["bytes=6-8", "bytes=7-8", "bytes=7-8"],
+        )
+
+    def test_retry_limit_and_no_retry_on_http_error(self):
+        def empty(*args, **kwargs):
+            stream = io.BytesIO()
+            stream.status = 206
+            stream.headers = {"Content-Range": "bytes 0-3/100"}
+            return stream
+
+        with patch("urllib.request.urlopen", side_effect=empty) as get, patch("time.sleep") as wait:
+            with self.assertRaises(IncompleteRead):
+                adapter.receive_range(io.BytesIO(), "https://zenodo.org/", 0, 3, 100)
+            self.assertEqual(get.call_count, 4)
+            self.assertEqual(wait.call_count, 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            first = io.BytesIO(b"abc")
+            first.status = 206
+            first.headers = {"Content-Range": f"bytes 0-3/{adapter.PART_BYTES}"}
+            entry = dict(member=1, volume=0, offset=0, bytes=4, sha256=hashlib.sha256(b"abcd").hexdigest())
+            responses = [first, TimeoutError(), TimeoutError(), TimeoutError()]
+            with patch("urllib.request.urlopen", side_effect=responses), patch("time.sleep"):
+                with self.assertRaises(TimeoutError):
+                    adapter.fetch_archive(entry, Path(tmp))
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+        blocked = HTTPError("https://zenodo.org/", 429, "Too Many Requests", {}, None)
+        with patch("urllib.request.urlopen", side_effect=blocked) as get, self.assertRaises(HTTPError):
+            adapter.receive_range(io.BytesIO(), "https://zenodo.org/", 0, 3, 100)
+        get.assert_called_once()
+
     def test_no_partial_data_on_network_errors(self):
         with tempfile.TemporaryDirectory() as tmp:
             for status, value, data in (
                 (200, "bytes 0-3/10737418240", b"abcd"),
                 (206, "bytes 1-4/10737418240", b"abcd"),
-                (206, "bytes 0-3/10737418240", b"abc"),
             ):
                 stream = io.BytesIO(data)
                 stream.status = status

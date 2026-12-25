@@ -113,11 +113,12 @@ static class ActivityCheck {
         Check(logs==expected.GetProperty("logs").GetInt32() && total==expected.GetProperty("windows").GetInt32(),
             "Incomplete activity archive");
         Console.WriteLine(JsonSerializer.Serialize(new {activity="REPROD",logs,windows=total}));
-        CheckHeldOutLogs(directory,forest,expanded);
+        CheckHeldOutLogs(directory,forest,expanded,"holdout",6);
+        CheckHeldOutLogs(directory,forest,expanded,"validation",12);
     }
 
-    static void CheckHeldOutLogs(string directory,StreamingForest original,StreamingForest expanded) {
-        string Input(string name) => Path.Combine(directory,"reprod_holdout"+name);
+    static void CheckHeldOutLogs(string directory,StreamingForest original,StreamingForest expanded,string series,int count) {
+        string Input(string name) => Path.Combine(directory,"reprod_"+series+name);
         var context = new StreamingForest(Path.Combine(directory,"context_forest.json"),context:true);
         using var report=JsonDocument.Parse(File.ReadAllBytes(Input("_results.json")));
         var records=report.RootElement.GetProperty("records");
@@ -145,8 +146,8 @@ static class ActivityCheck {
                 if (name!="expanded") windows+=bits.Count;
             }
         }
-        Check(records.GetArrayLength()==6 && reader.ReadLine()==null,"Unexpected holdout size");
-        Console.WriteLine(JsonSerializer.Serialize(new {activity="REPROD holdout",logs=6,windows}));
+        Check(records.GetArrayLength()==count && reader.ReadLine()==null,"Unexpected holdout size");
+        Console.WriteLine(JsonSerializer.Serialize(new {activity="REPROD "+series,logs=count,windows}));
     }
 
     static void Match(StreamingForest model,double[] v,JsonElement value,JsonElement alert) {

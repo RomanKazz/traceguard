@@ -142,9 +142,12 @@ def main():
     else:
         summary = (args.local / "summary.csv").read_bytes()
         tail = (args.local / "central.bin").read_bytes()
-    rows, _, manifest = follow.inputs()
-    count = verify(summary, tail, manifest["logs"])
-    print("Сверены строки исходного каталога", count, "и диапазоны новой серии", len(rows))
+    _, _, manifest = follow.inputs()
+    from .activity.external import manifest as external_logs
+
+    logs = manifest["logs"] + external_logs("holdout") + external_logs("validation")
+    count = verify(summary, tail, logs)
+    print("Сверены строки исходного каталога", count, "и диапазоны после пилота", len(logs))
 
 
 if __name__ == "__main__":

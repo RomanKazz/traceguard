@@ -350,10 +350,43 @@ def ranges(part, start, size):
         start = 0
 
 
+def receive_range(target, url, left, right, volume_size):
+    """Retry a broken transfer from the first missing byte in the current temporary file."""
+    import time
+    import urllib.request
+    from http.client import IncompleteRead
+    from urllib.error import URLError
+
+    failures = 0
+    while left <= right:
+        end = min(right, left + 16 * 1024**2 - 1)
+        request = urllib.request.Request(url, headers={"Range": f"bytes={left}-{end}"})
+        try:
+            with urllib.request.urlopen(request, timeout=120) as resp:
+                require(
+                    resp.status == 206
+                    and resp.headers.get("Content-Range") == f"bytes {left}-{end}/{volume_size}",
+                    "Source did not honor the requested byte range",
+                )
+                while left <= end:
+                    block = resp.read(min(65536, end - left + 1))
+                    if not block:
+                        raise IncompleteRead(b"", end - left + 1)
+                    require(len(block) <= end - left + 1, "Oversized archive response")
+                    target.write(block)
+                    left += len(block)
+            failures = 0
+        except (ConnectionError, TimeoutError, IncompleteRead, URLError) as exc:
+            if isinstance(exc, URLError) and not isinstance(exc.reason, (ConnectionError, TimeoutError)):
+                raise
+            if failures >= 3:
+                raise
+            time.sleep(2**failures)
+            failures += 1
+
+
 def fetch_archive(record, folder):
     """Read only fixed ranges into a temporary file. Publish only after digest verification."""
-    import urllib.request
-
     index, part, start, total = (record[k] for k in ("member", "volume", "offset", "bytes"))
     require(type(index) is int and 1 <= index <= 405, "Unrecognized record")
     requests = list(ranges(part, start, total))
@@ -371,19 +404,7 @@ def fetch_archive(record, folder):
             for volume, left, right, volume_size in requests:
                 suffix = f"z{volume + 1:02d}" if volume < 12 else "zip"
                 url = f"https://zenodo.org/records/8123115/files/pmls_split.{suffix}?download=1"
-                request = urllib.request.Request(url, headers={"Range": f"bytes={left}-{right}"})
-                with urllib.request.urlopen(request, timeout=120) as resp:
-                    require(
-                        resp.status == 206
-                        and resp.headers.get("Content-Range") == f"bytes {left}-{right}/{volume_size}",
-                        "Source did not honor the requested byte range",
-                    )
-                    remaining = right - left + 1
-                    while remaining:
-                        block = resp.read(min(2**20, remaining))
-                        require(block, "Partial archive")
-                        target.write(block)
-                        remaining -= len(block)
+                receive_range(target, url, left, right, volume_size)
         require(
             path.stat().st_size == total and archive_digest(path) == record["sha256"],
             "Downloaded PML archive differs",
