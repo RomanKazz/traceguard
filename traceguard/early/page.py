@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from .figures import figures
 from .public import PROJECT, RESULT, PLAN, check
 from ..api_validation import RESULTS as API_RESULTS
 from ..reprod import RESULTS as REPROD_RESULTS
@@ -291,6 +292,8 @@ def build_archive():
 
 
 def verify():
+    for path, svg in figures().items():
+        require(path.read_text(encoding="utf-8") == svg, f"Outdated README figure: {path.name}")
     require(CSV.read_text(encoding="utf-8") == session_table(), "Outdated session table")
     require(PAGE.read_text(encoding="utf-8") == render(), "Outdated public results page")
     with ZipFile(ARCHIVE) as archive:
@@ -308,6 +311,9 @@ if __name__ == "__main__":
     if args.check:
         verify()
     else:
+        for path, svg in figures().items():
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(svg.encode("utf-8"))
         CSV.write_bytes(session_table().encode("utf-8"))
         PAGE.write_bytes(render().encode("utf-8"))
         build_archive()

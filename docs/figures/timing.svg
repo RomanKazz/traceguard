@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="376" height="210" viewBox="0 0 376 210">
+<title>Время от первой записи, мс</title>
+<style>
+text { font: 14px Arial, sans-serif; fill: #142f3e; font-variant-numeric: tabular-nums }
+.title { font-size: 18px; font-weight: bold }
+.label { font-size: 13px; fill: #415968 }
+.value { font-weight: bold }
+.bg { fill: #f5f8fa } .track { fill: #dde6eb } .end { fill: #8398aa }
+.hit { fill: #007565 } .false { fill: #b34d14 } .miss { fill: #b3c2cd }
+@media (prefers-color-scheme: dark) {
+  text { fill: #edf4f8 } .label { fill: #b7c8d6 }
+  .bg { fill: #161f29 } .track { fill: #303e4d } .end { fill: #8196af }
+  .hit { fill: #49d4b8 } .false { fill: #ffa76b } .miss { fill: #536475 }
+}
+</style>
+<rect width="376" height="210" class="bg" rx="9"/>
+<text x="18" y="30" class="title" text-anchor="start">Время от первой записи, мс</text>
+<text x="18" y="52" class="label" text-anchor="start">12 запусков · 128 файлов по 1 КиБ без пауз</text>
+<text x="33" y="162" class="label" text-anchor="end">0</text>
+<rect x="42" y="158.00" width="316.00" height="1.00" rx="2" class="track"/>
+<text x="33" y="134" class="label" text-anchor="end">20</text>
+<rect x="42" y="130.00" width="316.00" height="1.00" rx="2" class="track"/>
+<text x="33" y="106" class="label" text-anchor="end">40</text>
+<rect x="42" y="102.00" width="316.00" height="1.00" rx="2" class="track"/>
+<text x="33" y="78" class="label" text-anchor="end">60</text>
+<rect x="42" y="74.00" width="316.00" height="1.00" rx="2" class="track"/>
+<rect x="49" y="98.50" width="12.00" height="59.50" rx="2" class="end"/>
+<circle cx="55" cy="153.23" r="4.5" class="hit"/>
+<rect x="76" y="123.48" width="12.00" height="34.52" rx="2" class="end"/>
+<circle cx="82" cy="152.88" r="4.5" class="hit"/>
+<rect x="102" y="122.23" width="12.00" height="35.77" rx="2" class="end"/>
+<circle cx="108" cy="155.61" r="4.5" class="hit"/>
+<rect x="128" y="120.00" width="12.00" height="38.00" rx="2" class="end"/>
+<circle cx="134" cy="155.20" r="4.5" class="hit"/>
+<rect x="154" y="111.32" width="12.00" height="46.68" rx="2" class="end"/>
+<circle cx="160" cy="155.63" r="4.5" class="hit"/>
+<rect x="181" y="127.30" width="12.00" height="30.70" rx="2" class="end"/>
+<circle cx="187" cy="155.58" r="4.5" class="hit"/>
+<rect x="207" y="117.31" width="12.00" height="40.69" rx="2" class="end"/>
+<circle cx="213" cy="155.61" r="4.5" class="hit"/>
+<rect x="234" y="112.87" width="12.00" height="45.13" rx="2" class="end"/>
+<circle cx="240" cy="144.67" r="4.5" class="hit"/>
+<rect x="260" y="87.27" width="12.00" height="70.73" rx="2" class="end"/>
+<circle cx="266" cy="154.37" r="4.5" class="hit"/>
+<rect x="286" y="116.29" width="12.00" height="41.71" rx="2" class="end"/>
+<circle cx="292" cy="154.39" r="4.5" class="hit"/>
+<rect x="312" y="120.18" width="12.00" height="37.82" rx="2" class="end"/>
+<circle cx="318" cy="155.41" r="4.5" class="hit"/>
+<rect x="339" y="119.72" width="12.00" height="38.28" rx="2" class="end"/>
+<circle cx="345" cy="155.03" r="4.5" class="hit"/>
+<text x="18" y="191" class="label" text-anchor="start">Среднее</text>
+<circle cx="94" cy="186.00" r="4.5" class="hit"/>
+<text x="105" y="191" class="value" text-anchor="start">Тревога 2,88</text>
+<rect x="232" y="181.00" width="10.00" height="10.00" rx="2" class="end"/>
+<text x="248" y="191" class="value" text-anchor="start">Конец 30,92</text>
+</svg>

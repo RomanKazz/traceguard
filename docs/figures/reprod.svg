@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="376" height="210" viewBox="0 0 376 210">
+<title>Журналы вымогателей REPROD</title>
+<style>
+text { font: 14px Arial, sans-serif; fill: #142f3e; font-variant-numeric: tabular-nums }
+.title { font-size: 18px; font-weight: bold }
+.label { font-size: 13px; fill: #415968 }
+.value { font-weight: bold }
+.bg { fill: #f5f8fa } .track { fill: #dde6eb } .end { fill: #8398aa }
+.hit { fill: #007565 } .false { fill: #b34d14 } .miss { fill: #b3c2cd }
+@media (prefers-color-scheme: dark) {
+  text { fill: #edf4f8 } .label { fill: #b7c8d6 }
+  .bg { fill: #161f29 } .track { fill: #303e4d } .end { fill: #8196af }
+  .hit { fill: #49d4b8 } .false { fill: #ffa76b } .miss { fill: #536475 }
+}
+</style>
+<rect width="376" height="210" class="bg" rx="9"/>
+<text x="18" y="30" class="title" text-anchor="start">Журналы вымогателей REPROD</text>
+<text x="18" y="52" class="label" text-anchor="start">Повторный анализ · одна точка — один журнал</text>
+<text x="18" y="93" class="" text-anchor="start">Серия 1</text>
+<text x="358" y="93" class="value" text-anchor="end">23 из 30</text>
+<circle cx="91" cy="81.00" r="4.5" class="hit"/>
+<circle cx="104" cy="81.00" r="4.5" class="hit"/>
+<circle cx="117" cy="81.00" r="4.5" class="hit"/>
+<circle cx="130" cy="81.00" r="4.5" class="hit"/>
+<circle cx="143" cy="81.00" r="4.5" class="hit"/>
+<circle cx="156" cy="81.00" r="4.5" class="hit"/>
+<circle cx="169" cy="81.00" r="4.5" class="hit"/>
+<circle cx="182" cy="81.00" r="4.5" class="hit"/>
+<circle cx="195" cy="81.00" r="4.5" class="hit"/>
+<circle cx="208" cy="81.00" r="4.5" class="hit"/>
+<circle cx="221" cy="81.00" r="4.5" class="hit"/>
+<circle cx="234" cy="81.00" r="4.5" class="hit"/>
+<circle cx="247" cy="81.00" r="4.5" class="hit"/>
+<circle cx="260" cy="81.00" r="4.5" class="hit"/>
+<circle cx="273" cy="81.00" r="4.5" class="hit"/>
+<circle cx="91" cy="95.00" r="4.5" class="hit"/>
+<circle cx="104" cy="95.00" r="4.5" class="hit"/>
+<circle cx="117" cy="95.00" r="4.5" class="hit"/>
+<circle cx="130" cy="95.00" r="4.5" class="hit"/>
+<circle cx="143" cy="95.00" r="4.5" class="hit"/>
+<circle cx="156" cy="95.00" r="4.5" class="hit"/>
+<circle cx="169" cy="95.00" r="4.5" class="hit"/>
+<circle cx="182" cy="95.00" r="4.5" class="hit"/>
+<circle cx="195" cy="95.00" r="4.5" class="miss"/>
+<circle cx="208" cy="95.00" r="4.5" class="miss"/>
+<circle cx="221" cy="95.00" r="4.5" class="miss"/>
+<circle cx="234" cy="95.00" r="4.5" class="miss"/>
+<circle cx="247" cy="95.00" r="4.5" class="miss"/>
+<circle cx="260" cy="95.00" r="4.5" class="miss"/>
+<circle cx="273" cy="95.00" r="4.5" class="miss"/>
+<text x="18" y="130" class="" text-anchor="start">Серия 2</text>
+<text x="358" y="130" class="value" text-anchor="end">6 из 6</text>
+<circle cx="91" cy="125.00" r="4.5" class="hit"/>
+<circle cx="104" cy="125.00" r="4.5" class="hit"/>
+<circle cx="117" cy="125.00" r="4.5" class="hit"/>
+<circle cx="130" cy="125.00" r="4.5" class="hit"/>
+<circle cx="143" cy="125.00" r="4.5" class="hit"/>
+<circle cx="156" cy="125.00" r="4.5" class="hit"/>
+<text x="18" y="167" class="" text-anchor="start">Серия 3</text>
+<text x="358" y="167" class="value" text-anchor="end">9 из 12</text>
+<circle cx="91" cy="162.00" r="4.5" class="hit"/>
+<circle cx="104" cy="162.00" r="4.5" class="hit"/>
+<circle cx="117" cy="162.00" r="4.5" class="hit"/>
+<circle cx="130" cy="162.00" r="4.5" class="hit"/>
+<circle cx="143" cy="162.00" r="4.5" class="hit"/>
+<circle cx="156" cy="162.00" r="4.5" class="hit"/>
+<circle cx="169" cy="162.00" r="4.5" class="hit"/>
+<circle cx="182" cy="162.00" r="4.5" class="hit"/>
+<circle cx="195" cy="162.00" r="4.5" class="hit"/>
+<circle cx="208" cy="162.00" r="4.5" class="miss"/>
+<circle cx="221" cy="162.00" r="4.5" class="miss"/>
+<circle cx="234" cy="162.00" r="4.5" class="miss"/>
+<circle cx="23" cy="189.00" r="4.5" class="hit"/>
+<text x="35" y="194" class="label" text-anchor="start">Есть сигнал</text>
+<circle cx="151" cy="189.00" r="4.5" class="miss"/>
+<text x="163" y="194" class="label" text-anchor="start">Нет сигнала</text>
+</svg>
