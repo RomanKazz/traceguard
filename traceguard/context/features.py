@@ -46,9 +46,16 @@ def context(events):
     if not n:
         return [0.0] * len(NAMES)
     data = pairs.values()
-    delta = [(w - r) / max(w, r) for r, w, _ in data if r]
+    return [sum(bool(flags & mask) for _, _, flags in data) / n for mask in (1, 2, 4)] + volumes(
+        [(r, w) for r, w, _ in data]
+    )
+
+
+def volumes(pairs):
+    """Seven dimensionless inputs for a nonempty group of (bytes read, bytes written)."""
+    n = len(pairs)
+    delta = [(w - r) / max(w, r) for r, w in pairs if r]
     return [
-        *(sum(bool(flags & mask) for _, _, flags in data) / n for mask in (1, 2, 4)),
         len(delta) / n,
         sum(d == 0 for d in delta) / n,
         sum(d < 0 for d in delta) / n,

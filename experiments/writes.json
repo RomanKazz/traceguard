@@ -1,0 +1,19 @@
+{
+  "id": "writes-v1",
+  "model": "d3c5579ee28014f4de0244901a04588db55c0dbbf17de743485fd6d83e68827b",
+  "question": "Can an independent passive write detector find incomplete batch edits without any rename? Compare with the prior detectors, their union with this forest, and a volume rule on the same writes.",
+  "inputs": "Eight distinct eligible paths within one second, non-overlapping batches. Use only successful creates, reads, writes and deletes. Ignore initial fills after create and consecutive writes to the same path without a read. For each write use up to 1024 prior relevant events in the last second.",
+  "training": "Only the 128 context_train processes. Reuse context forest parameters and process weighting. Leave out each of the eight task pairs in turn. Calibrate process maxima on the context cutoff grid with false positive cost 2. Compare with missing reads on a majority of paths or mean relative volume loss at the calibrated cutoff.",
+  "sessions": 8,
+  "pairs": [
+    ["inline_tabs", "inline_preview"],
+    ["inline_reverse", "inline_half"],
+    ["inline_number", "inline_first"],
+    ["inline_keys", "inline_keysample"],
+    ["inline_swap", "inline_mask"],
+    ["inline_clean", "inline_skip"]
+  ],
+  "test": "In a new disposable Windows directory edit only generated files in place. In each pair the first version retains all markers, the second loses markers. Reuse context counts, delays, task shuffle and seed schedule with a 20000 seed offset. Keep all six pairs, including compact valid exports and same-size edits. No intervention.",
+  "evaluation": "One alert per process. Report TP, FP and first write alert before completion. Compare all decisions with the Python replay. Repeat only for collection or verification failure. Keep the candidate passive and separate from any intervention.",
+  "retrospective": "Reuse context_test and benign_transfer_events as separate controls, plus REPROD positions 1-31, 32-37 and 38-49. The previous misses influenced this design. Exclude unknown attribution, keep known logs with no window. No inference about population accuracy or protection."
+}
