@@ -1,0 +1,131 @@
+{
+  "id": "reprod-validation-v1",
+  "source": "https://doi.org/10.5281/zenodo.8123115",
+  "members": [
+    167,
+    337,
+    211,
+    47,
+    378,
+    294,
+    68,
+    89,
+    59,
+    313,
+    230,
+    260
+  ],
+  "selection": "Positions 38 through 49 inclusive in the fixed 89-log order. Exclude the pilot, the first 31 and the next six. No replacements, threshold changes or retraining.",
+  "primary": "Count one alert per identified log when the original combined detector signals on at least one source instance. Separately report both orders, their intersection, known logs with no window, missing logs and unknown attribution. Interpret only as coverage on this sample of ransomware recordings.",
+  "comparison": "Also replay the fixed volume rule for both orders and the expanded forest in place of the original reverse forest. Report disagreements by log. No benign controls or intervention claims.",
+  "time": "For each instance report time from its first retained event to the first qualifying window and to its first alert. Never combine clocks across process instances. No threshold tuning based on these timings.",
+  "inputs": {
+    "reprod_extension.json": "6c9ac6babcd96c905052d4c2811b95b330515e9b72eb1b3d51b2686b8dc3d739",
+    "reprod_capture.json": "7a7fe3cd8deeb15787e41d561f2244da78cde8fa75a1fe403b93caaf095f60e3",
+    "activity_holdout.json": "308587fc58519ef45e6789ef2787874b335e13c2727680dcef6cea3474e82bd6",
+    "reprod_holdout_logs.json": "f9d2d7a822df73535cedf7fbd0d15ee5b88d8308d9d5889a8651dc34ff22b051",
+    "context_forest.json": "6d44a06fe9389ccaef69d9653d1432d2b3458fb00f13daeb64624454551a6ed5",
+    "context_freeze.json": "395446328b39c4193c792b7b012a326df0a3c1e6e08c3320ceeaa1f324d06d3c",
+    "activity_forest.json": "c70930239d8289a5c69aec913fd241bdcb3fafddad633b0bd88df22613f64a8d",
+    "activity_freeze.json": "4075191f45bcffacd6b7628364878bc6663fa6a266d82eb59cb185df4aab3460",
+    "activity_expanded_forest.json": "f5f6353defecd7d9dfa3be3af4a62b8fdc7c435e5e60d26ed27e9f2c8a10a6e0"
+  },
+  "archives": [
+    {
+      "member": 167,
+      "volume": 5,
+      "offset": 3449034746,
+      "bytes": 344528651,
+      "pml_bytes": 4024349099,
+      "crc32": 876260042
+    },
+    {
+      "member": 337,
+      "volume": 10,
+      "offset": 4368255880,
+      "bytes": 355950153,
+      "pml_bytes": 3933483873,
+      "crc32": 2527356224
+    },
+    {
+      "member": 211,
+      "volume": 6,
+      "offset": 6895373416,
+      "bytes": 351147876,
+      "pml_bytes": 3974423704,
+      "crc32": 1875325630
+    },
+    {
+      "member": 47,
+      "volume": 1,
+      "offset": 4328709351,
+      "bytes": 339847883,
+      "pml_bytes": 3981361808,
+      "crc32": 1181663576
+    },
+    {
+      "member": 378,
+      "volume": 11,
+      "offset": 6928454650,
+      "bytes": 388397634,
+      "pml_bytes": 4341470384,
+      "crc32": 344306052
+    },
+    {
+      "member": 294,
+      "volume": 9,
+      "offset": 1012916227,
+      "bytes": 355694708,
+      "pml_bytes": 3945081927,
+      "crc32": 1079187502
+    },
+    {
+      "member": 68,
+      "volume": 2,
+      "offset": 3131471573,
+      "bytes": 344726940,
+      "pml_bytes": 3957663267,
+      "crc32": 3415878881
+    },
+    {
+      "member": 89,
+      "volume": 2,
+      "offset": 10021129687,
+      "bytes": 330847440,
+      "pml_bytes": 3909322063,
+      "crc32": 1954971030
+    },
+    {
+      "member": 59,
+      "volume": 1,
+      "offset": 8124477847,
+      "bytes": 361449953,
+      "pml_bytes": 3881697548,
+      "crc32": 3430931171
+    },
+    {
+      "member": 313,
+      "volume": 9,
+      "offset": 7184722533,
+      "bytes": 338146893,
+      "pml_bytes": 3412343552,
+      "crc32": 3685963229
+    },
+    {
+      "member": 230,
+      "volume": 7,
+      "offset": 2088690489,
+      "bytes": 342464736,
+      "pml_bytes": 4084269095,
+      "crc32": 3691836750
+    },
+    {
+      "member": 260,
+      "volume": 8,
+      "offset": 525928520,
+      "bytes": 346677194,
+      "pml_bytes": 3876417411,
+      "crc32": 1129522624
+    }
+  ]
+}
