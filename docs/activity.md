@@ -160,9 +160,9 @@ dotnet run --project collectors/TraceGuard.LiveAi -- --check-model experiments
 
 | Что было зафиксировано | Состояние до проверки |
 |---|---|
-| [Основной план](../experiments/activity.json) и [первая модель](../experiments/activity_forest.json) | `2120062` и `7c9d4de` |
-| [План проверки на строках разной длины](../experiments/activity_stress.json) | `910b001` |
-| [План парного опыта](../experiments/activity_matched.json) и [модель после расширения обучения](../experiments/activity_mixed_forest.json) | `7a0f408` и `d36e658` |
+| [Основной план](../experiments/activity.json) и [первая модель](../experiments/activity_forest.json) | [`622db78`](https://github.com/RomanKazz/traceguard/commit/622db78f2d0c077804ee4441ccfb186fe80a66fe) и [`6a59424`](https://github.com/RomanKazz/traceguard/commit/6a59424063b574b0420969192fb7d7977765316c) |
+| [План проверки на строках разной длины](../experiments/activity_stress.json) | [`de50604`](https://github.com/RomanKazz/traceguard/commit/de50604b7f1d225d1f28e42e132f3783cd9f2175) |
+| [План парного опыта](../experiments/activity_matched.json) и [модель после расширения обучения](../experiments/activity_mixed_forest.json) | [`9a4b0db`](https://github.com/RomanKazz/traceguard/commit/9a4b0db3483cee3920c0d7e3d8da39871e9ab95e) и [`799487f`](https://github.com/RomanKazz/traceguard/commit/799487f22473a9057d1a33aad11cd7d390d5a0b5) |
 
 На исходном стенде `python3 -m traceguard.activity check --local` сверяет раскрытые числа с локальными записями. Для проверки [векторов REPROD](../experiments/activity_reprod.jsonl.gz) и [относительного времени](../experiments/activity_clock.jsonl.gz) по исходным 31 архиву предусмотрена отдельная команда `python3 -m traceguard.activity source`. Она использует [те же локальные файлы и парсер](reprod.md), ничего не загружает.
 
