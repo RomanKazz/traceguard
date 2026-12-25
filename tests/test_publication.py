@@ -1,5 +1,6 @@
 """Consistency checks for the public copy, without requiring the private lab."""
 
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -20,6 +21,17 @@ class PublishedEvidence(unittest.TestCase):
         table = page.session_table().splitlines()
         self.assertEqual(len(table), 1 + len(load(public.PLAN)["order"]))
         self.assertEqual(len({line.split(",")[0] for line in table[1:]}), len(table) - 1)
+
+    def test_windows_trials_and_file_counts(self):
+        data = load(public.RESULT)
+        self.assertEqual(set(data["summary"]["methods"]), {"early", "local_raw", "suffix2", "suffix4"})
+        self.assertEqual({k: v["total"] for k, v in data["summary"]["paced"].items()}, {"O": 0, "E": 360})
+        self.assertCountEqual([s["order"] for s in data["sessions"]], ["OE", "EO"] * 6)
+        for session in data["sessions"]:
+            self.assertEqual(set(session["modes"]), {"O", "E"})
+        self.assertEqual(
+            page.session_table().splitlines()[0].split(",")[2:4], ["saved_observe", "saved_windows"]
+        )
 
     def test_no_paths_or_process_identifiers_in_evidence(self):
         def inspect(value):
@@ -93,6 +105,23 @@ class PublishedEvidence(unittest.TestCase):
                     ]
                 )
             self.assertEqual(data_rows(9), expected)
+
+    def test_file_retention_chart_and_workbook(self):
+        paced = load(public.RESULT)["summary"]["paced"]
+        expected = [("Без остановки", paced["O"]["total"]), ("С остановкой", paced["E"]["total"])]
+        with ZipFile(ROOT / "presentation/TraceGuard.pptx") as deck:
+            chart = ET.fromstring(deck.read("ppt/slides/charts/chart1.xml"))
+            labels = chart.findall(".//{*}ser/{*}cat//{*}pt/{*}v")
+            counts = chart.findall(".//{*}ser/{*}val//{*}pt/{*}v")
+            self.assertEqual([p.text for p in labels], [label for label, _ in expected])
+            self.assertEqual([int(p.text) for p in counts], [count for _, count in expected])
+            (workbook,) = [name for name in deck.namelist() if name.endswith(".xlsx")]
+            with ZipFile(BytesIO(deck.read(workbook))) as data:
+                sheet = ET.fromstring(data.read("xl/worksheets/sheet1.xml"))
+                rows = sheet.findall(".//{*}row")[1:]
+                self.assertEqual(
+                    [("".join(row[0].itertext()), int(row[1].findtext("{*}v"))) for row in rows], expected
+                )
 
     def test_defence_artifacts(self):
         self.assertTrue((ROOT / "report/brief-report.pdf").read_bytes().startswith(b"%PDF-"))

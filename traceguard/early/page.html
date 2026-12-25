@@ -144,14 +144,14 @@ footer a{color:var(--green)}
 <p>Программы работали до конца. Для каждого метода учитывалась первая тревога за запуск. Своевременной считалась тревога до завершения последнего переименования.</p>
 <div class="table"><table><thead><tr><th>Метод</th><th>Имитации</th><th>Вовремя</th><th>Ложные тревоги</th><th>Ошибки экспорта</th></tr></thead><tbody id="comparison"></tbody></table></div>
 <p id="alertnote"></p>
-<details><summary>Ошибки по каждому обычному сценарию</summary><div class="table"><table><thead><tr><th>Обычная работа</th><th>Лес на Mac</th><th>Лес в Windows</th><th>Лес в Windows с проверкой</th></tr></thead><tbody id="controls"></tbody></table></div></details>
+<details><summary>Ошибки по каждому обычному сценарию</summary><div class="table"><table><thead><tr><th>Обычная работа</th><th>Лес без проверки</th><th>Лес с проверкой экспорта</th></tr></thead><tbody id="controls"></tbody></table></div></details>
 <p class="small">«Ошибки экспорта» показывают, сколько раз детектор заметил подмену одного байта. Оба правила проверены на тех же данных и отметках времени, что и локальная модель.</p>
 </section>
 <section id="timing">
 <h2>Время от первой записи до сигнала</h2>
 <p>Для выбранного сеанса показаны измерения в миллисекундах, для всех сеансов — медианы.</p>
 <div class="row"><label>Сеанс<select id="pick2" aria-label="Сеанс для задержки"></select></label></div>
-<div class="table"><table><thead><tr><th>Тестовая серия</th><th>Длительность</th><th>Лес на Mac с проверкой</th><th>Лес в Windows с проверкой</th><th>Успел в Windows</th></tr></thead><tbody id="speed"></tbody></table></div>
+<div class="table"><table><thead><tr><th>Тестовая серия</th><th>Длительность</th><th>До первой тревоги</th><th>Вовремя</th></tr></thead><tbody id="speed"></tbody></table></div>
 <details><summary>Из чего складывается время локальной тревоги</summary>
 <p>Все этапы измерены по одному счётчику Windows. Медианы этапов могут относиться к разным сеансам, поэтому их сумма может отличаться от общей медианы.</p>
 <div class="table"><table><thead><tr><th>Тестовая серия</th><th>Накопление событий</th><th>Доставка ETW</th><th>Разбор и модель</th><th>Запись решения</th></tr></thead><tbody id="parts"></tbody></table></div></details>
@@ -159,10 +159,10 @@ footer a{color:var(--green)}
 <section id="scope">
 <h2>Что проверено на стенде</h2>
 <p id="validity"></p>
-<p>Один и тот же лес из 100 деревьев оценивает события ETW из тестовой папки. На Mac используются секундные окна, в Windows — скользящая история. Различаются также доставка событий и момент проверки экспорта.</p>
+<p>В Windows случайный лес из 100 деревьев оценивает файловые операции каждого процесса за последнюю секунду. Для первой оценки нужны запись и переименование как минимум двух разных файлов.</p>
 <p>На стенде программы изменяли только тестовые документы. Сохранность файлов при реальной атаке не измерялась.</p>
-<details><summary>Результаты всех парных запусков с паузой</summary><div class="table"><table><thead><tr><th>Сеанс</th><th>Порядок</th><th>Без остановки</th><th>На Mac</th><th>В Windows</th><th>Разница</th></tr></thead><tbody id="all"></tbody></table></div>
-<p class="small">O — наблюдение, F — остановка по сигналу с Mac, E — остановка по локальному сигналу в Windows. Каждая перестановка встречается дважды.</p></details>
+<details><summary>Результаты всех парных запусков с паузой</summary><div class="table"><table><thead><tr><th>Сеанс</th><th>Порядок</th><th>Без остановки</th><th>С остановкой</th><th>Изменено до остановки</th></tr></thead><tbody id="all"></tbody></table></div>
+<p class="small">O — наблюдение, E — остановка по первой тревоге. В шести сеансах первым шло наблюдение, в остальных шести — остановка.</p></details>
 </section>
 <section id="context">
 <p class="kicker">События ETW · 128 обучающих и 216 контрольных запусков</p>
@@ -286,7 +286,7 @@ const {sessions,summary,plan}=data;
 const $=s=>document.getElementById(s);
 const val=(v,n=2)=>v==null?'нет сигнала':v.toLocaleString('ru-RU',{maximumFractionDigits:n});
 const frac=(a,b)=>val(a)+' / '+val(b);
-const names={host:'Лес на Mac',host_checked:'Лес на Mac с проверкой',local_raw:'Лес в Windows',early:'Лес в Windows с проверкой',suffix2:'Правило 2 с проверкой',suffix4:'Правило 4 с проверкой'};
+const names={local_raw:'Лес без проверки',early:'Лес с проверкой экспорта',suffix2:'Правило 2 с проверкой',suffix4:'Правило 4 с проверкой'};
 const tasks={load:'Повторная запись файлов',batch_export:'Зарегистрированный экспорт',lines:'Преобразование строк',slow:'Медленный экспорт',independent:'Экспорт из PowerShell',atomic_save:'Атомарное сохранение',batch_convert:'Пакетная конвертация',batch_reformat:'Форматирование'};
 const speeds={'simulation-32':'32 файла без пауз','simulation-128':'128 файлов без пауз',O:'32 файла с паузой'};
 function row(id,items,focus=false){
@@ -299,8 +299,8 @@ const A=summary.methods,n=sessions.length;
 for(const name of plan.methods){
  const q=A[name];row('comparison',[names[name],frac(q.total_tp,3*n),frac(q.total_timely,3*n),frac(q.total_fp,8*n),frac(q.total_challenge,2*n)],name==='early')
 }
-for(const k of plan.controls)row('controls',[tasks[k],...['host','local_raw','early'].map(m=>frac(A[m].false_alarms[k],n))]);
-for(const [i,s] of sessions.entries())row('all',[i+1,s.order,...[...'OFE'].map(k=>s.modes[k].saved),s.modes.E.saved-s.modes.F.saved]);
+for(const k of plan.controls)row('controls',[tasks[k],...['local_raw','early'].map(m=>frac(A[m].false_alarms[k],n))]);
+for(const [i,s] of sessions.entries())row('all',[i+1,s.order,...[...'OE'].map(k=>s.modes[k].saved),plan.file_count-s.modes.E.saved]);
 $('alertnote').textContent='Проверка каждого документа снизила число ложных тревог локального леса с '+A.local_raw.total_fp+' до '+A.early.total_fp+'. Независимый экспорт из PowerShell вызвал '+A.early.false_alarms.independent+' из них.';
 $('validity').textContent='Из '+data.attempts.length+' попыток в расчёт вошли '+n+'. В остальных при завершении записи остались незакрытые окна. Потеряно событий по счётчику ETW в принятых сеансах — '+summary.events_lost+'. Ошибок вспомогательного уведомления о переименовании — '+summary.watcher_errors+'. Эти сеансы остались в расчёте.';
 $('kicker').textContent='Windows 11 в Parallels. '+n+' сеансов с безопасной имитацией';
@@ -316,10 +316,10 @@ function update(){
  $('saved').replaceChildren();$('speed').replaceChildren();$('parts').replaceChildren();
  $('caption').textContent=paced?'Стенд останавливает свой тестовый процесс по первой тревоге. За запуск он меняет до 32 файлов по 1 МиБ с паузой 200 мс между файлами.':'Программа проверяет сигнал остановки между документами и завершает работу сама. Тестовые файлы по 1 КиБ меняются без искусственных пауз.';
  if(paced){
-   const counts=[...'OFE'].map(k=>selected?selected.modes[k].saved:summary.paced[k].total);
-   ['Без остановки','По сигналу с Mac','По сигналу из Windows'].forEach((label,i)=>bar(label,counts[i],denominator,i===2?'win':''));
-   $('effect').textContent='Локальный анализ сохранил на '+(counts[2]-counts[1])+' файлов больше, чем обработка на Mac.'+
-     (selected?'':' В среднем — на '+val(summary.change.mean)+' за запуск.');
+   const counts=[...'OE'].map(k=>selected?selected.modes[k].saved:summary.paced[k].total);
+   ['Без остановки','С остановкой'].forEach((label,i)=>bar(label,counts[i],denominator,i===1?'win':''));
+   $('effect').textContent='По первой тревоге стенд остановил процесс. Сохранилось '+val(100*counts[1]/denominator)+' % файлов. '+
+     (selected?'Процесс успел изменить '+val(denominator-counts[1])+' из '+plan.file_count+'.':'В среднем за запуск изменилось '+val((denominator-counts[1])/amount)+' файла из '+plan.file_count+'.');
  }else{
    const counts=['observe-','respond-'].map(k=>selected?selected.cooperative[k+mode].saved:summary.cooperative[k+mode].total);
    bar('Без реакции',counts[0],denominator);bar('С проверкой сигнала',counts[1],denominator,'win');
@@ -329,7 +329,7 @@ function update(){
  for(const k of plan.simulations){
    const c=selected?.cases[k],time=summary.timing[k];
    const first=m=>val(c?c.latency_ms[m]:A[m].latency_ms[k].median,3);
-   row('speed',[speeds[k],val(c?c.duration_ms:time.duration_ms.median,3),first('host_checked'),first('early'),c?(c.timely.includes('early')?'Да':'Нет'):frac(A.early.timely[k],n)]);
+   row('speed',[speeds[k],val(c?c.duration_ms:time.duration_ms.median,3),first('early'),c?(c.timely.includes('early')?'Да':'Нет'):frac(A.early.timely[k],n)]);
    row('parts',[speeds[k],...['evidence_ms','delivery_ms','evaluation_ms','logging_ms'].map(x=>val(c?c[x]:time[x].median,4))])
  }
  for(const id of ['pick','pick2'])$(id).value=sample;

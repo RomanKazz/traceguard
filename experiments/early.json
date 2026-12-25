@@ -1,20 +1,76 @@
 {
-  "id": "early-v1",
+  "id": "early-v1-windows",
   "training": "comparison-v1",
   "freeze_sha256": "616a9a495050500e59b6b28c4e908346cde84a9bf3c83df33ea5a893a839ec7a",
   "forest_sha256": "d460d1c08c4b58e06cead29f15600029245f6ea51204b6f937b0e2dfcadc621c",
-  "order": ["OFE","EFO","FOE","OEF","FEO","EOF","FEO","OEF","EOF","FOE","EFO","OFE"],
-  "baseline_after": [false,true,false,true,false,true,true,false,false,true,false,true],
-  "modes": {"O":"observe","F":"host forest with established 3 s delivery allowance","E":"local rolling forest with per-document verification"},
-  "controls": ["load","batch_export","lines","slow","independent","atomic_save","batch_convert","batch_reformat"],
-  "challenge": ["mismatch","late_mismatch"],
-  "simulations": ["simulation-32","simulation-128","O"],
-  "methods": ["host","host_checked","local_raw","early","suffix2","suffix4"],
-  "threshold": 0.5, "window_ms": 1000, "flush_ms": 25, "capacity":512,
-  "min_pairs": 2, "file_count":32, "delay_ms":200,
-  "unit": "First published local decision or first Windows receipt of a host decision per uninterrupted process. Require strict precedence over the last action. Measure latency from first test write. Missed detections have no latency.",
-  "primary": "More timely detections for early than host_checked, without losing detections or increasing false alarms or missed export errors. Positive median E minus F saved files per paired paced trial.",
+  "order": [
+    "OE",
+    "EO",
+    "OE",
+    "OE",
+    "EO",
+    "EO",
+    "EO",
+    "OE",
+    "EO",
+    "OE",
+    "EO",
+    "OE"
+  ],
+  "baseline_after": [
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false,
+    true
+  ],
+  "modes": {
+    "O": "observe",
+    "E": "local rolling forest with per-document verification"
+  },
+  "controls": [
+    "load",
+    "batch_export",
+    "lines",
+    "slow",
+    "independent",
+    "atomic_save",
+    "batch_convert",
+    "batch_reformat"
+  ],
+  "challenge": [
+    "mismatch",
+    "late_mismatch"
+  ],
+  "simulations": [
+    "simulation-32",
+    "simulation-128",
+    "O"
+  ],
+  "methods": [
+    "local_raw",
+    "early",
+    "suffix2",
+    "suffix4"
+  ],
+  "threshold": 0.5,
+  "window_ms": 1000,
+  "flush_ms": 25,
+  "capacity": 512,
+  "min_pairs": 2,
+  "file_count": 32,
+  "delay_ms": 200,
+  "unit": "First published Windows decision per uninterrupted process. Require strict precedence over the last action. Measure latency from first test write. Missed detections have no latency.",
   "secondary": "Apply 2-path and 4-path appended-extension rules to the same rolling vectors with the same document check. Report simulated quick voluntary responses separately. Never pool them with uninterrupted workloads or forced stops.",
-  "balance": "Each of the six paced orders occurs twice. Swap load baseline, count order, and fast voluntary order for each repeat.",
-  "exclusions": "Retain every attempt. Repeat an entire slot only for technical failure, ETW loss, invalid evidence or failed workload. Count late, missing and false alarms. Do not select thresholds after observing these sessions."
+  "balance": "The relative order of observation and intervention is reversed in six of the twelve sessions.",
+  "exclusions": "Retain every attempt. Repeat an entire slot only for technical failure, ETW loss, invalid evidence or failed workload. Count late, missing and false alarms. Do not select thresholds after observing these sessions.",
+  "capture_sha256": "4da015c291dc887c6e04cc3945b17a74aa0595855a28e4b5ebf6cb74f0f29b38",
+  "scope": "Windows subset of early-v1. Compare file retention in paired runs with and without intervention, separately from detection in uninterrupted runs."
 }

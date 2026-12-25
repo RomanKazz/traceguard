@@ -11,11 +11,15 @@ from ..quality_report import check_independent
 from ..study.models import require
 from ..supervised import settings, rehash
 
-PLAN = PROJECT / "experiments/early.json"
 OUTPUT = DATA / "early-v1"
+# Keep the immutable acquisition protocol beside its raw logs.
+PLAN = OUTPUT / "capture-plan.json"
 
 
 def collect(out=OUTPUT, single=False):
+    require(
+        PLAN.is_file(), "Missing private capture protocol. For published data run python -m traceguard check."
+    )
     if not out.exists():
         out.mkdir()
         atomic_json(out / "captures.json", dict(plan_sha256=digest(PLAN), attempts=[]))

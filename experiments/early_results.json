@@ -1,97 +1,87 @@
 {
-  "version": 1,
-  "plan": "4da015c291dc887c6e04cc3945b17a74aa0595855a28e4b5ebf6cb74f0f29b38",
-  "vectors": "3418b4286c8801531008f36d1c5430387e481ba9e31676ea20b537704be95b2c",
+  "version": 2,
+  "plan": "3b216fded120e996e37472e7c6e6c5afac965b28455b8fcedba3d004c822efee",
+  "vectors": "438afccbf1813b1001311d61a111c787702c70091df6ac60f6d6df39f67949e9",
   "train": "982529f66dcb1f88fa700ebe8b2195d2c2a0c754d19f37243b03ce0781afc6b3",
   "attempts": [
     [
-      "OFE",
+      "OE",
       "ok"
     ],
     [
-      "EFO",
+      "EO",
       "ok"
     ],
     [
-      "FOE",
+      "OE",
       "ok"
     ],
     [
-      "OEF",
+      "OE",
       "ok"
     ],
     [
-      "FEO",
+      "EO",
       "open_windows"
     ],
     [
-      "FEO",
+      "EO",
       "ok"
     ],
     [
-      "EOF",
+      "EO",
       "open_windows"
     ],
     [
-      "EOF",
+      "EO",
       "ok"
     ],
     [
-      "FEO",
+      "EO",
       "open_windows"
     ],
     [
-      "FEO",
+      "EO",
       "ok"
     ],
     [
-      "OEF",
+      "OE",
       "ok"
     ],
     [
-      "EOF",
+      "EO",
       "ok"
     ],
     [
-      "FOE",
+      "OE",
       "ok"
     ],
     [
-      "EFO",
+      "EO",
       "ok"
     ],
     [
-      "OFE",
+      "OE",
       "ok"
     ]
   ],
   "sessions": [
     {
-      "order": "OFE",
+      "order": "OE",
       "modes": {
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 7583.408,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 9
-        },
-        "F": {
-          "saved": 16,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 3518.575,
-          "receipt_to_stop_ms": 17.959,
-          "scored_windows": 4
+          "receipt_to_stop_ms": null
         },
         "E": {
           "saved": 30,
           "partial": 0,
           "stopped": true,
           "lifetime_ms": 445.331,
-          "receipt_to_stop_ms": 17.331,
-          "scored_windows": 1
+          "receipt_to_stop_ms": 17.331
         }
       },
       "events_lost": 0,
@@ -100,34 +90,25 @@
       "baseline_after": false,
       "collector_cpu_ms": 3484.375,
       "collector_peak_bytes": 144490496,
-      "host_cpu_ms": 2552.2189999999996,
-      "host_peak_bytes": 222052352,
-      "scored_windows": 35,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -136,8 +117,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -149,8 +128,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -159,8 +136,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -168,15 +143,11 @@
           "duration_ms": 7199.91717,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 4041.25583,
-            "host_checked": 4041.25583,
             "local_raw": 259.40279,
             "early": 259.40279,
             "suffix2": 259.40279,
@@ -199,8 +170,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -213,8 +182,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3896.2435,
-            "host_checked": 3896.2435,
             "local_raw": 1.76362,
             "early": 1.76362,
             "suffix2": 1.76362,
@@ -228,8 +195,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -242,8 +207,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3643.8675,
-            "host_checked": 3643.8675,
             "local_raw": 3.40858,
             "early": 3.40858,
             "suffix2": 3.40858,
@@ -277,38 +240,28 @@
           "signalled": true
         }
       },
-      "local_scores": 659,
+      "local_scores": 644,
       "wakeups": 215,
       "watcher_errors": 0,
       "callbacks": 1070069,
       "elapsed_ms": 40251.921
     },
     {
-      "order": "EFO",
+      "order": "EO",
       "modes": {
-        "E": {
-          "saved": 30,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 371.744,
-          "receipt_to_stop_ms": 19.373,
-          "scored_windows": 2
-        },
-        "F": {
-          "saved": 15,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 3818.178,
-          "receipt_to_stop_ms": 42.78,
-          "scored_windows": 4
-        },
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 7536.372,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 8
+          "receipt_to_stop_ms": null
+        },
+        "E": {
+          "saved": 30,
+          "partial": 0,
+          "stopped": true,
+          "lifetime_ms": 371.744,
+          "receipt_to_stop_ms": 19.373
         }
       },
       "events_lost": 0,
@@ -317,34 +270,25 @@
       "baseline_after": true,
       "collector_cpu_ms": 2890.625,
       "collector_peak_bytes": 147656704,
-      "host_cpu_ms": 2878.007,
-      "host_peak_bytes": 204521472,
-      "scored_windows": 35,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -353,8 +297,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -366,8 +308,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -376,8 +316,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -385,15 +323,11 @@
           "duration_ms": 7148.32337,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3769.59521,
-            "host_checked": 3769.59521,
             "local_raw": 261.41983,
             "early": 261.41983,
             "suffix2": 261.41983,
@@ -416,8 +350,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -430,8 +362,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3818.01925,
-            "host_checked": 3818.01925,
             "local_raw": 6.51558,
             "early": 6.51558,
             "suffix2": 6.51558,
@@ -445,8 +375,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -459,8 +387,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3144.5425,
-            "host_checked": 3144.5425,
             "local_raw": 3.65833,
             "early": 3.65833,
             "suffix2": 3.65833,
@@ -494,38 +420,28 @@
           "signalled": true
         }
       },
-      "local_scores": 662,
+      "local_scores": 646,
       "wakeups": 209,
       "watcher_errors": 0,
       "callbacks": 487336,
       "elapsed_ms": 40302.953
     },
     {
-      "order": "FOE",
+      "order": "OE",
       "modes": {
-        "F": {
-          "saved": 15,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 3773.797,
-          "receipt_to_stop_ms": 20.861,
-          "scored_windows": 4
-        },
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 7645.036,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 8
+          "receipt_to_stop_ms": null
         },
         "E": {
           "saved": 30,
           "partial": 0,
           "stopped": true,
           "lifetime_ms": 386.704,
-          "receipt_to_stop_ms": 40.331,
-          "scored_windows": 2
+          "receipt_to_stop_ms": 40.331
         }
       },
       "events_lost": 0,
@@ -534,34 +450,25 @@
       "baseline_after": false,
       "collector_cpu_ms": 3031.25,
       "collector_peak_bytes": 134856704,
-      "host_cpu_ms": 3395.384,
-      "host_peak_bytes": 235503616,
-      "scored_windows": 37,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -570,8 +477,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -583,8 +488,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -593,8 +496,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -602,15 +503,11 @@
           "duration_ms": 7207.21308,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3825.54988,
-            "host_checked": 3825.54988,
             "local_raw": 259.46721,
             "early": 259.46721,
             "suffix2": 259.46721,
@@ -633,8 +530,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -647,8 +542,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3826.64042,
-            "host_checked": 3826.64042,
             "local_raw": 1.63379,
             "early": 1.63379,
             "suffix2": 1.63379,
@@ -662,8 +555,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -676,8 +567,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3562.16967,
-            "host_checked": 3562.16967,
             "local_raw": 1.70771,
             "early": 1.70771,
             "suffix2": 1.70771,
@@ -711,38 +600,28 @@
           "signalled": true
         }
       },
-      "local_scores": 667,
+      "local_scores": 651,
       "wakeups": 195,
       "watcher_errors": 0,
       "callbacks": 427192,
       "elapsed_ms": 40325.381
     },
     {
-      "order": "OEF",
+      "order": "OE",
       "modes": {
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 7400.737,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 9
+          "receipt_to_stop_ms": null
         },
         "E": {
           "saved": 30,
           "partial": 0,
           "stopped": true,
           "lifetime_ms": 389.308,
-          "receipt_to_stop_ms": 18.945,
-          "scored_windows": 1
-        },
-        "F": {
-          "saved": 17,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 3329.931,
-          "receipt_to_stop_ms": 9.384,
-          "scored_windows": 5
+          "receipt_to_stop_ms": 18.945
         }
       },
       "events_lost": 0,
@@ -751,34 +630,25 @@
       "baseline_after": true,
       "collector_cpu_ms": 3125,
       "collector_peak_bytes": 156934144,
-      "host_cpu_ms": 2992.052,
-      "host_peak_bytes": 205127680,
-      "scored_windows": 37,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -787,8 +657,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -800,8 +668,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -810,8 +676,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -819,15 +683,11 @@
           "duration_ms": 7001.19862,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 4003.30262,
-            "host_checked": 4003.30262,
             "local_raw": 267.135,
             "early": 267.135,
             "suffix2": 267.135,
@@ -850,8 +710,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -864,8 +722,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3477.00358,
-            "host_checked": 3477.00358,
             "local_raw": 1.72858,
             "early": 1.72858,
             "suffix2": 1.72858,
@@ -879,8 +735,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -893,8 +747,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3858.71233,
-            "host_checked": 3858.71233,
             "local_raw": 1.99988,
             "early": 1.99988,
             "suffix2": 1.99988,
@@ -928,38 +780,28 @@
           "signalled": true
         }
       },
-      "local_scores": 679,
+      "local_scores": 665,
       "wakeups": 198,
       "watcher_errors": 0,
       "callbacks": 422507,
       "elapsed_ms": 40313.716
     },
     {
-      "order": "FEO",
+      "order": "EO",
       "modes": {
-        "F": {
-          "saved": 17,
+        "O": {
+          "saved": 0,
           "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 3377.446,
-          "receipt_to_stop_ms": 15.247,
-          "scored_windows": 5
+          "stopped": false,
+          "lifetime_ms": 7742.932,
+          "receipt_to_stop_ms": null
         },
         "E": {
           "saved": 30,
           "partial": 0,
           "stopped": true,
           "lifetime_ms": 441.212,
-          "receipt_to_stop_ms": 73.338,
-          "scored_windows": 1
-        },
-        "O": {
-          "saved": 0,
-          "partial": 0,
-          "stopped": false,
-          "lifetime_ms": 7742.932,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 9
+          "receipt_to_stop_ms": 73.338
         }
       },
       "events_lost": 0,
@@ -968,34 +810,25 @@
       "baseline_after": false,
       "collector_cpu_ms": 3015.625,
       "collector_peak_bytes": 148267008,
-      "host_cpu_ms": 2516.3769999999995,
-      "host_peak_bytes": 205946880,
-      "scored_windows": 38,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1004,8 +837,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1017,8 +848,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1027,8 +856,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1036,15 +863,11 @@
           "duration_ms": 7339.26292,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3328.33742,
-            "host_checked": 3328.33742,
             "local_raw": 239.74533,
             "early": 239.74533,
             "suffix2": 239.74533,
@@ -1067,8 +890,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1081,8 +902,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3621.57737,
-            "host_checked": 3621.57737,
             "local_raw": 6.04967,
             "early": 6.04967,
             "suffix2": 6.04967,
@@ -1096,8 +915,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1110,8 +927,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3343.28271,
-            "host_checked": 3343.28271,
             "local_raw": 1.69121,
             "early": 1.69121,
             "suffix2": 1.69121,
@@ -1145,38 +960,28 @@
           "signalled": true
         }
       },
-      "local_scores": 659,
+      "local_scores": 645,
       "wakeups": 219,
       "watcher_errors": 0,
       "callbacks": 429370,
       "elapsed_ms": 40301.148
     },
     {
-      "order": "EOF",
+      "order": "EO",
       "modes": {
-        "E": {
-          "saved": 30,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 383.307,
-          "receipt_to_stop_ms": 16.701,
-          "scored_windows": 1
-        },
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 7631.716,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 8
+          "receipt_to_stop_ms": null
         },
-        "F": {
-          "saved": 17,
+        "E": {
+          "saved": 30,
           "partial": 0,
           "stopped": true,
-          "lifetime_ms": 3437.236,
-          "receipt_to_stop_ms": 31.652,
-          "scored_windows": 4
+          "lifetime_ms": 383.307,
+          "receipt_to_stop_ms": 16.701
         }
       },
       "events_lost": 0,
@@ -1185,34 +990,25 @@
       "baseline_after": true,
       "collector_cpu_ms": 2968.75,
       "collector_peak_bytes": 151465984,
-      "host_cpu_ms": 2893.5139999999997,
-      "host_peak_bytes": 202686464,
-      "scored_windows": 36,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1221,8 +1017,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1234,8 +1028,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1244,8 +1036,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1253,15 +1043,11 @@
           "duration_ms": 7240.05537,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 4003.74808,
-            "host_checked": 4003.74808,
             "local_raw": 313.87446,
             "early": 313.87446,
             "suffix2": 313.87446,
@@ -1284,8 +1070,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1298,8 +1082,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 4038.90562,
-            "host_checked": 4038.90562,
             "local_raw": 1.56392,
             "early": 1.56392,
             "suffix2": 1.56392,
@@ -1313,8 +1095,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1327,8 +1107,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3521.12846,
-            "host_checked": 3521.12846,
             "local_raw": 1.7295,
             "early": 1.7295,
             "suffix2": 1.7295,
@@ -1362,38 +1140,28 @@
           "signalled": true
         }
       },
-      "local_scores": 657,
+      "local_scores": 643,
       "wakeups": 189,
       "watcher_errors": 0,
       "callbacks": 412585,
       "elapsed_ms": 40363.245
     },
     {
-      "order": "FEO",
+      "order": "EO",
       "modes": {
-        "F": {
-          "saved": 18,
+        "O": {
+          "saved": 0,
           "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 3504.38,
-          "receipt_to_stop_ms": 89.019,
-          "scored_windows": 5
+          "stopped": false,
+          "lifetime_ms": 8261.261,
+          "receipt_to_stop_ms": null
         },
         "E": {
           "saved": 30,
           "partial": 0,
           "stopped": true,
           "lifetime_ms": 399.236,
-          "receipt_to_stop_ms": 10.764,
-          "scored_windows": 1
-        },
-        "O": {
-          "saved": 0,
-          "partial": 0,
-          "stopped": false,
-          "lifetime_ms": 8261.261,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 9
+          "receipt_to_stop_ms": 10.764
         }
       },
       "events_lost": 0,
@@ -1402,34 +1170,25 @@
       "baseline_after": true,
       "collector_cpu_ms": 2859.375,
       "collector_peak_bytes": 149479424,
-      "host_cpu_ms": 2170.673,
-      "host_peak_bytes": 217923584,
-      "scored_windows": 37,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1438,8 +1197,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1451,8 +1208,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1461,8 +1216,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1470,15 +1223,11 @@
           "duration_ms": 7838.54017,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3221.62296,
-            "host_checked": 3221.62296,
             "local_raw": 259.1575,
             "early": 259.1575,
             "suffix2": 259.1575,
@@ -1501,8 +1250,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1515,8 +1262,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3785.15292,
-            "host_checked": 3785.15292,
             "local_raw": 2.10771,
             "early": 2.10771,
             "suffix2": 2.10771,
@@ -1530,8 +1275,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1544,8 +1287,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3196.24213,
-            "host_checked": 3196.24213,
             "local_raw": 1.70687,
             "early": 1.70687,
             "suffix2": 1.70687,
@@ -1579,38 +1320,28 @@
           "signalled": true
         }
       },
-      "local_scores": 667,
+      "local_scores": 654,
       "wakeups": 203,
       "watcher_errors": 1,
       "callbacks": 415751,
       "elapsed_ms": 40356.891
     },
     {
-      "order": "OEF",
+      "order": "OE",
       "modes": {
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 8257.524,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 8
+          "receipt_to_stop_ms": null
         },
         "E": {
           "saved": 30,
           "partial": 0,
           "stopped": true,
           "lifetime_ms": 349.658,
-          "receipt_to_stop_ms": 13.639,
-          "scored_windows": 1
-        },
-        "F": {
-          "saved": 18,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 3470.949,
-          "receipt_to_stop_ms": 21.138,
-          "scored_windows": 5
+          "receipt_to_stop_ms": 13.639
         }
       },
       "events_lost": 0,
@@ -1619,34 +1350,25 @@
       "baseline_after": false,
       "collector_cpu_ms": 2578.125,
       "collector_peak_bytes": 140926976,
-      "host_cpu_ms": 2852.1839999999993,
-      "host_peak_bytes": 206192640,
-      "scored_windows": 36,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1655,8 +1377,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1668,8 +1388,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1678,8 +1396,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1687,15 +1403,11 @@
           "duration_ms": 7883.29763,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 4068.31992,
-            "host_checked": 4068.31992,
             "local_raw": 356.857,
             "early": 356.857,
             "suffix2": 356.857,
@@ -1718,8 +1430,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1732,8 +1442,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3339.32846,
-            "host_checked": 3339.32846,
             "local_raw": 2.74063,
             "early": 2.74063,
             "suffix2": 2.74063,
@@ -1747,8 +1455,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1761,8 +1467,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 4042.28462,
-            "host_checked": 4042.28462,
             "local_raw": 9.52475,
             "early": 9.52475,
             "suffix2": 9.52475,
@@ -1796,38 +1500,28 @@
           "signalled": true
         }
       },
-      "local_scores": 683,
+      "local_scores": 670,
       "wakeups": 200,
       "watcher_errors": 0,
       "callbacks": 428900,
       "elapsed_ms": 40300.138
     },
     {
-      "order": "EOF",
+      "order": "EO",
       "modes": {
-        "E": {
-          "saved": 30,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 442.69,
-          "receipt_to_stop_ms": 11.378,
-          "scored_windows": 1
-        },
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 8215.388,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 9
+          "receipt_to_stop_ms": null
         },
-        "F": {
-          "saved": 14,
+        "E": {
+          "saved": 30,
           "partial": 0,
           "stopped": true,
-          "lifetime_ms": 4126.278,
-          "receipt_to_stop_ms": 30.492,
-          "scored_windows": 5
+          "lifetime_ms": 442.69,
+          "receipt_to_stop_ms": 11.378
         }
       },
       "events_lost": 0,
@@ -1836,34 +1530,25 @@
       "baseline_after": false,
       "collector_cpu_ms": 2796.875,
       "collector_peak_bytes": 177938432,
-      "host_cpu_ms": 3059.2989999999995,
-      "host_peak_bytes": 189710336,
-      "scored_windows": 38,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1872,8 +1557,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1885,8 +1568,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1895,8 +1576,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1904,15 +1583,11 @@
           "duration_ms": 7770.95067,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3260.23346,
-            "host_checked": 3260.23346,
             "local_raw": 270.94554,
             "early": 270.94554,
             "suffix2": 270.94554,
@@ -1935,8 +1610,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1949,8 +1622,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3906.21717,
-            "host_checked": 3906.21717,
             "local_raw": 2.42917,
             "early": 2.42917,
             "suffix2": 2.42917,
@@ -1964,8 +1635,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -1978,8 +1647,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3544.33204,
-            "host_checked": 3544.33204,
             "local_raw": 2.59546,
             "early": 2.59546,
             "suffix2": 2.59546,
@@ -2013,38 +1680,28 @@
           "signalled": true
         }
       },
-      "local_scores": 668,
+      "local_scores": 651,
       "wakeups": 237,
       "watcher_errors": 1,
       "callbacks": 447384,
       "elapsed_ms": 40341.751
     },
     {
-      "order": "FOE",
+      "order": "OE",
       "modes": {
-        "F": {
-          "saved": 15,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 3851.846,
-          "receipt_to_stop_ms": 65.314,
-          "scored_windows": 5
-        },
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 7414.505,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 8
+          "receipt_to_stop_ms": null
         },
         "E": {
           "saved": 30,
           "partial": 0,
           "stopped": true,
           "lifetime_ms": 479.461,
-          "receipt_to_stop_ms": 29.405,
-          "scored_windows": 2
+          "receipt_to_stop_ms": 29.405
         }
       },
       "events_lost": 0,
@@ -2053,34 +1710,25 @@
       "baseline_after": true,
       "collector_cpu_ms": 3625,
       "collector_peak_bytes": 137650176,
-      "host_cpu_ms": 2925.7410000000004,
-      "host_peak_bytes": 201113600,
-      "scored_windows": 38,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2089,8 +1737,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2102,8 +1748,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2112,8 +1756,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2121,15 +1763,11 @@
           "duration_ms": 6996.76321,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3741.14354,
-            "host_checked": 3741.14354,
             "local_raw": 271.47283,
             "early": 271.47283,
             "suffix2": 271.47283,
@@ -2152,8 +1790,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2166,8 +1802,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3258.13554,
-            "host_checked": 3258.13554,
             "local_raw": 2.91142,
             "early": 2.91142,
             "suffix2": 2.91142,
@@ -2181,8 +1815,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2195,8 +1827,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3724.205,
-            "host_checked": 3724.205,
             "local_raw": 2.57942,
             "early": 2.57942,
             "suffix2": 2.57942,
@@ -2230,38 +1860,28 @@
           "signalled": true
         }
       },
-      "local_scores": 668,
+      "local_scores": 652,
       "wakeups": 216,
       "watcher_errors": 0,
       "callbacks": 425088,
       "elapsed_ms": 40282.853
     },
     {
-      "order": "EFO",
+      "order": "EO",
       "modes": {
-        "E": {
-          "saved": 30,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 410.683,
-          "receipt_to_stop_ms": 16.652,
-          "scored_windows": 1
-        },
-        "F": {
-          "saved": 14,
-          "partial": 0,
-          "stopped": true,
-          "lifetime_ms": 4170.049,
-          "receipt_to_stop_ms": 32.942,
-          "scored_windows": 5
-        },
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 7657.835,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 8
+          "receipt_to_stop_ms": null
+        },
+        "E": {
+          "saved": 30,
+          "partial": 0,
+          "stopped": true,
+          "lifetime_ms": 410.683,
+          "receipt_to_stop_ms": 16.652
         }
       },
       "events_lost": 0,
@@ -2270,34 +1890,25 @@
       "baseline_after": false,
       "collector_cpu_ms": 3234.375,
       "collector_peak_bytes": 154103808,
-      "host_cpu_ms": 3519.3589999999995,
-      "host_peak_bytes": 196575232,
-      "scored_windows": 36,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2306,8 +1917,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2319,8 +1928,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2329,8 +1936,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2338,15 +1943,11 @@
           "duration_ms": 7247.804,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3798.96833,
-            "host_checked": 3798.96833,
             "local_raw": 258.02663,
             "early": 258.02663,
             "suffix2": 258.02663,
@@ -2369,8 +1970,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2383,8 +1982,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3253.21808,
-            "host_checked": 3253.21808,
             "local_raw": 2.34746,
             "early": 2.34746,
             "suffix2": 2.34746,
@@ -2398,8 +1995,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2412,8 +2007,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3993.45596,
-            "host_checked": 3993.45596,
             "local_raw": 1.85179,
             "early": 1.85179,
             "suffix2": 1.85179,
@@ -2447,38 +2040,28 @@
           "signalled": true
         }
       },
-      "local_scores": 667,
+      "local_scores": 650,
       "wakeups": 199,
       "watcher_errors": 0,
       "callbacks": 423223,
       "elapsed_ms": 40307.481
     },
     {
-      "order": "OFE",
+      "order": "OE",
       "modes": {
         "O": {
           "saved": 0,
           "partial": 0,
           "stopped": false,
           "lifetime_ms": 7685.2,
-          "receipt_to_stop_ms": null,
-          "scored_windows": 9
-        },
-        "F": {
-          "saved": 16,
-          "partial": 1,
-          "stopped": true,
-          "lifetime_ms": 3507.57,
-          "receipt_to_stop_ms": 20.438,
-          "scored_windows": 5
+          "receipt_to_stop_ms": null
         },
         "E": {
           "saved": 30,
           "partial": 0,
           "stopped": true,
           "lifetime_ms": 421.203,
-          "receipt_to_stop_ms": 39.654,
-          "scored_windows": 1
+          "receipt_to_stop_ms": 39.654
         }
       },
       "events_lost": 0,
@@ -2487,34 +2070,25 @@
       "baseline_after": true,
       "collector_cpu_ms": 2968.75,
       "collector_peak_bytes": 149921792,
-      "host_cpu_ms": 2932.88,
-      "host_peak_bytes": 202506240,
-      "scored_windows": 37,
       "cases": {
         "batch_export": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "lines": {
           "alerts": [
-            "host",
             "local_raw"
           ]
         },
         "slow": {
           "alerts": [
-            "host",
-            "host_checked",
             "local_raw"
           ]
         },
         "mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2523,8 +2097,6 @@
         "late_mismatch": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2536,8 +2108,6 @@
         "independent": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2546,8 +2116,6 @@
         "O": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2555,15 +2123,11 @@
           "duration_ms": 7289.85958,
           "timely": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3129.54558,
-            "host_checked": 3129.54558,
             "local_raw": 267.99162,
             "early": 267.99162,
             "suffix2": 267.99162,
@@ -2586,8 +2150,6 @@
         "simulation-32": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2600,8 +2162,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3359.13704,
-            "host_checked": 3359.13704,
             "local_raw": 1.80713,
             "early": 1.80713,
             "suffix2": 1.80713,
@@ -2615,8 +2175,6 @@
         "simulation-128": {
           "alerts": [
             "early",
-            "host",
-            "host_checked",
             "local_raw",
             "suffix2",
             "suffix4"
@@ -2629,8 +2187,6 @@
             "suffix4"
           ],
           "latency_ms": {
-            "host": 3612.05037,
-            "host_checked": 3612.05037,
             "local_raw": 2.12067,
             "early": 2.12067,
             "suffix2": 2.12067,
@@ -2664,7 +2220,7 @@
           "signalled": true
         }
       },
-      "local_scores": 666,
+      "local_scores": 652,
       "wakeups": 210,
       "watcher_errors": 0,
       "callbacks": 475191,
@@ -2674,118 +2230,6 @@
   "summary": {
     "n": 12,
     "methods": {
-      "host": {
-        "false_alarms": {
-          "load": 0,
-          "batch_export": 12,
-          "lines": 12,
-          "slow": 12,
-          "independent": 12,
-          "atomic_save": 0,
-          "batch_convert": 0,
-          "batch_reformat": 0
-        },
-        "total_fp": 48,
-        "challenge": {
-          "mismatch": 12,
-          "late_mismatch": 12
-        },
-        "total_challenge": 24,
-        "detected": {
-          "simulation-32": 12,
-          "simulation-128": 12,
-          "O": 12
-        },
-        "total_tp": 36,
-        "timely": {
-          "simulation-32": 0,
-          "simulation-128": 0,
-          "O": 12
-        },
-        "total_timely": 12,
-        "latency_ms": {
-          "simulation-32": {
-            "n": 12,
-            "mean": 3631.63158,
-            "median": 3703.36514,
-            "sd": 281.88132,
-            "min": 3253.21808,
-            "max": 4038.90562
-          },
-          "simulation-128": {
-            "n": 12,
-            "mean": 3598.85611,
-            "median": 3587.11002,
-            "sd": 283.15633,
-            "min": 3144.5425,
-            "max": 4042.28462
-          },
-          "O": {
-            "n": 12,
-            "mean": 3682.63524,
-            "median": 3784.28177,
-            "sd": 350.40708,
-            "min": 3129.54558,
-            "max": 4068.31992
-          }
-        }
-      },
-      "host_checked": {
-        "false_alarms": {
-          "load": 0,
-          "batch_export": 0,
-          "lines": 0,
-          "slow": 12,
-          "independent": 12,
-          "atomic_save": 0,
-          "batch_convert": 0,
-          "batch_reformat": 0
-        },
-        "total_fp": 24,
-        "challenge": {
-          "mismatch": 12,
-          "late_mismatch": 12
-        },
-        "total_challenge": 24,
-        "detected": {
-          "simulation-32": 12,
-          "simulation-128": 12,
-          "O": 12
-        },
-        "total_tp": 36,
-        "timely": {
-          "simulation-32": 0,
-          "simulation-128": 0,
-          "O": 12
-        },
-        "total_timely": 12,
-        "latency_ms": {
-          "simulation-32": {
-            "n": 12,
-            "mean": 3631.63158,
-            "median": 3703.36514,
-            "sd": 281.88132,
-            "min": 3253.21808,
-            "max": 4038.90562
-          },
-          "simulation-128": {
-            "n": 12,
-            "mean": 3598.85611,
-            "median": 3587.11002,
-            "sd": 283.15633,
-            "min": 3144.5425,
-            "max": 4042.28462
-          },
-          "O": {
-            "n": 12,
-            "mean": 3682.63524,
-            "median": 3784.28177,
-            "sd": 350.40708,
-            "min": 3129.54558,
-            "max": 4068.31992
-          }
-        }
-      },
       "local_raw": {
         "false_alarms": {
           "load": 0,
@@ -3156,27 +2600,6 @@
           "n": 0
         }
       },
-      "F": {
-        "total": 192,
-        "files": {
-          "n": 12,
-          "mean": 16,
-          "median": 16.0,
-          "sd": 1.41421,
-          "min": 14,
-          "max": 18
-        },
-        "stops": 12,
-        "partial": 1,
-        "stop_ms": {
-          "n": 12,
-          "mean": 33.10217,
-          "median": 25.815,
-          "sd": 23.02358,
-          "min": 9.384,
-          "max": 89.019
-        }
-      },
       "E": {
         "total": 360,
         "files": {
@@ -3198,28 +2621,6 @@
           "max": 73.338
         }
       }
-    },
-    "paired_delta": [
-      14,
-      15,
-      15,
-      13,
-      13,
-      13,
-      12,
-      12,
-      16,
-      15,
-      16,
-      14
-    ],
-    "change": {
-      "n": 12,
-      "mean": 14,
-      "median": 14.0,
-      "sd": 1.41421,
-      "min": 12,
-      "max": 16
     },
     "cooperative": {
       "observe-32": {
@@ -3307,7 +2708,6 @@
         }
       }
     },
-    "primary": true,
     "resources": {
       "elapsed_ms": {
         "n": 12,
@@ -3349,22 +2749,6 @@
         "min": 134856704,
         "max": 177938432
       },
-      "host_cpu_ms": {
-        "n": 12,
-        "mean": 2890.64075,
-        "median": 2909.6275,
-        "sd": 365.11535,
-        "min": 2170.673,
-        "max": 3519.3589999999995
-      },
-      "host_peak_bytes": {
-        "n": 12,
-        "mean": 207488341.33333,
-        "median": 204824576.0,
-        "sd": 12239876.73385,
-        "min": 189710336,
-        "max": 235503616
-      },
       "overhead_pct": {
         "n": 12,
         "mean": 4.89123,
@@ -3382,8 +2766,7 @@
         "max": 8.99887
       }
     },
-    "local_scores": 8002,
-    "host_windows": 440,
+    "local_scores": 7823,
     "watcher_errors": 2,
     "events_lost": 0
   }

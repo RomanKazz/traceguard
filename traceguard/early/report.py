@@ -338,7 +338,9 @@ def report(output=OUTPUT, verify=True):
         require(load(output / "report.json") == result, "Early report changed")
     else:
         atomic_json(output / "report.json", result)
-    from .public import publish
+    from .public import PLAN as PUBLIC_PLAN, publish
+
+    require(digest(PLAN) == load(PUBLIC_PLAN)["capture_sha256"], "Acquisition protocol changed")
 
     publish(result, evidence, study, verify=verify)
     print("Проверено решений на Windows", result["summary"]["local_scores"])

@@ -97,8 +97,7 @@ def summarize(plan, sessions):
             key: stats(s["cases"][name][key] for s in sessions if key in s["cases"][name])
             for key in ("duration_ms", "evidence_ms", "delivery_ms", "evaluation_ms", "logging_ms")
         }
-    saved = {k: [s["modes"][k]["saved"] for s in sessions] for k in "OFE"}
-    delta = [e - f for f, e in zip(saved["F"], saved["E"])]
+    saved = {k: [s["modes"][k]["saved"] for s in sessions] for k in plan["modes"]}
     pace = {
         k: dict(
             total=sum(v),
@@ -119,14 +118,6 @@ def summarize(plan, sessions):
             signals=sum(r["signalled"] for r in rows),
             latency_ms=stats(r["receipt_ms"] for r in rows if r["receipt_ms"] is not None),
         )
-    baseline, early = metrics["host_checked"], metrics["early"]
-    primary = (
-        early["total_timely"] > baseline["total_timely"]
-        and early["total_fp"] <= baseline["total_fp"]
-        and all(early["detected"][k] >= baseline["detected"][k] for k in plan["simulations"])
-        and all(early["challenge"][k] >= baseline["challenge"][k] for k in plan["challenge"])
-        and median(delta) > 0
-    )
     resources = {
         k: stats(s[k] for s in sessions)
         for k in (
@@ -135,8 +126,6 @@ def summarize(plan, sessions):
             "monitored_ms",
             "collector_cpu_ms",
             "collector_peak_bytes",
-            "host_cpu_ms",
-            "host_peak_bytes",
         )
     }
     resources["overhead_pct"] = stats(
@@ -145,18 +134,33 @@ def summarize(plan, sessions):
     resources["collector_cpu_pct_of_core"] = stats(
         round(100 * s["collector_cpu_ms"] / s["elapsed_ms"], 5) for s in sessions
     )
-    return dict(
+    result = dict(
         n=len(sessions),
         methods=metrics,
         timing=timing,
         paced=pace,
-        paired_delta=delta,
-        change=stats(delta),
         cooperative=fast,
-        primary=primary,
         resources=resources,
         local_scores=sum(s["local_scores"] for s in sessions),
-        host_windows=sum(s["scored_windows"] for s in sessions),
         watcher_errors=sum(s["watcher_errors"] for s in sessions),
         events_lost=sum(s["events_lost"] for s in sessions),
     )
+    # Only the full raw audit contains the additional acquisition arm.
+    if "F" in plan["modes"]:
+        delta = [e - f for f, e in zip(saved["F"], saved["E"])]
+        baseline, early = metrics["host_checked"], metrics["early"]
+        primary = (
+            early["total_timely"] > baseline["total_timely"]
+            and early["total_fp"] <= baseline["total_fp"]
+            and all(early["detected"][k] >= baseline["detected"][k] for k in plan["simulations"])
+            and all(early["challenge"][k] >= baseline["challenge"][k] for k in plan["challenge"])
+            and median(delta) > 0
+        )
+        resources.update({k: stats(s[k] for s in sessions) for k in ("host_cpu_ms", "host_peak_bytes")})
+        result.update(
+            paired_delta=delta,
+            change=stats(delta),
+            primary=primary,
+            host_windows=sum(s["scored_windows"] for s in sessions),
+        )
+    return result

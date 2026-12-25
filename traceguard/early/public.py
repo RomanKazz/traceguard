@@ -28,9 +28,6 @@ FIELDS = (
     "baseline_after",
     "collector_cpu_ms",
     "collector_peak_bytes",
-    "host_cpu_ms",
-    "host_peak_bytes",
-    "scored_windows",
     "cases",
     "cooperative",
     "local_scores",
@@ -61,22 +58,57 @@ def emit(path, content, verify):
         path.write_bytes(expected)
 
 
+def windows_session(session, evidence, plan):
+    """Select paired Windows trials without changing any original measurements."""
+    modes = plan["modes"]
+    methods = set(plan["methods"])
+    row = {k: session[k] for k in FIELDS}
+    row["order"] = "".join(k for k in session["order"] if k in modes)
+    row["modes"] = {
+        k: {key: value for key, value in session["modes"][k].items() if key != "scored_windows"}
+        for k in modes
+    }
+    row["cases"] = {}
+    for name, case in session["cases"].items():
+        selected = dict(case)
+        for key in ("alerts", "timely"):
+            if key in case:
+                selected[key] = [k for k in case[key] if k in methods]
+        if "latency_ms" in case:
+            selected["latency_ms"] = {k: v for k, v in case["latency_ms"].items() if k in methods}
+        row["cases"][name] = selected
+    trials = set(modes) | set(session["cooperative"])
+    vectors = dict(
+        frequency=evidence["frequency"],
+        tests={k: dict(duration=t["duration"], local=t["local"]) for k, t in evidence["tests"].items()},
+        extra={k: v for k, v in evidence["extra"].items() if k in trials},
+        files={k: v for k, v in evidence["files"].items() if k in trials},
+    )
+    row["local_scores"] -= sum(len(v) for k, v in evidence["extra"].items() if k not in trials)
+    return row, vectors
+
+
 def publish(result, evidence, study, verify=True):
     """Explicit allow-list so directories, command lines and wall clocks stay private."""
     train = public_set(PROJECT, study)
     compact = lambda x: json.dumps(x, separators=(",", ":"), allow_nan=False)
     emit(TRAIN, compact(train) + "\n", verify)
-    emit(EVIDENCE, "".join(compact(x) + "\n" for x in evidence), verify)
-    rows = [{k: v[k] for k in FIELDS} for v in result["sessions"]]
-    attempts = [[a["order"], EXCLUSIONS[a["error"]] if a["error"] else "ok"] for a in result["attempts"]]
+    plan = load(PLAN)
+    require(len(evidence) == len(result["sessions"]), "Missing session evidence")
+    rows, vectors = zip(*(windows_session(s, e, plan) for s, e in zip(result["sessions"], evidence)))
+    emit(EVIDENCE, "".join(compact(x) + "\n" for x in vectors), verify)
+    attempts = [
+        ["".join(k for k in a["order"] if k in plan["modes"]), EXCLUSIONS[a["error"]] if a["error"] else "ok"]
+        for a in result["attempts"]
+    ]
     output = dict(
-        version=1,
+        version=2,
         plan=digest(PLAN),
         vectors=digest(EVIDENCE),
         train=digest(TRAIN),
         attempts=attempts,
         sessions=rows,
-        summary=result["summary"],
+        summary=summarize(plan, rows),
     )
     emit(RESULT, json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False) + "\n", verify)
     check()
@@ -204,36 +236,18 @@ def replay_session(session, evidence, plan, trees):
     for name, row in evidence["tests"].items():
         local = replay_rows(row["local"], name, trees)
         count += len(local)
-        host = []
-        for tick, x, p, verified in row["host"]:
-            prob = round(score(trees, x), 12)
-            require(
-                type(tick) is int
-                and abs(prob - p) < 1e-12
-                and type(verified) is bool
-                and (not verified or (prob >= 0.5 and name in ("batch_export", "slow", "lines"))),
-                "Invalid host prediction in " + name,
-            )
-            host.append(
-                dict(
-                    receipt_qpc=tick,
-                    prediction=dict(
-                        comparison=dict(forest=prob), quality=dict(checked=prob >= 0.5 and not verified)
-                    ),
-                )
-            )
         duration = row["duration"]
         require(
-            host
+            set(row) == {"duration", "local"}
             and (
                 (type(duration) is int and duration > 0) if name in plan["simulations"] else duration is None
             ),
             "Unexpected test clock",
         )
-        actual = assess(local, host, (0, duration) if duration else None, frequency)
+        actual = assess(local, [], (0, duration) if duration else None, frequency)
         require(actual == session["cases"][name], "First alert or delay differs for " + name)
     require(
-        set(evidence["extra"]) == {"F", "E", "observe-32", "observe-128", "respond-32", "respond-128"},
+        set(evidence["extra"]) == {"E", "observe-32", "observe-128", "respond-32", "respond-128"},
         "Incomplete intervention set",
     )
     for name, rows in evidence["extra"].items():
@@ -242,7 +256,7 @@ def replay_session(session, evidence, plan, trees):
         if name == "E" and session["modes"]["E"]["stopped"]:
             require(any(r["alert"] for r in local), "Intervention without a local alert")
     require(count == session["local_scores"] and not session["events_lost"], "Missing scores or event loss")
-    require(set(session["modes"]) == set("OFE") and len(session["cooperative"]) == 4, "Missing file evidence")
+    require(set(session["modes"]) == set("OE") and len(session["cooperative"]) == 4, "Missing file evidence")
     check_files(session, evidence["files"])
     for k, m in session["modes"].items():
         require(
@@ -274,8 +288,6 @@ def comparison_vectors():
             for test in row["tests"].values():
                 for local in test["local"]:
                     yield local[0]
-                for remote in test["host"]:
-                    yield remote[1]
             for extra in row["extra"].values():
                 for local in extra:
                     yield local[0]
@@ -345,7 +357,7 @@ def check(refit=False, strict=False):
     plan, result = load(PLAN), load(RESULT)
     trees = model(plan)
     require(
-        result["version"] == 1
+        result["version"] == 2
         and result["plan"] == digest(PLAN)
         and result["vectors"] == digest(EVIDENCE)
         and result["train"] == digest(TRAIN),
