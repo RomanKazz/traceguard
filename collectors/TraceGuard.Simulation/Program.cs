@@ -9,9 +9,11 @@ if ((args.Length != 2 && args.Length != 3 && args.Length != 5) || !int.TryParse(
 bool cooperative = args.Length == 5;
 if (cooperative && args[3] != "observe" && args[3] != "respond") return 2;
 bool local = args.Length==3 && (args[2]=="local-observe" || args[2]=="local-respond");
-bool paced = args.Length >= 3 && !local;
+bool burst = cooperative && args[2]=="burst" && count==32 && args[3]=="observe"
+    && Guid.TryParseExact(Environment.GetEnvironmentVariable("TRACEGUARD_DEMO_ID"),"N",out _);
+bool paced = args.Length >= 3 && !local && !burst;
 if (paced && (args[2] != "paced" || count != 32)) return 2;
-int bytes = paced ? 1024 * 1024 : 1024;
+int bytes = (paced || burst) ? 1024 * 1024 : 1024;
 int delayMs = paced ? 200 : 0;
 var output=Path.GetFullPath(args[0]);
 var parent = @"C:\TraceGuardLab\Protected";

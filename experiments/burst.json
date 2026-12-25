@@ -1,0 +1,11 @@
+{
+  "id": "burst-v1",
+  "model": "early_forest.json",
+  "sha256": "d460d1c08c4b58e06cead29f15600029245f6ea51204b6f937b0e2dfcadc621c",
+  "pairs": 12,
+  "files": 32,
+  "bytes": 1048576,
+  "delay_ms": 0,
+  "order": ["OE","EO","OE","EO","OE","EO","OE","EO","OE","EO","OE","EO"],
+  "protocol": "Single Windows ETW session. Each child creates its own new set of test files. In O the fixture completes normally. In E the supervisor uses the first matching positive record for its own live child. Keep late or absent responses, partial writes and zero saved files. Count an original only if name and SHA-256 both match. This series tests the original early forest independently from the passive activity comparison."
+}

@@ -1,8 +1,8 @@
 #Requires -Version 5.1
 #Requires -RunAsAdministrator
-# A bounded, passive Windows demo. No Parallels, Python, raw logs or process control.
+# Passive by default. -Burst tests only new disposable fixtures launched by the supervisor.
 [CmdletBinding()]
-param()
+param([switch]$Burst)
 
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -24,7 +24,9 @@ foreach ($folder in @('C:\TraceGuardLab', 'C:\TraceGuardLab\Demos', 'C:\TraceGua
 }
 New-Item -Type Directory -Path $output, $root | Out-Null
 Copy-Item -LiteralPath $model -Destination "$output\forest.json"
-foreach ($name in @('LiveAi', 'Simulation', 'SequenceWorkloads')) {
+$build = @('LiveAi', 'Simulation')
+if ($Burst) { $build += 'Trial' } else { $build += 'SequenceWorkloads' }
+foreach ($name in $build) {
     & $dotnet build "$project\collectors\TraceGuard.$name" -c Release -o "$output\$name" --nologo -v:q
     if ($LASTEXITCODE -ne 0) { throw "Cannot build $name" }
 }
@@ -38,19 +40,25 @@ try {
     $start.FileName = "$output\LiveAi\TraceGuard.LiveAi.exe"
     $start.UseShellExecute = $false
     $start.Arguments = '"{0}" "{1}" "{2}" 15 --flush-ms 25 --demo' -f $output, $transport, $root
+    if ($Burst) { $start.Arguments = '"{0}" "{1}" "{2}" 45 --flush-ms 25 --demo' -f $output, $transport, $root }
     $collector = [Diagnostics.Process]::Start($start)
     $timer = [Diagnostics.Stopwatch]::StartNew()
     while (!(Test-Path -LiteralPath "$transport\ready.json")) {
         if ($collector.HasExited -or $timer.Elapsed.TotalSeconds -gt 12) { throw 'ETW startup failed' }
         Start-Sleep -Milliseconds 50
     }
-    & "$output\SequenceWorkloads\TraceGuard.SequenceWorkloads.exe" atomic_save "$output\ordinary"
-    if ($LASTEXITCODE -ne 0) { throw 'Ordinary task failed' }
-    & "$output\Simulation\TraceGuard.Simulation.exe" "$output\simulation" 128
-    if ($LASTEXITCODE -ne 0) { throw 'Simulation failed' }
+    if ($Burst) {
+        & "$output\Trial\TraceGuard.Trial.exe" --burst $demoId
+        if ($LASTEXITCODE -ne 0 -or $collector.HasExited) { throw 'Burst run failed' }
+    } else {
+        & "$output\SequenceWorkloads\TraceGuard.SequenceWorkloads.exe" atomic_save "$output\ordinary"
+        if ($LASTEXITCODE -ne 0) { throw 'Ordinary task failed' }
+        & "$output\Simulation\TraceGuard.Simulation.exe" "$output\simulation" 128
+        if ($LASTEXITCODE -ne 0) { throw 'Simulation failed' }
+    }
 } finally {
     $env:TRACEGUARD_DEMO_ID = $previous
-    if ($null -ne $collector -and !$collector.WaitForExit(30000)) { throw 'ETW session timeout' }
+    if ($null -ne $collector -and !$collector.WaitForExit(55000)) { throw 'ETW session timeout' }
 }
 if ($collector.ExitCode -ne 0) { throw 'Capture failed. Discard its decisions.' }
 $info = Get-Content -Raw -LiteralPath "$output\collector-summary.json" | ConvertFrom-Json
@@ -63,6 +71,21 @@ if ($info.events_lost -ne 0 -or $info.session_still_active -or $info.failure -or
 $decisions = @(Get-Content -LiteralPath "$output\early-decisions.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
 $times = [long[]](Get-Content -Raw -LiteralPath "$output\early-publication.json" | ConvertFrom-Json)
 if ($decisions.Count -ne $info.local_scores -or $times.Count -ne $decisions.Count) { throw 'Missing decisions' }
+if ($Burst) {
+    $expected = [Security.Cryptography.SHA256]::Create()
+    try { $hash = [BitConverter]::ToString($expected.ComputeHash([Text.Encoding]::ASCII.GetBytes(('A' * 1048576)))).Replace('-','').ToLowerInvariant() }
+    finally { $expected.Dispose() }
+    foreach ($pair in 1..12) {
+        foreach ($mode in @('O','E')) {
+            $name = '{0:D2}-{1}' -f $pair,$mode
+            $trial = Get-Content -Raw -LiteralPath "$output\$name.json" | ConvertFrom-Json
+            $saved = @($trial.hashes | Where-Object { $_.original -and $_.sha256 -ceq $hash }).Count
+            [pscustomobject]@{pair=$pair; mode=$mode; saved=$saved; requested=($null -ne $trial.requested)} | ConvertTo-Json -Compress
+        }
+    }
+    Write-Output "Results $output"
+    return
+}
 foreach ($task in @('ordinary', 'simulation')) {
     $metaFile = if ($task -eq 'ordinary') { 'metadata.json' } else { 'simulation-metadata.json' }
     $meta = Get-Content -Raw -LiteralPath "$output\$task\$metaFile" | ConvertFrom-Json
