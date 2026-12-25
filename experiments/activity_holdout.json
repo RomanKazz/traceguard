@@ -1,0 +1,54 @@
+{
+  "id": "activity-holdout-v1",
+  "seed": 92041,
+  "sessions": 8,
+  "inputs": {
+    "activity_train.jsonl": "31fd5d362e8c5b4c42d935137b33ddc1ceeb81fe99f51fb8b3a60ea703793d1c",
+    "activity_test.jsonl": "be7d1fb4110f34b889c63371f5e32bdcda760eab1bb3509b31b662f2ff5d51ce",
+    "activity_stress.jsonl": "5bc4095ae24b50d914ffb84f5516b61c87fc45f3f915c044b6b8ce65ae501941",
+    "activity_matched.jsonl": "bda3534075cca6d42a737dc58a3f49dfae8fe9f9db8c565f5707df912cf6ac9b",
+    "activity_forest.json": "c70930239d8289a5c69aec913fd241bdcb3fafddad633b0bd88df22613f64a8d",
+    "activity_mixed_forest.json": "4ee66f5b2a19775eba0c84041c64bca0e50a0906cc350a847899ad310fb1a1f3",
+    "context_forest.json": "6d44a06fe9389ccaef69d9653d1432d2b3458fb00f13daeb64624454551a6ed5",
+    "reprod_capture.json": "7a7fe3cd8deeb15787e41d561f2244da78cde8fa75a1fe403b93caaf095f60e3"
+  },
+  "development": "The original four series are now development data only. Train the same 20-feature forest on all 512 processes. Leave out each entire task pair (32 groups) to calibrate on the maximum per process. Minimize 3 FP + 2 FN, then fewer misses, then proximity to 0.5 and lower threshold. Fix model and cutoff before new Windows sessions or scoring any further external recordings.",
+  "holdout": [
+    "pipe_sorted",
+    "link_table",
+    "compact_ids",
+    "tax_codes",
+    "padded_total",
+    "cents",
+    "align_columns",
+    "duplicate_row"
+  ],
+  "fractions": {
+    "half": [
+      "pipe_sorted",
+      "padded_total",
+      "align_columns"
+    ],
+    "quarter": [
+      "link_table",
+      "compact_ids"
+    ],
+    "one_missing_per_document": [
+      "tax_codes",
+      "cents"
+    ],
+    "duplicate_instead_of_one": [
+      "duplicate_row"
+    ]
+  },
+  "test": "New paired conversions. Input padding varies from 1 to 12 spaces. Reuse activity.json count, delay, marker and task order schedules with fresh input seeds. Compare three forests and the peak-read rule (0.40). Measure first forest and candidate online. Count every process once. Accept a replacement only if false positives fall and detections do not fall relative to the original. No retries for classification errors.",
+  "external": "Next six unused REPROD log numbers in the original published order, including incomplete downloads from the previous series. Use only complete, verified PML files. No replacements or model changes. Report the two operation orders individually and combined. Absent process identification is unknown. A known process with no window is a non-alert.",
+  "members": [
+    353,
+    405,
+    140,
+    295,
+    38,
+    365
+  ]
+}

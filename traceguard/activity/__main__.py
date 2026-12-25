@@ -37,7 +37,7 @@ def main():
     commands.add_parser("report", help="пересчитать таблицу и сводку")
     commands.add_parser("freeze", help="однократно зафиксировать пороги и лес до начала теста")
     collect = commands.add_parser("collect", help="записать сеансы в виртуальной машине Windows")
-    collect.add_argument("phase", choices=("train", "test", "stress", "matched"))
+    collect.add_argument("phase", choices=("train", "test", "stress", "matched", "holdout"))
     commands.add_parser("freeze-mixed", help="зафиксировать лес и правила до парной проверки")
     args = parser.parse_args()
     try:

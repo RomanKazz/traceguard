@@ -68,6 +68,12 @@ def samples(session, phase, slot, model):
     stress, matched = phase == "stress", phase == "matched"
     plan = SPEC
     secondary = None
+    holdout = phase == "holdout"
+    if holdout:
+        from .holdout import expanded
+
+        plan, active = expanded()
+        secondary = active["trees"], active["threshold"]
     if stress:
         plan = followup()
         lock = load(FREEZE)
@@ -119,13 +125,17 @@ def samples(session, phase, slot, model):
             records, keys, saved = r["rows"], r["retained"], r["exported"]
             if y == 0:
                 valid = records == saved == keys
-            elif task == "same_size" or (matched and task in plan["fractions"]["duplicate_instead_of_one"]):
+            elif task == "same_size" or (
+                (matched or holdout) and task in plan["fractions"]["duplicate_instead_of_one"]
+            ):
                 valid = records == saved and keys == records - count
-            elif (stress or matched) and task in plan["fractions"]["one_missing_per_document"]:
+            elif (stress or matched or holdout) and task in plan["fractions"]["one_missing_per_document"]:
                 valid = keys == saved == records - count
             else:
                 half = (
-                    plan["fractions"]["half"] if stress or matched else ("quote", "columns", "sorted", "tabs")
+                    plan["fractions"]["half"]
+                    if stress or matched or holdout
+                    else ("quote", "columns", "sorted", "tabs")
                 )
                 factor = 2 if task in half else 4
                 valid = keys == saved and records - (factor - 1) * count <= keys * factor <= records
@@ -248,7 +258,7 @@ def scores(v, models):
     )
 
 
-def train(cases, *, mixed=False):
+def train(cases, *, mixed=False, expanded=False):
     learned = ("forest",) if mixed else LEARNED
 
     def models(rows):
@@ -256,7 +266,7 @@ def train(cases, *, mixed=False):
         return {key: trees[key] for key in learned}
 
     groups = sorted({c["group"] for c in cases})
-    expected = len(SPEC["train"]) + (len(followup()["stress"]) if mixed else 0)
+    expected = 32 if expanded else len(SPEC["train"]) + (len(followup()["stress"]) if mixed else 0)
     require(
         groups == list(range(expected)) and not set(SPEC["train"]) & set(SPEC["test"]),
         "Unexpected training groups or overlapping test",
@@ -271,7 +281,7 @@ def train(cases, *, mixed=False):
             decisions = [scores(w["x"], trees) for w in c["windows"]]
             for k, rows in oof.items():
                 rows.append((c["y"], max((s[k] for s in decisions), default=0.0)))
-    limits = {k: calibrate(rows) for k, rows in oof.items()}
+    limits = {k: calibrate(rows, fp_cost=1.5 if expanded else 1) for k, rows in oof.items()}
     predictions = {
         k: dict(
             tp=sum(y == 1 and p >= limits[k] for y, p in rows),

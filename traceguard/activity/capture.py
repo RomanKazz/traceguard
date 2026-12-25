@@ -2,7 +2,20 @@
 
 import json
 import uuid
-from .window import LOCAL, PLAN, SPEC, MODEL, FREEZE, FOLLOW, MATCH_PLAN, MIXED, PATHS, replay
+from .window import (
+    LOCAL,
+    PLAN,
+    SPEC,
+    MODEL,
+    FREEZE,
+    FOLLOW,
+    MATCH_PLAN,
+    MIXED,
+    PATHS,
+    replay,
+    HOLDOUT,
+    EXPANDED,
+)
 from ..collection_v2 import digest
 from ..context.capture import FILES, run_guest
 from ..context.features import MODEL as ORIGINAL
@@ -12,8 +25,8 @@ from ..native_suite import load
 from ..study.models import require
 
 LEDGER = LOCAL / "attempts.json"
-PLANS = dict(stress=FOLLOW, matched=MATCH_PLAN)
-BUILDS = dict(stress="stress_build", matched="matched_build")
+PLANS = dict(stress=FOLLOW, matched=MATCH_PLAN, holdout=HOLDOUT)
+BUILDS = dict(stress="stress_build", matched="matched_build", holdout="holdout_build")
 PROOF = FILES + ["activity-events.jsonl", "activity-decisions.jsonl", "activity-publication.json"]
 
 
@@ -33,7 +46,8 @@ def trial(folder, phase, slot):
         receipt["phase"] == "move" + phase.title()
         and receipt["plan"] == digest(PLANS.get(phase, PLAN))
         and info.get("activity_comparison") == (digest(FREEZE) if phase == "stress" else None)
-        and info.get("activity_mixed") == (digest(MIXED) if phase == "matched" else None)
+        and info.get("activity_mixed")
+        == (digest(EXPANDED) if phase == "holdout" else digest(MIXED) if phase == "matched" else None)
         and receipt["slot"] == slot
         and info["local_forest"] == load(PLAN.with_name("context.json"))["original_model_sha256"]
         and info["context_forest"] == digest(ORIGINAL)
@@ -108,7 +122,7 @@ def trial(folder, phase, slot):
             evidence = [index, r["score"], r["alert"], times[i] - start]
             if phase == "stress":
                 evidence.extend([r["treeScore"], r["treeAlert"]])
-            if phase == "matched":
+            if phase in ("matched", "holdout"):
                 evidence.extend([r["mixedScore"], r["mixedAlert"]])
             scores.append(evidence)
         cases[c["job"]] = dict(
@@ -151,6 +165,8 @@ def read():
         require(data.get("follow") == digest(FOLLOW), "Follow-up plan changed")
     if any(a["phase"] == "matched" for a in data["attempts"]):
         require(data.get("matched") == digest(MATCH_PLAN), "Matched plan changed")
+    if any(a["phase"] == "holdout" for a in data["attempts"]):
+        require(data.get("holdout") == digest(HOLDOUT), "Holdout plan changed")
     return data
 
 
@@ -188,6 +204,11 @@ def collect(phase):
     state = read()
     model = None if phase == "train" else frozen()[0]
     build = BUILDS.get(phase, "build")
+    if phase == "holdout":
+        from .holdout import expanded
+
+        expanded()
+        state.setdefault("holdout", digest(HOLDOUT))
     if phase == "matched":
         from .matched import candidate
 

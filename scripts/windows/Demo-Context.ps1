@@ -3,7 +3,7 @@
 # Bounded ETW observation. No process intervention or user-supplied documents.
 [CmdletBinding()]
 param(
-    [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest','moveStress','moveMatched')][string]$Phase = 'demo',
+    [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest','moveStress','moveMatched','moveHoldout')][string]$Phase = 'demo',
     [ValidateRange(1,12)][int]$Slot = 1,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
     [switch]$ExportStudy
@@ -44,6 +44,10 @@ if ($activity) {
         $extra = "$project\experiments\activity_stress.json"
         $stress = Get-Content -Raw -LiteralPath $extra | ConvertFrom-Json
         $names = $stress.stress
+    }
+    if ($Phase -eq 'moveHoldout') {
+        $extra = "$project\experiments\activity_holdout.json"
+        $names = (Get-Content -Raw -LiteralPath $extra | ConvertFrom-Json).holdout
     }
     if ($Phase -eq 'moveMatched') {
         $extra = "$project\experiments\activity_matched.json"
@@ -104,7 +108,7 @@ $options = @()
 if ($activity) {
     $mode = '--activity-record'
     $options = @('-p:EnableSourceControlManagerQueries=false','-p:IncludeSourceRevisionInInformationalVersion=false')
-    if ($Phase -in @('moveTest','moveDemo','moveStress','moveMatched')) {
+    if ($Phase -in @('moveTest','moveDemo','moveStress','moveMatched','moveHoldout')) {
         $held = Get-Content -Raw -LiteralPath "$project\experiments\activity_freeze.json" | ConvertFrom-Json
         Copy-Item -LiteralPath "$project\experiments\activity_forest.json" -Destination "$output\activity-model.json"
         $activityHash = Get-FileDigest "$output\activity-model.json"
@@ -117,6 +121,15 @@ if ($activity) {
             if ($Phase -eq 'moveStress' -and ($stress.freeze_sha256 -cne $comparison -or
                 $stress.model_sha256 -cne $activityHash -or $stress.plan_sha256 -cne $held.plan_sha256)) {
                 throw 'Models changed after the first test'
+            }
+        }
+        if ($Phase -eq 'moveHoldout') {
+            # Same second scoring channel, with the frozen model for this phase.
+            $lock = Get-Content -Raw -LiteralPath "$project\experiments\activity_expanded_freeze.json" | ConvertFrom-Json
+            Copy-Item -LiteralPath "$project\experiments\activity_expanded_forest.json" -Destination "$output\activity-mixed.json"
+            $candidate = Get-FileDigest "$output\activity-mixed.json"
+            if ($candidate -cne $lock.model_sha256 -or (Get-FileDigest $extra) -cne $lock.holdout_sha256) {
+                throw 'Holdout forest or task plan changed'
             }
         }
         if ($Phase -in @('moveMatched','moveDemo')) {
@@ -199,7 +212,7 @@ if ($activity) {
     if (!$info.activity_enabled -or $info.activity_forest -cne $activityHash -or $info.activity_mixed -cne $candidate -or
         $info.activity_comparison -cne $comparison) { throw 'Unexpected activity collector' }
     $record.plan = Get-FileDigest $challenge
-    if ($Phase -in @('moveStress','moveMatched')) { $record.plan = Get-FileDigest $extra }
+    if ($Phase -in @('moveStress','moveMatched','moveHoldout')) { $record.plan = Get-FileDigest $extra }
     $record.fixture = Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll"
     $record.powershell = Get-FileDigest $PSCommandPath
 } elseif ($Phase -eq 'benign') {

@@ -24,7 +24,16 @@ MATCH_PLAN = DATA / "activity_matched.json"
 MATCH = DATA / "activity_matched.jsonl"
 MIXED = DATA / "activity_mixed_forest.json"
 MIX_LOCK = DATA / "activity_mixed_freeze.json"
-PATHS = {"train": TRAIN, "test": TEST, "stress": STRESS, "matched": MATCH}
+HOLDOUT = DATA / "activity_holdout.json"
+EXPANDED = DATA / "activity_expanded_forest.json"
+EXPANDED_LOCK = DATA / "activity_expanded_freeze.json"
+PATHS = {
+    "train": TRAIN,
+    "test": TEST,
+    "stress": STRESS,
+    "matched": MATCH,
+    "holdout": DATA / "activity_holdout.jsonl",
+}
 
 
 @dataclass

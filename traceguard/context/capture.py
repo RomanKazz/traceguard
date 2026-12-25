@@ -123,7 +123,18 @@ def check_trial(folder, phase, slot, previous=None):
 def run_guest(phase, slot, token):
     """Run only the predefined, bounded workloads in the local test guest."""
     require(
-        phase in ("train", "test", "benign", "exports", "moveTrain", "moveTest", "moveStress", "moveMatched")
+        phase
+        in (
+            "train",
+            "test",
+            "benign",
+            "exports",
+            "moveTrain",
+            "moveTest",
+            "moveStress",
+            "moveMatched",
+            "moveHoldout",
+        )
         and type(slot) is int
         and 1 <= slot <= 12
         and uuid.UUID(token).hex == token,

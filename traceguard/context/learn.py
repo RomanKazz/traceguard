@@ -58,7 +58,7 @@ def rule_volume(v):
     return 1.0 if v[3] < 0.5 else v[9]
 
 
-def calibrate(pairs):
+def calibrate(pairs, *, fp_cost=1):
     """Use process maxima, count unscored processes as negative for every cutoff."""
     n_pos = sum(y for y, _ in pairs)
     n_neg = len(pairs) - n_pos
@@ -67,7 +67,7 @@ def calibrate(pairs):
     def key(t):
         tp = sum(y == 1 and p >= t for y, p in pairs)
         tn = sum(y == 0 and p < t for y, p in pairs)
-        return tp * n_neg + tn * n_pos, tp, -round(abs(0.5 - t), 8), -t
+        return tp * n_neg + fp_cost * tn * n_pos, tp, -round(abs(0.5 - t), 8), -t
 
     return max(PLAN_DATA["cutoffs"], key=key)
 
