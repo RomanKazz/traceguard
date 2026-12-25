@@ -163,6 +163,12 @@ footer a{color:var(--green)}
 <p>На стенде программы изменяли только тестовые документы. Сохранность файлов при реальной атаке не измерялась.</p>
 <details><summary>Результаты всех парных запусков с паузой</summary><div class="table"><table><thead><tr><th>Сеанс</th><th>Порядок</th><th>Без остановки</th><th>С остановкой</th><th>Изменено до остановки</th></tr></thead><tbody id="all"></tbody></table></div>
 <p class="small">O — наблюдение, E — остановка по первой тревоге. В шести сеансах первым шло наблюдение, в остальных шести — остановка.</p></details>
+<details id="burst"><summary>Без пауз между файлами · четыре сеанса с остановкой</summary>
+<p>В каждом сеансе стенд провёл 12 пар запусков. В одной половине пары процесс менял все 32 файла по 1 МиБ. В другой контроллер останавливал собственный тестовый процесс после тревоги. Сохранность проверяли по имени и SHA-256.</p>
+<div class="row"><label for="burst-pair">Запуски</label><select id="burst-pair"><option value="all">Все 12 пар</option></select></div>
+<div class="table"><table><thead><tr><th>Получение сигнала</th><th>Без остановки</th><th>С остановкой</th></tr></thead><tbody id="burst-rows"></tbody></table></div>
+<p class="small">Лес и порог одинаковы. В двух последних сеансах сборщик сразу уведомлял контроллер. Эти измерения зависят от скорости записи на стенде.</p>
+</details>
 </section>
 <section id="context">
 <p class="kicker">События ETW · 128 обучающих и 216 контрольных запусков</p>
@@ -201,7 +207,7 @@ footer a{color:var(--green)}
 <section id="reprod">
 <p class="kicker">Внешняя проверка · журналы Process Monitor из REPROD</p>
 <h2>Сигналы в журналах вымогателей</h2>
-<p>После пилота из шести журналов удалось получить 31 из 89 выбранных записей. Модели и пороги зафиксированы заранее. Журнал засчитан при срабатывании хотя бы на одном экземпляре исходного процесса.</p>
+<p>После пилота из шести журналов в первую серию вошла 31 из 89 выбранных записей. Модели и пороги зафиксированы заранее. Журнал засчитан при срабатывании хотя бы на одном экземпляре исходного процесса.</p>
 <div class="row"><label for="cohort">Группа</label><select id="cohort">
 <option value="overall">Вся серия (31 журнал)</option>
 <option value="checkpoint">Первые 23 по плану</option>
@@ -220,6 +226,11 @@ footer a{color:var(--green)}
 <details><summary>Дополнительная проверка после дообучения</summary>
 <p id="follow-up"></p>
 <p>Оба варианта обучены только на данных Windows со стенда. Состав журналов в этой проверке не менялся. Выводы об общей точности и ложных тревогах требуют обычных программ из сопоставимой среды.</p></details>
+<details id="fresh"><summary>Следующие шесть журналов REPROD · отдельная проверка</summary>
+<p>Номера зафиксированы до анализа. Сигналы получены при записи до переименования. Для обратного порядка не нашлось подходящих окон. Обычных программ в этой выборке нет.</p>
+<div class="table"><table><thead><tr><th>Журнал</th><th>События</th><th>Окна</th><th>До сигнала, с</th></tr></thead><tbody id="fresh-rows"></tbody></table></div>
+<p class="small">Время отсчитано от первого учтённого события в экземпляре процесса, давшем сигнал. Это время по записи. Скорость остановки по нему определить нельзя.</p>
+</details>
 <details id="pilot"><summary>Пилотная серия из шести журналов</summary>
 <p>Первые шесть журналов выбраны до расчёта решений. В новую серию они не входят. Один журнал может содержать тысячи перекрывающихся окон.</p>
 <div class="row"><label for="real-view">Что показать</label><select id="real-view"><option value="log">Сигнал в журнале</option><option value="window">Число окон с сигналом</option></select></div>
@@ -264,6 +275,13 @@ footer a{color:var(--green)}
 <p id="move-diff" aria-live="polite"></p>
 <details><summary>Как устроена парная проверка</summary><p id="move-design"></p>
 <p>Второй лес обучен на исходной серии и на строках разной длины. Для сравнения использованы новые задания. В каждой паре меняется число пробелов при тех же значениях в таблице.</p></details>
+<details id="registered"><summary>Восемь новых задач и проверка готового экспорта</summary>
+<p>В 64 запусках терялись строки, ещё в 64 все записи сохранялись. Для замены исходного леса нужно было снизить число ложных тревог и сохранить число обнаружений.</p>
+<div class="table"><table><thead><tr><th>Метод</th><th>Найдено</th><th>Ложных</th></tr></thead><tbody id="new-tasks"></tbody></table></div>
+<p>При повторении тех же заданий стенд заранее подготовил ожидаемые имена и хеши документов. После завершения он проверил все результаты, включая случаи без сигнала.</p>
+<div class="table"><table><thead><tr><th>Этап проверки</th><th>Потери строк</th><th>Обычные</th></tr></thead><tbody id="review-rows"></tbody></table></div>
+<p class="small">Последняя строка показывает несовпадения с эталоном. Этот способ требует заранее известного результата и не измеряет скорость обнаружения.</p>
+</details>
 </section>
 <section id="api">
 <p class="kicker">Отдельный опыт · опубликованные трассы</p>
@@ -293,6 +311,25 @@ function row(id,items,focus=false){
  const tr=document.createElement('tr');if(focus)tr.className='focus';
  for(const item of items){const td=document.createElement('td');td.textContent=item;tr.appendChild(td)}
  $(id).appendChild(tr)
+}
+function displayBurst(){
+ const pick=$('burst-pair').value;
+ $('burst-rows').replaceChildren();
+ for(const [key,label] of Object.entries({initial:'Весь журнал',tail:'Только новые записи',signal:'Уведомление',repeat:'Повтор с уведомлением'})){
+  const s=data.burst[key],all=pick==='all',limit=all?s.files:s.files/s.saved_per_run.length;
+  row('burst-rows',[label,frac(s.observed_saved,limit),frac(all?s.saved:s.saved_per_run[Number(pick)],limit)])
+ }
+}
+data.burst.repeat.saved_per_run.forEach((v,i)=>$('burst-pair').add(new Option('Пара '+(i+1),String(i))));
+$('burst-pair').onchange=displayBurst;
+displayBurst();
+for(const log of data.new_logs) row('fresh-rows',[log.member,val(log.events),val(log.forward_windows),log.context_times.filter(t=>t.first_alert_s!=null).map(t=>val(t.first_alert_s,3)).join(' / ')||'нет сигнала']);
+for(const [k,label] of Object.entries({original:'Исходный лес',mixed:'Лес на двух сериях',expanded:'Лес на четырёх сериях',peak:'Крупнейшее чтение'})){
+ const r=data.new_tasks[k];
+ row('new-tasks',[label,frac(r.tp,r.tp+r.fn),frac(r.fp,r.fp+r.tn)],k==='original')
+}
+for(const [k,label] of Object.entries({alert:'Тревоги леса',unresolved_alert:'Из них остались после сверки',needs_review:'Все несовпадения с эталоном'})){
+ row('review-rows',[label,...data.review[k].map(count=>frac(count,64))])
 }
 let mode='paced',sample=0;
 const A=summary.methods,n=sessions.length;

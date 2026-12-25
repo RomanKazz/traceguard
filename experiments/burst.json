@@ -23,6 +23,15 @@
   "protocol": "Single Windows ETW session. Each child creates its own new set of test files. In O the fixture completes normally. In E the supervisor uses the first matching positive record for its own live child. Keep late or absent responses, partial writes and zero saved files. Count an original only if name and SHA-256 both match. This series tests the original early forest independently from the passive activity comparison.",
   "runs": {
     "initial": "6baaa7b plus the original burst supervisor as committed in f2a19a5. Poll and parse from byte zero for each fixture.",
-    "tail": "Follow-up after inspecting latency. Seek to current end before creating the child. Wake on change, retain a polling fallback and validate every decision. Same 12 pairs and model."
-  }
+    "tail": "Follow-up after inspecting latency. Seek to current end before creating the child. Wake on change, retain a polling fallback and validate every decision. Same 12 pairs and model.",
+    "signal": "Wake the supervisor after registration and publication using a demo-specific Windows event. Continue to verify log records and the exact fixture. Same 12 pairs and model.",
+    "repeat": "Repeat the event-driven session, including start-up costs. Recheck registration after an early exit so that a completed workload is counted."
+  },
+  "technical_exclusions": [
+    {
+      "arm": "repeat",
+      "before_pair": 1,
+      "reason": "Registration check failed on the initial observation before any intervention. Rechecked the completed receipt after exit and repeated the whole session."
+    }
+  ]
 }

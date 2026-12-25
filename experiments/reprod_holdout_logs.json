@@ -1,0 +1,56 @@
+[
+  {
+    "member": 353,
+    "volume": 10,
+    "offset": 9510340326,
+    "bytes": 356412330,
+    "pml_bytes": 3957412357,
+    "crc32": 1199971579,
+    "sha256": "96767d13140abd8344a978cc85a10254d31dc031fc3a95503a1d6c72957ced9c"
+  },
+  {
+    "member": 405,
+    "volume": 12,
+    "offset": 4691079967,
+    "bytes": 238800626,
+    "pml_bytes": 2504128726,
+    "crc32": 300945595,
+    "sha256": "e110c37f702cc61e65fdc590fe3853d9f5678b4db10416764830fdacbb25bff5"
+  },
+  {
+    "member": 140,
+    "volume": 4,
+    "offset": 5113124709,
+    "bytes": 395345779,
+    "pml_bytes": 4390852386,
+    "crc32": 2479637238,
+    "sha256": "fe2aaa8e32ab69c6b12cef63e96fdb8897b36a719e86d312008ec4defd0d27b6"
+  },
+  {
+    "member": 295,
+    "volume": 9,
+    "offset": 1368611066,
+    "bytes": 302075973,
+    "pml_bytes": 3634968172,
+    "crc32": 2435320327,
+    "sha256": "5e176770b892dd5e7c23c1806b09201da4e7430aa75f04a8d3742dbf6ed192b3"
+  },
+  {
+    "member": 38,
+    "volume": 1,
+    "offset": 1466090445,
+    "bytes": 333609971,
+    "pml_bytes": 3874829524,
+    "crc32": 1424356697,
+    "sha256": "215d7fb293a0cdaf270c0d71f6b0ea29d163366e230872a012f03f76c8df02ae"
+  },
+  {
+    "member": 365,
+    "volume": 11,
+    "offset": 2730731199,
+    "bytes": 350915276,
+    "pml_bytes": 3873250398,
+    "crc32": 327888166,
+    "sha256": "531e184a7bb389031f9fca32e8cd9f292f80778021f2719ca9acdb328113cf06"
+  }
+]

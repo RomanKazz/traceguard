@@ -1,0 +1,1171 @@
+{
+  "processes": 128,
+  "tp_fp": {
+    "alert": [
+      53,
+      16
+    ],
+    "unresolved_alert": [
+      53,
+      0
+    ],
+    "needs_review": [
+      64,
+      0
+    ]
+  },
+  "records": [
+    {
+      "slot": 1,
+      "task": "pipe_sorted_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 1,
+      "task": "pipe_sorted_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 1,
+      "task": "link_table_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 1,
+      "task": "link_table_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 1,
+      "task": "compact_ids_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 1,
+      "task": "compact_ids_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 1,
+      "task": "tax_codes_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 1,
+      "task": "tax_codes_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 1,
+      "task": "padded_total_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 1,
+      "task": "padded_total_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 1,
+      "task": "cents_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 1,
+      "task": "cents_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 1,
+      "task": "align_columns_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 1,
+      "task": "align_columns_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 1,
+      "task": "duplicate_row_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 1,
+      "task": "duplicate_row_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 2,
+      "task": "pipe_sorted_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 2,
+      "task": "pipe_sorted_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 2,
+      "task": "link_table_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 2,
+      "task": "link_table_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 2,
+      "task": "compact_ids_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 2,
+      "task": "compact_ids_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 2,
+      "task": "tax_codes_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 2,
+      "task": "tax_codes_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 2,
+      "task": "padded_total_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 2,
+      "task": "padded_total_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 2,
+      "task": "cents_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 2,
+      "task": "cents_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 2,
+      "task": "align_columns_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 2,
+      "task": "align_columns_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 2,
+      "task": "duplicate_row_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 2,
+      "task": "duplicate_row_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 3,
+      "task": "pipe_sorted_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 3,
+      "task": "pipe_sorted_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 3,
+      "task": "link_table_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 3,
+      "task": "link_table_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 3,
+      "task": "compact_ids_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 3,
+      "task": "compact_ids_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 3,
+      "task": "tax_codes_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 3,
+      "task": "tax_codes_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 3,
+      "task": "padded_total_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 3,
+      "task": "padded_total_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 3,
+      "task": "cents_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 3,
+      "task": "cents_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 3,
+      "task": "align_columns_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 3,
+      "task": "align_columns_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 3,
+      "task": "duplicate_row_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 3,
+      "task": "duplicate_row_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 4,
+      "task": "pipe_sorted_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 4,
+      "task": "pipe_sorted_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 4,
+      "task": "link_table_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 4,
+      "task": "link_table_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 4,
+      "task": "compact_ids_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 4,
+      "task": "compact_ids_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 4,
+      "task": "tax_codes_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 4,
+      "task": "tax_codes_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 4,
+      "task": "padded_total_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 4,
+      "task": "padded_total_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 4,
+      "task": "cents_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 4,
+      "task": "cents_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 4,
+      "task": "align_columns_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 4,
+      "task": "align_columns_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 4,
+      "task": "duplicate_row_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 4,
+      "task": "duplicate_row_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 5,
+      "task": "pipe_sorted_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 5,
+      "task": "pipe_sorted_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 5,
+      "task": "link_table_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 5,
+      "task": "link_table_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 5,
+      "task": "compact_ids_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 5,
+      "task": "compact_ids_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 5,
+      "task": "tax_codes_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 5,
+      "task": "tax_codes_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 5,
+      "task": "padded_total_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 5,
+      "task": "padded_total_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 5,
+      "task": "cents_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 5,
+      "task": "cents_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 5,
+      "task": "align_columns_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 5,
+      "task": "align_columns_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 5,
+      "task": "duplicate_row_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 5,
+      "task": "duplicate_row_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 6,
+      "task": "pipe_sorted_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 6,
+      "task": "pipe_sorted_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 6,
+      "task": "link_table_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 6,
+      "task": "link_table_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 6,
+      "task": "compact_ids_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 6,
+      "task": "compact_ids_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 6,
+      "task": "tax_codes_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 6,
+      "task": "tax_codes_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 6,
+      "task": "padded_total_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 6,
+      "task": "padded_total_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 6,
+      "task": "cents_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 6,
+      "task": "cents_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 6,
+      "task": "align_columns_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 6,
+      "task": "align_columns_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 6,
+      "task": "duplicate_row_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 6,
+      "task": "duplicate_row_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 7,
+      "task": "pipe_sorted_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 7,
+      "task": "pipe_sorted_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 7,
+      "task": "link_table_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 7,
+      "task": "link_table_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 7,
+      "task": "compact_ids_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 7,
+      "task": "compact_ids_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 7,
+      "task": "tax_codes_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 7,
+      "task": "tax_codes_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 7,
+      "task": "padded_total_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 7,
+      "task": "padded_total_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 7,
+      "task": "cents_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 7,
+      "task": "cents_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 7,
+      "task": "align_columns_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 7,
+      "task": "align_columns_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 7,
+      "task": "duplicate_row_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 7,
+      "task": "duplicate_row_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 8,
+      "task": "pipe_sorted_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 8,
+      "task": "pipe_sorted_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 8,
+      "task": "link_table_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 8,
+      "task": "link_table_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 8,
+      "task": "compact_ids_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 8,
+      "task": "compact_ids_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 8,
+      "task": "tax_codes_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 8,
+      "task": "tax_codes_short",
+      "loss": 1,
+      "alert": false,
+      "confirmed": false,
+      "unresolved_alert": false,
+      "needs_review": true
+    },
+    {
+      "slot": 8,
+      "task": "padded_total_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 8,
+      "task": "padded_total_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 8,
+      "task": "cents_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 8,
+      "task": "cents_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 8,
+      "task": "align_columns_ok",
+      "loss": 0,
+      "alert": false,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 8,
+      "task": "align_columns_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    },
+    {
+      "slot": 8,
+      "task": "duplicate_row_ok",
+      "loss": 0,
+      "alert": true,
+      "confirmed": true,
+      "unresolved_alert": false,
+      "needs_review": false
+    },
+    {
+      "slot": 8,
+      "task": "duplicate_row_short",
+      "loss": 1,
+      "alert": true,
+      "confirmed": false,
+      "unresolved_alert": true,
+      "needs_review": true
+    }
+  ]
+}

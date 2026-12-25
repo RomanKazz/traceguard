@@ -152,6 +152,15 @@ sealed class LocalDetector : IDisposable {
             alert=score>=.5 && !verified
         }));
         published.Add(Stopwatch.GetTimestamp());
+        // Notify the optional lab supervisor only after publishing. It still checks
+        // the full record, the process start and the private fixture directory.
+        if (OperatingSystem.IsWindows() && !owner.Notified && score>=.5 && !verified &&
+            Guid.TryParseExact(Path.GetFileName(output),"N",out var demo) &&
+            image.Equals(Path.Combine(output,"Simulation","TraceGuard.Simulation.exe"),StringComparison.OrdinalIgnoreCase) &&
+            EventWaitHandle.TryOpenExisting(@"Local\TraceGuardBurst_"+demo.ToString("N"),out var wake)) {
+            using (wake) wake.Set();
+            owner.Notified=true;
+        }
         // Only a consenting copy of our own fixture can create this named event.
         // Neither the host nor the collector terminates a process here.
         if (!OperatingSystem.IsWindows() || score<.5 || verified || owner.Notified ||

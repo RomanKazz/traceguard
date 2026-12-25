@@ -6,6 +6,7 @@ param(
     [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest','moveStress','moveMatched','moveHoldout')][string]$Phase = 'demo',
     [ValidateRange(1,12)][int]$Slot = 1,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
+    [switch]$Reconcile,
     [switch]$ExportStudy
 )
 $ErrorActionPreference = 'Stop'
@@ -13,6 +14,7 @@ $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $planPath = "$project\experiments\context.json"
 $plan = Get-Content -Raw -LiteralPath $planPath | ConvertFrom-Json
 $activity = $Phase -like 'move*'
+if ($Reconcile -and $Phase -ne 'moveHoldout') { throw 'Reconciliation requires generated holdout exports' }
 $scored = $activity -or $Phase -in @('demo','test','benign','exports')
 if ($Phase -eq 'train' -and $Slot -gt $plan.train_sessions) { throw 'Development slot outside plan' }
 switch ($Phase) {
@@ -160,6 +162,22 @@ if ($activity) {
     & "$output\ContextFixtures\TraceGuard.ContextFixtures.exe" --migration $RunId $Phase $Slot prepare
     if ($LASTEXITCODE -ne 0) { throw 'Input generation failed' }
 }
+if ($Reconcile) {
+    $expected = @{}
+    foreach ($job in $names) {
+        $items = @(Get-Content -Raw -LiteralPath "$output\$job.expected.json" | ConvertFrom-Json)
+        $expected[$job] = @($items | ForEach-Object { $_ })
+        $seen = @{}
+        if ($expected[$job].Count -lt 1 -or $expected[$job].Count -gt 32) { throw 'Incomplete reference' }
+        foreach ($item in $expected[$job]) {
+            if (!$item.name -or !$item.sha256 -or $seen.ContainsKey($item.name)) { throw 'Invalid fixture reference' }
+            $seen[$item.name] = $true
+            if ($item.name -cnotmatch '^batch-[0-9]{2}\.(txt\.view|table)$' -or
+                $item.sha256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid fixture reference' }
+        }
+    }
+    $registered = [Diagnostics.Stopwatch]::GetTimestamp()
+}
 $seconds = 75
 $start = New-Object System.Diagnostics.ProcessStartInfo
 $start.FileName = "$output\LiveAi\TraceGuard.LiveAi.exe"
@@ -228,17 +246,53 @@ if ($activity) {
     $record.powershell = Get-FileDigest "$PSScriptRoot\Context-TextJob.ps1"
 }
 [IO.File]::WriteAllText("$output\cases.json",($record | ConvertTo-Json -Compress -Depth 5))
+if ($Reconcile) {
+    $reviews = foreach ($case in $cases) {
+        $task = $case.job
+        $job = $task -creplace '_(ok|short)$',''
+        if (!$expected.ContainsKey($job) -or $task -cnotmatch '^[a-z_]+_(ok|short)$' -or
+            $registered -ge $case.begin) { throw 'Unregistered export' }
+        $folder = "$root\$task"
+        $checks = @()
+        $exact = $false
+        try {
+            if ((Get-Item -LiteralPath $folder).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Unexpected link' }
+            $all = @(Get-ChildItem -LiteralPath $folder -Force)
+            $marker = Get-Item -LiteralPath "$folder\session.txt"
+            if ($marker.PSIsContainer -or ($marker.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                $marker.Length -ne 1 -or [IO.File]::ReadAllBytes($marker.FullName)[0] -ne 1) { throw 'Invalid marker' }
+            $exact = $all.Count -eq ($expected[$job].Count + 1)
+            $seen = @{}
+        if ($expected[$job].Count -lt 1 -or $expected[$job].Count -gt 32) { throw 'Incomplete reference' }
+        foreach ($item in $expected[$job]) {
+            if (!$item.name -or !$item.sha256 -or $seen.ContainsKey($item.name)) { throw 'Invalid fixture reference' }
+            $seen[$item.name] = $true
+                $file = Get-Item -LiteralPath "$folder\$($item.name)"
+                if ($file.PSIsContainer -or $file.Name -cne $item.name -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $file.Length -gt 1048576) { throw 'Invalid output' }
+                $checks += Get-FileDigest $file.FullName
+            }
+        } catch { $exact = $false }
+        $required = @($expected[$job] | ForEach-Object { $_.sha256 })
+        $confirmed = $exact -and $checks.Count -eq $required.Count -and ($checks -join ',') -ceq ($required -join ',')
+        [pscustomobject]@{task=$task; expected=$required; actual=$checks; exact=$exact; confirmed=$confirmed}
+    }
+    [IO.File]::WriteAllText("$output\review.json",([ordered]@{
+        registered=$registered; verified=[Diagnostics.Stopwatch]::GetTimestamp(); reviews=$reviews
+    } | ConvertTo-Json -Compress -Depth 6))
+}
 if ($ExportStudy) {
     $group = if ($activity) { 'activity-v1' } elseif ($Phase -eq 'benign') { 'benign-transfer-v1' } elseif ($Phase -eq 'exports') { 'export-generalization-v1' } else { 'context-v1' }
+    if ($Reconcile) { $group = 'review-v1' }
     $share = "$project\recordings\$group\$RunId"
     New-Item -Type Directory -Path $share | Out-Null
     $files = @('cases.json','collector-summary.json','collector-resources.json','early-decisions.jsonl','early-publication.json','context-events.jsonl')
     if ($activity) { $files += @('activity-events.jsonl','activity-decisions.jsonl','activity-publication.json') }
+    if ($Reconcile) { $files += 'review.json' }
     foreach ($file in $files) {
         Copy-Item -LiteralPath "$output\$file" -Destination "$share\$file"
     }
 }
-if ($Phase -eq 'moveDemo') {
+if ($Phase -in @('moveDemo','moveHoldout')) {
     $rows = @(Get-Content -LiteralPath "$output\activity-decisions.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
     $streams = @(Get-Content -LiteralPath "$output\activity-events.jsonl" | ForEach-Object { $_ | ConvertFrom-Json })
     $times = [long[]](Get-Content -Raw -LiteralPath "$output\activity-publication.json" | ConvertFrom-Json)
@@ -254,12 +308,22 @@ if ($Phase -eq 'moveDemo') {
         $forest = $scores | Where-Object { $_.alert } | Select-Object -First 1
         $tree = $scores | Where-Object { $_.treeAlert } | Select-Object -First 1
         $mixed = $scores | Where-Object { $_.mixedAlert } | Select-Object -First 1
-        [pscustomobject]@{task=$case.job; rows=$case.rows; retained=$case.retained; evaluations=$scores.Count;
+        $approved = $false
+        if ($Reconcile) {
+            $review = @($reviews | Where-Object { $_.task -ceq $case.job })
+            $approved = $review.Count -eq 1 -and $review[0].confirmed
+        }
+        $method = if ($Phase -eq 'moveHoldout') { 'expanded' } else { 'mixed' }
+        $report = [ordered]@{task=$case.job; rows=$case.rows; retained=$case.retained; evaluations=$scores.Count;
+            verified_export=$approved; unresolved_alert=($null -ne $forest -and !$approved)
+            needs_review=(!$approved -and ($Reconcile -or $null -ne $forest));
             missing_ids=($case.rows-$case.retained);
             alert=($null -ne $forest); timely=($null -ne $forest -and $forest.published -lt $case.last);
             tree_alert=($null -ne $tree); tree_timely=($null -ne $tree -and $tree.published -lt $case.last)
-            mixed_alert=($null -ne $mixed); mixed_timely=($null -ne $mixed -and $mixed.published -lt $case.last)
-        } | ConvertTo-Json -Compress
+        }
+        $report[$method + '_alert'] = $null -ne $mixed
+        $report[$method + '_timely'] = $null -ne $mixed -and $mixed.published -lt $case.last
+        [pscustomobject]$report | ConvertTo-Json -Compress
     }
 }
 if ($Phase -eq 'demo') {

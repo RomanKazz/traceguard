@@ -149,6 +149,15 @@ static class Migration {
                 string Input(int i) => Path.Combine(dir,$"batch-{i:D2}.txt");
                 string Target(int i) => group%2==0 ? Input(i)+".view" : Path.ChangeExtension(Input(i),".table");
                 if (prepare) {
+                    if (holdout && full) {
+                        // One trusted reference per pair, before either worker starts.
+                        // Both processes must produce exactly the same complete export.
+                        using var reference=new FileStream(Path.Combine(output,job+".expected.json"),FileMode.CreateNew,FileAccess.Write);
+                        JsonSerializer.Serialize(reference,Enumerable.Range(0,count).Select(i=>new {
+                            name=Path.GetFileName(Target(i)),
+                            sha256=Convert.ToHexString(SHA256.HashData(Bytes(ConvertRows(originals[i],job,true)))).ToLowerInvariant()
+                        }));
+                    }
                     if (Directory.Exists(dir)) throw new IOException("Fixture already exists");
                     Directory.CreateDirectory(dir);
                     Check(dir);

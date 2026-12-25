@@ -40,6 +40,7 @@ void Benchmark(string mode) {
     }
     Save(mode + ".json", new { mode, pid=Environment.ProcessId, warmup_ms=times[0], passes_ms=times.Skip(1), files=128, bytes=block.Length });
 }
+using var wake = burst ? new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\TraceGuardBurst_"+args[1]) : null;
 if (burst) {
     // All paths are fixed by the fresh demo ID. No process or path can be supplied.
     foreach (var path in new[]{output,parent,Path.GetDirectoryName(exe)!,exe})
@@ -80,22 +81,19 @@ void RunFixture(char mode,string trialName) {
         skipTail = log.ReadByte()!='\n';
     }
     using var reader = new StreamReader(log);
-    // A watcher is only a wake-up hint. Every decision is validated below.
-    using var changed = burst && mode=='E' ? new FileSystemWatcher(output, channel) : null;
-    var gate = new object();
-    bool notified = false;
-    if (changed!=null) {
-        changed.NotifyFilter=NotifyFilters.Size|NotifyFilters.LastWrite;
-        changed.Changed+=(_,_)=>{ lock(gate) { notified=true; Monitor.Pulse(gate); } };
-        changed.EnableRaisingEvents=true;
-    }
+    // A wake-up carries no decision. Validate the matching log record even after a signal.
     long launched = Now();
     using var child = Process.Start(info) ?? throw new Exception("Fixture failed");
     var handle = child.Handle; // Keep a handle to this exact instance until it exits.
     var entry = Path.Combine(folder, "observe", "entry.json");
     while (!File.Exists(entry)) {
-        if (child.HasExited || Stopwatch.GetElapsedTime(launched).TotalSeconds > 8) throw new Exception("Fixture registration");
-        Thread.Sleep(burst ? 1 : 10);
+        // The entire unpaced workload may finish between the existence and exit
+        // checks. Count it (including zero saves) if the atomic receipt exists.
+        if (child.HasExited || Stopwatch.GetElapsedTime(launched).TotalSeconds > 8) {
+            if (File.Exists(entry)) break;
+            throw new Exception("Fixture registration");
+        }
+        if (wake!=null) wake.WaitOne(10); else Thread.Sleep(10);
     }
     using var doc = JsonDocument.Parse(File.ReadAllText(entry));
     var fixture = doc.RootElement;
@@ -148,11 +146,7 @@ void RunFixture(char mode,string trialName) {
             break;
         }
         if (requested!=null || child.HasExited) break;
-        if (changed==null) child.WaitForExit(10);
-        else lock (gate) {
-            if (!notified) Monitor.Wait(gate, 5);
-            notified=false;
-        }
+        if (wake!=null) wake.WaitOne(5); else child.WaitForExit(10);
     }
     if (!child.WaitForExit(3000)) throw new TimeoutException();
     long exited = Now();

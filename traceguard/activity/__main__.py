@@ -6,7 +6,8 @@ from .report import publish
 
 
 def check(retrain=False, strict=False, local=False, *, write=False):
-    from . import matched
+    from . import matched, holdout, review, external
+    from ..early import burst
 
     data = publish(not write, retrain=retrain, strict=strict, local=local)
     summary = data["reused_logs"]
@@ -23,6 +24,10 @@ def check(retrain=False, strict=False, local=False, *, write=False):
         f"{summary['combined_alerts']['forest']}. Не установлено: {len(summary['unknown'])}."
     )
     matched.check(retrain=retrain, strict=strict, local=local, write=write)
+    holdout.check(retrain=retrain, strict=strict, local=local, write=write)
+    review.check(local=local, write=write and local)
+    external.check(write=write)
+    burst.check(local=local)
     return data
 
 
@@ -34,6 +39,11 @@ def main():
     public.add_argument("--exact", action="store_true", help="проверить совпадение всех параметров")
     public.add_argument("--local", action="store_true", help="сверить с локальными сеансами Windows")
     commands.add_parser("source", help="сверить с уже загруженными архивами PML")
+    fresh = commands.add_parser("holdout-source", help="сверить векторы с шестью новыми журналами REPROD")
+    fresh.add_argument(
+        "--download", action="store_true", help="загрузить отсутствующие архивы с записями PML"
+    )
+    commands.add_parser("freeze-expanded", help="зафиксировать лес до начала новых заданий")
     commands.add_parser("report", help="пересчитать таблицу и сводку")
     commands.add_parser("freeze", help="однократно зафиксировать пороги и лес до начала теста")
     collect = commands.add_parser("collect", help="записать сеансы в виртуальной машине Windows")
@@ -49,6 +59,14 @@ def main():
             from .archive import source
 
             source()
+        elif args.command == "holdout-source":
+            from .external import source
+
+            source(download=args.download)
+        elif args.command == "freeze-expanded":
+            from .holdout import freeze
+
+            freeze()
         elif args.command == "freeze-mixed":
             from .matched import freeze
 

@@ -17,6 +17,10 @@ static class ActivityCheck {
         var mixed=new StreamingForest(Input("mixed_forest.json"),activity:true);
         using var report=JsonDocument.Parse(File.ReadAllBytes(Input("results.json")));
         using var matched=JsonDocument.Parse(File.ReadAllBytes(Input("matched_results.json")));
+        var expanded=new StreamingForest(Input("expanded_forest.json"),activity:true);
+        using var holdout=JsonDocument.Parse(File.ReadAllBytes(Input("holdout_results.json")));
+        Check(holdout.RootElement.GetProperty("sha256").GetProperty("activity_expanded_forest.json").GetString()==expanded.Hash,
+            "Expanded forest changed");
         var final=matched.RootElement;
         Check(final.GetProperty("sha256").GetProperty("activity_mixed_forest.json").GetString()==mixed.Hash,
             "Mixed forest changed");
@@ -24,13 +28,14 @@ static class ActivityCheck {
         var digests=root.GetProperty("sha256");
         Check(digests.GetProperty("activity_forest.json").GetString()==forest.Hash &&
               digests.GetProperty("activity_freeze.json").GetString()==tree.Hash,"Unexpected activity model");
-        foreach (var phase in new[]{"train","test","stress","matched"}) {
+        foreach (var phase in new[]{"train","test","stress","matched","holdout"}) {
             var reference=phase switch {
                 "stress" => root.GetProperty("followup").GetProperty("test"),
+                "holdout" => holdout.RootElement.GetProperty("test"),
                 "matched" => final.GetProperty("test"),
                 _ => root.GetProperty(phase)
             };
-            StreamingForest? second=phase switch {"stress"=>tree, "matched"=>mixed, _=>null};
+            StreamingForest? second=phase switch {"stress"=>tree, "matched"=>mixed, "holdout"=>expanded, _=>null};
             using var inputs=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             var buffer=new byte[MoveActivity.Names.Length*4];
             int sessions=0, processes=0, windows=0;
@@ -108,6 +113,40 @@ static class ActivityCheck {
         Check(logs==expected.GetProperty("logs").GetInt32() && total==expected.GetProperty("windows").GetInt32(),
             "Incomplete activity archive");
         Console.WriteLine(JsonSerializer.Serialize(new {activity="REPROD",logs,windows=total}));
+        CheckHeldOutLogs(directory,forest,expanded);
+    }
+
+    static void CheckHeldOutLogs(string directory,StreamingForest original,StreamingForest expanded) {
+        string Input(string name) => Path.Combine(directory,"reprod_holdout"+name);
+        var context = new StreamingForest(Path.Combine(directory,"context_forest.json"),context:true);
+        using var report=JsonDocument.Parse(File.ReadAllBytes(Input("_results.json")));
+        var records=report.RootElement.GetProperty("records");
+        using var data=File.OpenRead(Input(".jsonl.gz"));
+        using var zipped=new GZipStream(data,CompressionMode.Decompress);
+        using var reader=new StreamReader(zipped);
+        int windows=0;
+        foreach (var record in records.EnumerateArray()) {
+            using var log=JsonDocument.Parse(reader.ReadLine() ?? throw new EndOfStreamException());
+            var instances=log.RootElement.GetProperty("instances");
+            Check(log.RootElement.GetProperty("member").GetInt32()==record.GetProperty("member").GetInt32()
+                && instances.GetArrayLength()==record.GetProperty("instances").GetInt32(),"Wrong holdout record");
+            foreach (var (name,model) in new[]{("context",context),("original",original),("expanded",expanded)}) {
+                var key=name=="context" ? "forward" : "reverse";
+                var bits=new List<byte>();
+                foreach (var instance in instances.EnumerateArray()) {
+                    foreach (var row in instance.GetProperty(key).EnumerateArray()) {
+                        var v=row[1].Deserialize<double[]>()!;
+                        bits.Add((byte)(model.Score(v)>=model.Threshold ? 1 : 0));
+                    }
+                }
+                Check(bits.Count==record.GetProperty(key+"_windows").GetInt32()
+                    && Hex(SHA256.HashData(bits.ToArray()))==record.GetProperty(name+"_sha256").GetString(),
+                    "Different decisions on held-out recordings");
+                if (name!="expanded") windows+=bits.Count;
+            }
+        }
+        Check(records.GetArrayLength()==6 && reader.ReadLine()==null,"Unexpected holdout size");
+        Console.WriteLine(JsonSerializer.Serialize(new {activity="REPROD holdout",logs=6,windows}));
     }
 
     static void Match(StreamingForest model,double[] v,JsonElement value,JsonElement alert) {

@@ -76,5 +76,79 @@ def freeze():
     print(lock["thresholds"], lock["oof"])
 
 
-if __name__ == "__main__":
-    freeze()
+def results(cases, plan):
+    from .matched import candidate
+    from .report import ambiguity, collection
+    from .study import scores
+    from ..context.metrics import rates
+    from ..context.evidence import evaluate
+
+    mixed, _ = candidate()
+    tasks = plan["holdout"]
+    rows = []
+    for case in cases:
+        row = dict(session=case["session"], job=case["job"], loss=case["y"])
+        windows = case["windows"]
+        for method, name in (("original", "alert"), ("expanded", "second")):
+            when = next((w["when"] for w in windows if w[name]), None)
+            row[method] = int(when is not None)
+            row[method + "_timely"] = when is not None and when < case["end"]
+            row[method + "_ms"] = None if when is None else round(1000 * when / case["frequency"], 5)
+        row["mixed"] = int(any(evaluate(mixed["trees"], w["x"]) >= mixed["threshold"] for w in windows))
+        row["peak"] = int(any(scores(w["x"], {})["peak"] >= 0.40 for w in windows))
+        rows.append(row)
+    methods = ("original", "mixed", "expanded", "peak")
+    metrics = {m: rates(rows, m, live=("original", "expanded")) for m in methods}
+    old, new = metrics["original"], metrics["expanded"]
+    tasks_detail = {
+        job: {
+            m: [sum(r[m] for r in rows if r["job"] == job + suffix) for suffix in ("_short", "_ok")]
+            for m in methods
+        }
+        for job in tasks
+    }
+    return dict(
+        sha256={p.name: digest(p) for p in (HOLDOUT, EXPANDED_LOCK, EXPANDED, PATHS["holdout"])},
+        test=collection(PATHS["holdout"], cases),
+        overall=metrics,
+        coincident_inputs=ambiguity(cases, tasks),
+        by_task_tp_fp=tasks_detail,
+        meets_criterion=new["fp"] < old["fp"] and new["tp"] >= old["tp"],
+        records=rows,
+    )
+
+
+def check(*, retrain=False, strict=False, local=False, write=False):
+    from .capture import published
+    from ..context.evidence import evaluate
+
+    plan, model = expanded()
+    if local:
+        require(published("holdout") == PATHS["holdout"].read_bytes(), "Holdout receipts differ")
+    cases = corpus("holdout", frozen()[0])
+    if retrain or strict:
+        other, meta = fit()
+        lock = load(EXPANDED_LOCK)
+        require(
+            not strict or other == model and all(lock[k] == v for k, v in meta.items()),
+            "Holdout refit differs",
+        )
+        differences = sum(
+            any(evaluate(other["trees"], w["x"]) >= other["threshold"] for w in c["windows"])
+            != any(w["second"] for w in c["windows"])
+            for c in cases
+        )
+        print(
+            f"Повторное обучение на 512 процессах. Изменилось решений на новых заданиях {differences}/{len(cases)}."
+        )
+    data = results(cases, plan)
+    path = DATA / "activity_holdout_results.json"
+    if write:
+        import json
+
+        path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    require(load(path) == data, "Changed holdout results")
+    print("Новые преобразования таблиц. Обнаружено и ложных тревог из 64 в каждом классе.")
+    for name, row in data["overall"].items():
+        print(f"{name:10s} {row['tp']:3d} {row['fp']:3d} {row['balanced_accuracy']:7.2%}")
+    return data

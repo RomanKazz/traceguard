@@ -45,6 +45,10 @@ if (cooperative) {
     File.WriteAllText(Path.Combine(channel,"entry.tmp"),JsonSerializer.Serialize(entry));
     File.Move(Path.Combine(channel,"entry.tmp"),Path.Combine(channel,"entry.json"));
 }
+if (burst && OperatingSystem.IsWindows() &&
+    EventWaitHandle.TryOpenExisting(@"Local\TraceGuardBurst_"+Environment.GetEnvironmentVariable("TRACEGUARD_DEMO_ID"),out var ready)) {
+    using (ready) ready.Set();
+}
 var start=Stopwatch.GetTimestamp();
 foreach(var path in files) {
     if (local && receipt is null && stopRequest!.WaitOne(0)) {
