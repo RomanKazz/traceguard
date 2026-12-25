@@ -44,4 +44,5 @@ private/
 !presentation/TraceGuard.pptx
 *.pdf
 !report/brief-report.pdf
+!presentation/TraceGuard.pdf
 .chart-data-*/

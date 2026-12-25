@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="340" viewBox="0 0 568 340" role="img" aria-labelledby="title description">
+  <title id="title">Как TraceGuard принимает решение</title>
+  <desc id="description">Сборщик формирует признаки по событиям ETW за секунду. Детектор применяет заранее обученную модель и записывает тревогу. Только на стенде контроллер останавливает собственный тестовый процесс.</desc>
+  <style>
+    text { font: 15px Arial, sans-serif; text-anchor: middle; fill: #344e5d }
+    .title { font-size: 17px; font-weight: bold; fill: #122f3d }
+    .canvas { fill: #ffffff }
+    .box { fill: #eff4f7 }
+    .model { fill: #d7f3eb }
+    .model-title { fill: #006353 }
+    .edge { stroke: #536f7e; stroke-width: 1.8; fill: none; marker-end: url(#arrow) }
+    .tip { fill: #536f7e }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #c1d0dd } .title { fill: #eaf3fa }
+      .canvas { fill: #0d1117 } .box { fill: #1c2936 } .model { fill: #133c39 }
+      .model-title { fill: #64e0c3 }
+      .edge { stroke: #8ea9ba } .tip { fill: #8ea9ba }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" class="tip"/>
+    </marker>
+  </defs>
+  <rect width="568" height="340" class="canvas" rx="8"/>
+  <rect x="4" y="4" width="260" height="70" rx="8" class="box"/>
+  <text x="134" y="33" class="title">Сборщик на C#</text>
+  <text x="134" y="56">События ETW по процессам</text>
+  <rect x="304" y="4" width="260" height="70" rx="8" class="box"/>
+  <text x="434" y="33" class="title">Обучение на Python</text>
+  <text x="434" y="56">Размеченные трассы</text>
+  <path class="edge" d="M134 74 V114 H200 V136"/>
+  <path class="edge" d="M434 74 V114 H368 V136"/>
+  <text x="218" y="100">Признаки за 1 с</text>
+  <text x="358" y="100">Модель в JSON</text>
+  <rect x="109" y="140" width="350" height="70" rx="8" class="model"/>
+  <text x="284" y="169" class="title model-title">Детектор на C#</text>
+  <text x="284" y="192">Сравнение оценки леса с порогом</text>
+  <path class="edge" d="M200 210 V237 H134 V262"/>
+  <path class="edge" stroke-dasharray="5 4" d="M368 210 V237 H434 V262"/>
+  <text x="284" y="242">При тревоге</text>
+  <rect x="4" y="266" width="260" height="70" rx="8" class="box"/>
+  <text x="134" y="295" class="title">Запись в журнал</text>
+  <text x="134" y="318">Процесс и время сигнала</text>
+  <rect x="304" y="266" width="260" height="70" rx="8" class="box"/>
+  <text x="434" y="295" class="title">Только на стенде</text>
+  <text x="434" y="318">Остановка тестового процесса</text>
+</svg>

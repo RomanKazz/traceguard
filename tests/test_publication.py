@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 import unittest
-from urllib.parse import unquote
+from urllib.parse import unquote, urljoin
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -121,11 +121,26 @@ class PublishedEvidence(unittest.TestCase):
                 )
 
     def test_defence_artifacts(self):
-        self.assertTrue((ROOT / "report/brief-report.pdf").read_bytes().startswith(b"%PDF-"))
+        for path in ("report/brief-report.pdf", "presentation/TraceGuard.pdf"):
+            self.assertTrue((ROOT / path).read_bytes().startswith(b"%PDF-"), path)
         with ZipFile(ROOT / "presentation/TraceGuard.pptx") as deck:
             self.assertIsNone(deck.testzip())
             slides = {s for s in deck.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", s)}
-            self.assertEqual(slides, {f"ppt/slides/slide{i}.xml" for i in range(1, 11)})
+            order = ET.fromstring(deck.read("ppt/presentation.xml")).find("{*}sldIdLst")
+            rels = ET.fromstring(deck.read("ppt/_rels/presentation.xml.rels"))
+            targets = {r.attrib["Id"]: r.attrib["Target"] for r in rels}
+            rel_id = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+            ordered = [
+                urljoin("/ppt/presentation.xml", targets[s.attrib[rel_id]]).lstrip("/") for s in order
+            ]
+            self.assertCountEqual(ordered, slides)
+            self.assertEqual(len(ordered), 11)
+            tasks = ET.fromstring(deck.read(ordered[2]))
+            results = ET.fromstring(deck.read(ordered[-1]))
+            self.assertIn("Цель и задачи", tasks.itertext())
+            self.assertIn("Результаты, выносимые на защиту", results.itertext())
+            self.assertEqual(len(tasks.findall(".//{*}buChar")), 4)
+            self.assertEqual(len(results.findall(".//{*}buChar")), 4)
             self.assertTrue(
                 any(f.startswith("ppt/embeddings/") and f.endswith(".xlsx") for f in deck.namelist())
             )
