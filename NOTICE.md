@@ -1,11 +1,19 @@
-# Авторство и источники
+# Авторство и лицензии
 
-Собственный программный код TraceGuard распространяется на условиях [MIT](LICENSE). Автор проекта — Роман Казачков. Сторонние библиотеки устанавливаются как зависимости и сохраняют свои лицензии. Условия MIT из корня репозитория не распространяются на чужие работы, внешние наборы данных и шаблоны.
+Роман Казачков распространяет код TraceGuard на условиях [MIT](LICENSE). Сторонние библиотеки, наборы данных и шаблон отчёта сохраняют свои лицензии.
 
-* [Шаблон краткого отчёта](https://github.com/spbu-se/practice-templates/blob/main/brief-report/brief-report-template.tex) © Кафедра системного программирования СПбГУ, 2025, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). В [адаптации](report/brief-report.tex) заполнены разделы, уточнена загрузка шрифтов, настроены интервалы, убраны рекомендации и строка отдельного консультанта. Содержание и результаты принадлежат этой работе.
-* [Эксперимент с последовательностями API](docs/public_api_benchmark.md) и [разбор опубликованных трасс](docs/threat_traces.md) приводят происхождение внешних данных. В репозитории нет архивов сторонних наборов данных, исполняемых образцов или сырых журналов. Из набора Angelo Oliveira получены [таблица прогнозов](experiments/api_group_predictions.csv) и [сводка](experiments/api_group_results.json). Указание авторства, версия источника и условия CC BY 4.0 приведены в [описании](docs/public_api_benchmark.md). В [демонстрацию](docs/TraceGuard_demo.zip) входят только HTML-страницы, две числовые таблицы и инструкция.
-* Внешние данные для [проверки на журналах вымогателей](docs/reprod.md) взяты из [Ransomware Execution PROvenance Dataset (REPROD)](https://doi.org/10.5281/zenodo.8123115), Ashish Gehani, Omer Ahmed, Muhammad Musa, Maneesh Kumar Yadav, Shozab Hussain, Fareed Zaffar, Turyal Neeshat, Rja Batool, Andy Poggio, 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). В производных данных `experiments/reprod_*` оставлены численные поля каталога и контрольные суммы, события шести пилотных журналов и 31 записи новой серии преобразованы в обезличенные входы моделей, добавлены индикаторы изменения плотности, статусы и результаты расчёта. В [дополнительном опыте](docs/activity.md) из тех же 31 журнала получены `experiments/activity_reprod.jsonl.gz`, `experiments/activity_clock.jsonl.gz` и разделы `reused_logs` в `activity_results.json` и `activity_matched_results.json`. Они содержат обезличенные входы, относительное время и решения детекторов. Исходные журналы в репозиторий не включены. Лицензия MIT на сторонние данные не распространяется.
-* Файлы `experiments/early_*`, `experiments/context_*`, `experiments/benign_transfer*` и `experiments/export_*` содержат численные результаты и параметры модели со своего учебного стенда. Видимые имена сценариев описывают выполняемые задания.
-* Научные публикации и прикладные аналоги перечислены в [обзоре](docs/related_work.md). Содержание обзора изложено своими словами.
+При разработке, тестировании, анализе результатов и подготовке материалов использовался ИИ-ассистент OpenAI Codex. Сам детектор работает локально и использует обученный случайный лес.
 
-В работе использован ИИ-ассистент OpenAI Codex для программирования, подготовки тестов, анализа результатов и оформления материалов. В самом детекторе решения принимает обученный случайный лес. Для его работы не требуется доступ к языковой модели.
+## Отчёт
+
+[Шаблон краткого отчёта](https://github.com/spbu-se/practice-templates/blob/main/brief-report/brief-report-template.tex) © Кафедра системного программирования СПбГУ, 2025, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). В [адаптации](report/brief-report.tex) заполнены разделы, изменены настройки шрифтов и интервалов, убраны рекомендации и строка отдельного консультанта.
+
+## Данные
+
+- **Стенд TraceGuard.** В каталоге `experiments/` опубликованы обезличенные данные, параметры моделей и результаты собственных опытов на Windows. Исходные журналы стенда исключены из репозитория.
+- **Windows API.** Angelo Oliveira, [Malware Analysis Datasets: API Call Sequences](https://doi.org/10.21227/tqqm-aq14), версия 1, 2019, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). После [обработки последовательностей](docs/public_api_benchmark.md) получены [прогнозы](experiments/api_group_predictions.csv) и [сводка](experiments/api_group_results.json).
+- **REPROD.** Ashish Gehani, Omer Ahmed, Muhammad Musa, Maneesh Kumar Yadav, Shozab Hussain, Fareed Zaffar, Turyal Neeshat, Rja Batool, Andy Poggio, [Ransomware Execution PROvenance Dataset](https://doi.org/10.5281/zenodo.8123115), 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Из каталога и 37 журналов получены [обезличенные входы, контрольные суммы, статусы и результаты](docs/reprod.md) в `experiments/reprod_*`. Для [проверки порядка операций](docs/activity.md) из 31 журнала повторно извлечены признаки и относительное время. Они входят в `activity_reprod.jsonl.gz`, `activity_clock.jsonl.gz` и разделы `reused_logs` в `activity_results.json` и `activity_matched_results.json`.
+
+[Демонстрация](docs/TraceGuard_demo.zip) содержит инструкцию, HTML-страницы и таблицы результатов. Исполняемые образцы, исходные журналы и архивы внешних наборов в репозиторий не входят.
+
+[Источники по классам угроз](docs/threat_traces.md) · [Научные публикации и аналоги](docs/related_work.md)

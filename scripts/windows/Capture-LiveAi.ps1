@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$RunId, [string]$Project = '\\Mac\Home\TraceGuard', [switch]$Sustained, [switch]$BenignSuite,
+param([Parameter(Mandatory=$true)][string]$RunId, [string]$Project = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)), [switch]$Sustained, [switch]$BenignSuite,
     [switch]$Controls, [switch]$SlowControl, [switch]$StudyControl, [ValidateSet(0,5,10,25,50,100)][int]$FlushMs=0,
     [ValidateSet('OFS','OSF','FOS','FSO','SFO','SOF','OFQ','OQF','FOQ','FQO','QFO','QOF','OFE','OEF','FOE','FEO','EOF','EFO')][string]$TrialOrder, [switch]$BaselineAfter,
     [ValidatePattern('^[0-9a-f]{64}$')][string]$ForestHash,

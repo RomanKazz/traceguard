@@ -3,7 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
@@ -12,6 +12,13 @@ import time
 from .ml import predict_windows
 from .rapid import RapidWarning
 from .streaming import FeatureStream, StreamInvalid
+
+
+def guest_script(project, name):
+    """Quote a script in the Mac home folder shared with the Parallels guest."""
+    relative = project.resolve().relative_to(Path.home().resolve())
+    path = PureWindowsPath(r"\\Mac\Home", *relative.parts, "scripts", "windows", name)
+    return "& '" + str(path).replace("'", "''") + "'"
 
 
 class JsonlTail:
@@ -183,7 +190,7 @@ def run(project, model_dir, lateness_seconds=3, completion_grace_seconds=1, sust
     directory = project / 'recordings' / run_id
     transport = directory / 'transport'
     (transport / 'predictions').mkdir(parents=True)
-    command = '& "\\\\Mac\\Home\\TraceGuard\\scripts\\windows\\Capture-LiveAi.ps1" -RunId "' + run_id + '"'
+    command = guest_script(project, 'Capture-LiveAi.ps1') + ' -RunId "' + run_id + '"'
     if additional_utilities:
         command += ' -AdditionalUtilities'
     if flush_ms:

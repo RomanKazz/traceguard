@@ -9,6 +9,9 @@ recordings/*
 .DS_Store
 tmp/
 output/
+private/
+*.local.*
+*.bundle
 *.tmp
 *.log
 *.aux
@@ -36,5 +39,9 @@ output/
 *.exe
 *.dll
 *.pdb
-docs/TraceGuard_practice_report.docx
+*.docx
+*.pptx
+!presentation/TraceGuard.pptx
+*.pdf
+!report/brief-report.pdf
 .chart-data-*/

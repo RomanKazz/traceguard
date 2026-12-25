@@ -49,12 +49,14 @@ class PublishedEvidence(unittest.TestCase):
                 self.assertEqual(record["latency_ms"]["early"], record["latency_ms"]["suffix2"])
 
     def test_markdown_links_refer_to_included_files(self):
-        for doc in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), ROOT / "report/README.md"]:
+        documents = [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]
+        documents.extend(ROOT / folder / "README.md" for folder in ("examples", "recordings", "report"))
+        for doc in documents:
             for href in re.findall(r"\]\(([^ )]+)", doc.read_text(encoding="utf-8")):
                 if href.startswith(("http://", "https://", "#")):
                     continue
                 path = (doc.parent / unquote(href.split("#", 1)[0])).resolve()
-                self.assertTrue(path.is_file() or path.is_dir(), f"{doc.name}: {href}")
+                self.assertTrue(path.is_file() or path.is_dir(), f"{doc.relative_to(ROOT)}: {href}")
                 self.assertNotIn(path.relative_to(ROOT).parts[0], {"recordings", "output", ".tools", "tmp"})
 
     def test_slides_match_the_archived_and_matched_results(self):
@@ -96,13 +98,13 @@ class PublishedEvidence(unittest.TestCase):
         self.assertTrue((ROOT / "report/brief-report.pdf").read_bytes().startswith(b"%PDF-"))
         with ZipFile(ROOT / "presentation/TraceGuard.pptx") as deck:
             self.assertIsNone(deck.testzip())
-            for kind, prefix in (("slides", "slide"), ("notesSlides", "notesSlide")):
-                files = [s for s in deck.namelist() if re.fullmatch(rf"ppt/{kind}/{prefix}\d+\.xml", s)]
-                self.assertEqual(set(files), {f"ppt/{kind}/{prefix}{i}.xml" for i in range(1, 11)})
+            slides = {s for s in deck.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", s)}
+            self.assertEqual(slides, {f"ppt/slides/slide{i}.xml" for i in range(1, 11)})
             self.assertTrue(
                 any(f.startswith("ppt/embeddings/") and f.endswith(".xlsx") for f in deck.namelist())
             )
             for name in deck.namelist():
+                self.assertFalse(name.startswith(("ppt/notes", "ppt/comments")), name)
                 if name.endswith((".xml", ".rels")):
                     self.assertNotIn(b"file://", deck.read(name))
 

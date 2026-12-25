@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from .live_ai import atomic_json, run
+from .live_ai import atomic_json, guest_script, run
 from .model import windows_path
 from .native_suite import load
 from .rename_replay import RenameWarning
@@ -61,7 +61,7 @@ def collect(project, out, *, early_complete=False, rapid=False):
             raise ValueError(summary['failure'])
         import subprocess
         import sys
-        command = r'& "\\Mac\Home\TraceGuard\scripts\windows\Verify-CooperativeFiles.ps1" -Id "' + directory.name + '"'
+        command = guest_script(project, 'Verify-CooperativeFiles.ps1') + ' -Id "' + directory.name + '"'
         subprocess.run([sys.executable, str(project/'scripts/windows/Run-ProjectCommand.py'), command], check=True)
 
 

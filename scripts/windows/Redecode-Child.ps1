@@ -1,6 +1,6 @@
 param([string]$RecordingId = '20261108T204040195Z')
 $ErrorActionPreference = 'Stop'
-$project = '\\Mac\Home\TraceGuard'
+$project = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 $dotnet = 'C:\TraceGuardLab\dotnet\dotnet.exe'
 & $dotnet build "$project\collectors\TraceGuard.Etl" -o C:\TraceGuardLab\decoder
 if ($LASTEXITCODE -ne 0) { throw 'build failed' }

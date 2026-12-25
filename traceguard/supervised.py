@@ -9,7 +9,7 @@ import sys
 import time
 
 from .collection_v2 import digest
-from .live_ai import atomic_json, fixture_identity, run
+from .live_ai import atomic_json, guest_script, fixture_identity, run
 from .live_ai_report import evaluate
 from .native_suite import load
 from .sequences import read_rows
@@ -31,7 +31,7 @@ def settings(output, plan_path=PLAN):
 
 
 def rehash(folder, *, fast=False):
-    command = r'& "\\Mac\Home\TraceGuard\scripts\windows\Verify-Supervised.ps1" -RunId "' + folder.name + '"'
+    command = guest_script(ROOT, 'Verify-Supervised.ps1') + ' -RunId "' + folder.name + '"'
     if fast:
         command += ' -Fast'
     for attempt in range(3):

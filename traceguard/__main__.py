@@ -10,20 +10,20 @@ from .policy import Policy
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="TraceGuard · Анализ файловых событий Windows")
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(prog="python -m traceguard", description="TraceGuard · Анализ файловых событий Windows")
+    subparsers = parser.add_subparsers(title="Команды", dest="command", required=True)
     public = subparsers.add_parser("check", help="повторить опубликованные расчёты без исходных журналов")
     public.add_argument(
         "--exact", action="store_true", help="потребовать побайтового совпадения после повторного обучения"
     )
-    public.add_argument("--refit", action="store_true", help="заново обучить лес с помощью scikit-learn")
-    subparsers.add_parser("verify", help="проверить проект на сохранённых записях")
-    subparsers.add_parser("early", help="открыть итоговую серию с ранним обнаружением")
-    subparsers.add_parser("demo", help="открыть интерактивное сравнение без Windows")
-    subparsers.add_parser("results", help="открыть результаты остановки и сравнения на внешних данных")
-    analyze = subparsers.add_parser("analyze", help="read JSONL events and print JSONL alerts")
-    analyze.add_argument("--policy", required=True)
-    analyze.add_argument("--events", required=True)
+    public.add_argument("--refit", action="store_true", help="повторить обучение моделей ETW и сравнить решения")
+    subparsers.add_parser("verify", help="проверить исходные записи на локальном стенде")
+    subparsers.add_parser("early", help="открыть итоговые графики и разбор ошибок")
+    subparsers.add_parser("demo", help="сравнить методы на первых 39 запусках")
+    subparsers.add_parser("results", help="открыть графики предварительных опытов")
+    analyze = subparsers.add_parser("analyze", help="проверить события JSONL по правилам")
+    analyze.add_argument("--policy", required=True, help="файл правил в формате JSON")
+    analyze.add_argument("--events", required=True, help="события JSONL в порядке времени")
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -91,7 +91,7 @@ def main(argv=None) -> int:
                 except (ValueError, json.JSONDecodeError) as exc:
                     raise ValueError("{}:{}: {}".format(args.events, line_number, exc)) from exc
     except (OSError, ValueError, json.JSONDecodeError) as exc:
-        print("error: {}".format(exc), file=sys.stderr)
+        print("Ошибка. {}".format(exc), file=sys.stderr)
         return 2
     return 0
 

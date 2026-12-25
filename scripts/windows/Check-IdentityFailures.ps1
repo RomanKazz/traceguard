@@ -1,4 +1,4 @@
-param([string]$Project = '\\Mac\Home\TraceGuard')
+param([string]$Project = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 $ErrorActionPreference = 'Stop'
 $env:DOTNET_ROOT = 'C:\TraceGuardLab\dotnet'
 & "$env:DOTNET_ROOT\dotnet.exe" build "$Project\collectors\TraceGuard.IdentityProbe" -o 'C:\TraceGuardLab\IdentityProbe' --verbosity quiet

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Id,[string]$Project='\\Mac\Home\TraceGuard')
+param([Parameter(Mandatory=$true)][string]$Id,[string]$Project=(Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 $ErrorActionPreference='Stop'
 if ($Id -notmatch '^\d{8}T\d{9}Z-liveai$') {throw 'Invalid recording id'}
 $out="C:\TraceGuardLab\Recordings\$Id"

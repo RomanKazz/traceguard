@@ -1,4 +1,4 @@
-param([string]$Project = '\\Mac\Home\TraceGuard')
+param([string]$Project = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 $ErrorActionPreference = 'Stop'
 $id = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '-protected-write'
 $out = "C:\TraceGuardLab\Recordings\$id"

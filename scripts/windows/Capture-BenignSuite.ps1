@@ -1,4 +1,4 @@
-param([string]$Project = '\\Mac\Home\TraceGuard', [ValidateRange(0,3)][int]$Variant = 0)
+param([string]$Project = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)), [ValidateRange(0,3)][int]$Variant = 0)
 $ErrorActionPreference = 'Stop'
 $env:DOTNET_ROOT = 'C:\TraceGuardLab\dotnet'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'

@@ -1,14 +1,13 @@
 """Collect isolated ETW sessions in the local Windows 11 guest. Never used by public replay."""
 
 import json
-from pathlib import Path
 import subprocess
 import sys
 import uuid
 
 from .features import ROOT, PLAN, PLAN_DATA, FREEZE, MODEL, DEV, TEST, replay
 from ..collection_v2 import digest
-from ..live_ai import atomic_json
+from ..live_ai import atomic_json, guest_script
 from ..native_suite import load
 from ..study.models import require
 
@@ -130,16 +129,14 @@ def run_guest(phase, slot, token):
         and uuid.UUID(token).hex == token,
         "Unexpected guest job",
     )
-    relative = ROOT.relative_to(Path.home())
-    require("'" not in str(relative), "Unexpected character in shared path")
-    unc = "\\\\Mac\\Home\\" + str(relative).replace("/", "\\")
+    script = guest_script(ROOT, "Demo-Context.ps1")
     command = rf"""
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $env:DOTNET_ROOT='C:\TraceGuardLab\dotnet'
 $env:PATH="$env:DOTNET_ROOT;$env:PATH"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
-& '{unc}\scripts\windows\Demo-Context.ps1' -RunId {token} -Phase {phase} -Slot {slot} -ExportStudy
+{script} -RunId {token} -Phase {phase} -Slot {slot} -ExportStudy
 """
     subprocess.run(
         [sys.executable, str(ROOT / "scripts/windows/Run-ProjectCommand.py"), command],

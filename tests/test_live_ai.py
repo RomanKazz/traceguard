@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from traceguard.live_ai import JsonlTail, LiveFrames, atomic_json
+from traceguard.live_ai import JsonlTail, LiveFrames, atomic_json, guest_script
 from traceguard.streaming import StreamInvalid
 from traceguard.live_ai_report import check_receipts, print_audit
 
@@ -24,6 +24,17 @@ def frame(sequence, tick, rows=None, kind='batch', lost=0):
 
 
 class TransportTests(unittest.TestCase):
+    def test_guest_script_uses_shared_home_and_quotes_project_name(self):
+        project = Path.home() / "Projects" / "Lab's $copy"
+        self.assertEqual(
+            guest_script(project, "Demo-Context.ps1"),
+            r"& '\\Mac\Home\Projects\Lab''s $copy\scripts\windows\Demo-Context.ps1'",
+        )
+
+    def test_guest_script_rejects_unshared_folder(self):
+        with self.assertRaises(ValueError):
+            guest_script(Path.home().parent, "Demo-Context.ps1")
+
     def test_disappearing_transport_invalidates_capture(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'frames.jsonl'

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Project = '\\Mac\Home\TraceGuard')
+param([string]$Project = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 $ErrorActionPreference = 'Stop'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $env:DOTNET_ROOT = 'C:\TraceGuardLab\dotnet'

@@ -1,4 +1,4 @@
-param([string]$Project = '\\Mac\Home\TraceGuard')
+param([string]$Project = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
 $ErrorActionPreference = 'Stop'
 $dotnet = 'C:\TraceGuardLab\dotnet\dotnet.exe'
 & $dotnet build "$Project\collectors\TraceGuard.Etl" -o C:\TraceGuardLab\Etl

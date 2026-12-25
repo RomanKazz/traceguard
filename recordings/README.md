@@ -1,3 +1,5 @@
-Raw local ETW recordings belong here. They may contain system paths and process information.
-They are excluded from version control. The workload log describes operations requested by
-the controlled probe; it is not an ETW event log or a malware dataset.
+# Локальные записи стенда
+
+Здесь хранятся исходные журналы ETW. Они могут содержать пути, командные строки и сведения о процессах, поэтому исключены из Git.
+
+Журнал тестовой программы описывает запрошенные действия. Результаты операций проверяются отдельно по событиям ETW. Для [проверки опубликованных результатов](../docs/run.md) локальные записи не нужны.

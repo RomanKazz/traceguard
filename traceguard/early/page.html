@@ -13,7 +13,7 @@ header{background:var(--navy);color:white}
 header .wrap,nav,.row,.choice,.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 header .wrap{padding:20px 0}
 .brand{font-size:23px;font-weight:780;letter-spacing:-.7px;color:var(--mint)}
-nav{gap:26px;font-size:15px}
+nav{gap:8px 18px;font-size:15px;justify-content:flex-start}
 a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none}a:hover{text-decoration:underline}
 section{padding:42px 0 46px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
 h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.032em;line-height:1.13}
@@ -49,7 +49,7 @@ summary{cursor:pointer;color:var(--green);font-weight:650}
 footer{padding:32px 0 58px;font-size:15px;color:var(--muted)}
 footer a{color:var(--green)}
 [hidden]{display:none!important}
-@media(max-width:735px){section{padding:30px 0}nav{gap:14px}nav a{font-size:14px}.choice{width:100%}.choice button{padding:8px 9px;font-size:14px}.bar{grid-template-columns:1fr auto;gap:10px;padding:9px 0}.track{grid-row:2;grid-column:span 2;height:22px}.bar b{font-size:20px}.bar span{font-size:16px}td,th{padding:10px 11px}.row{align-items:flex-start}label{flex-wrap:wrap}.takeaway{font-size:17px}table{font-size:15px;min-width:540px}}
+@media(max-width:735px){section{padding:30px 0}header .wrap{padding:14px 0;gap:8px}nav{gap:6px 16px}nav a{font-size:14px}.choice{width:100%}.choice button{padding:8px 9px;font-size:14px}.bar{grid-template-columns:1fr auto;gap:10px;padding:9px 0}.track{grid-row:2;grid-column:span 2;height:22px}.bar b{font-size:20px}.bar span{font-size:16px}td,th{padding:10px 11px}.row{align-items:flex-start}label{flex-wrap:wrap}.takeaway{font-size:17px}table{font-size:15px;min-width:540px}}
 .pairoverview{margin-top:32px}
 .paircards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
 .paircards article{padding:21px 23px;border:1px solid var(--line);border-radius:8px;background:white}
@@ -102,7 +102,6 @@ footer a{color:var(--green)}
 }
 @media(max-width:735px){.paircards{grid-template-columns:1fr;gap:12px}.paircards article{padding:15px}.slider{display:block}.slider input{width:100%;margin-top:6px}.row label{min-width:0;max-width:100%}.paircards .topline{font-size:15px}.paircards h4{font-size:17px}.paircards dl{font-size:14px}.paircards strong{font-size:19px}}
 @media print{body{font-size:13px}header,.choice,select,footer{display:none}section{break-inside:avoid;padding:18px 0}h1{font-size:30px}h2{font-size:23px}*{print-color-adjust:exact}}
-nav{gap:18px}
 #activity .row{justify-content:flex-start}
 #activity h3{margin-top:32px}
 #activity .table{margin-top:14px}
@@ -126,11 +125,11 @@ nav{gap:18px}
  #activity table{min-width:0}
 }
 </style>
-<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Новые сценарии</a><a href="#exports">Экспорт</a><a href="#reprod">REPROD</a><a href="#activity">Порядок операций</a><a href="#api">Windows API</a></nav></div></header>
+<header><div class="wrap"><span class="brand">TraceGuard</span><nav aria-label="Результаты"><a href="#files">Сохранность</a><a href="#alerts">Сигналы</a><a href="#timing">Задержка</a><a href="#scope">Условия</a><a href="#context">Чтение</a><a href="#exports">Экспорт</a><a href="#reprod">REPROD</a><a href="#activity">Переименование</a><a href="#api">Windows API</a></nav></div></header>
 <main class="wrap">
 <section id="files">
 <p class="kicker" id="kicker"></p>
-<h1>Сколько файлов удалось сохранить?</h1>
+<h1>Сохранность документов</h1>
 <p id="caption"></p>
 <div class="row"><div class="choice" id="modes" aria-label="Режим работы">
 <button type="button" aria-pressed="true" data-mode="paced">С паузой</button><button type="button" aria-pressed="false" data-mode="32">32 без пауз</button><button type="button" aria-pressed="false" data-mode="128">128 без пауз</button>
@@ -138,42 +137,42 @@ nav{gap:18px}
 <div aria-live="polite" aria-atomic="true">
 <div class="chart" id="saved"></div><p class="takeaway" id="effect"></p>
 </div>
-<p class="small">Файл засчитывается, только если сохранились исходное имя и контрольная сумма SHA-256. В каждом опыте участвовали новые тестовые документы.</p>
+<p class="small">Оригинал засчитывается, если сохранились имя файла и контрольная сумма SHA-256.</p>
 </section>
 <section id="alerts">
 <h2>Когда детектор успел предупредить</h2>
-<p>Для этой проверки программа всегда завершала работу. Сигнал считается своевременным, если он поступил строго до завершения последнего переименования. Один запуск даёт не более одной тревоги на метод.</p>
+<p>Программы работали до конца. Для каждого метода учитывалась первая тревога за запуск. Своевременной считалась тревога до завершения последнего переименования.</p>
 <div class="table"><table><thead><tr><th>Метод</th><th>Имитации</th><th>Вовремя</th><th>Ложные тревоги</th><th>Ошибки экспорта</th></tr></thead><tbody id="comparison"></tbody></table></div>
 <p id="alertnote"></p>
 <details><summary>Ошибки по каждому обычному сценарию</summary><div class="table"><table><thead><tr><th>Обычная работа</th><th>Лес на Mac</th><th>Лес в Windows</th><th>Лес в Windows с проверкой</th></tr></thead><tbody id="controls"></tbody></table></div></details>
-<p class="small">В колонке «Ошибки экспорта» указано, сколько раз детектор подал сигнал при намеренном изменении одного байта. Это отдельная проверка условий доверия. Правила 2 и 4 пересчитаны по тем же векторам и отметкам времени, что и локальная модель.</p>
+<p class="small">«Ошибки экспорта» показывают, сколько раз детектор заметил подмену одного байта. Оба правила проверены на тех же данных и отметках времени, что и локальная модель.</p>
 </section>
 <section id="timing">
 <h2>Время от первой записи до сигнала</h2>
-<p>Выбор сеанса меняет оба эксперимента. Для всех сеансов показаны медианы, для одного — его фактические значения. Все времена в миллисекундах.</p>
+<p>Для выбранного сеанса показаны измерения в миллисекундах, для всех сеансов — медианы.</p>
 <div class="row"><label>Сеанс<select id="pick2" aria-label="Сеанс для задержки"></select></label></div>
 <div class="table"><table><thead><tr><th>Тестовая серия</th><th>Длительность</th><th>Лес на Mac с проверкой</th><th>Лес в Windows с проверкой</th><th>Успел в Windows</th></tr></thead><tbody id="speed"></tbody></table></div>
 <details><summary>Из чего складывается время локальной тревоги</summary>
-<p>Каждый этап измерен по одному счётчику Windows. Медианы отдельных этапов могут относиться к разным сеансам. Складывать их для получения общей медианы нельзя.</p>
+<p>Все этапы измерены по одному счётчику Windows. Медианы этапов могут относиться к разным сеансам, поэтому их сумма может отличаться от общей медианы.</p>
 <div class="table"><table><thead><tr><th>Тестовая серия</th><th>Накопление событий</th><th>Доставка ETW</th><th>Разбор и модель</th><th>Запись решения</th></tr></thead><tbody id="parts"></tbody></table></div></details>
 </section>
 <section id="scope">
 <h2>Что проверено на стенде</h2>
 <p id="validity"></p>
-<p>Сборщик ETW отслеживает файловые операции в тестовой папке. Одна и та же модель из 100 деревьев работает с секундными окнами на Mac и со скользящей историей в Windows. Меняются также доставка событий и момент проверки экспорта.</p>
-<p>В каждом запуске меняются только специально созданные данные. Тестовые программы имитируют запись и переименование. Опыты не измеряют защиту от реальных вымогателей, троянов или эксплуатации уязвимостей.</p>
+<p>Один и тот же лес из 100 деревьев оценивает события ETW из тестовой папки. На Mac используются секундные окна, в Windows — скользящая история. Различаются также доставка событий и момент проверки экспорта.</p>
+<p>На стенде программы изменяли только тестовые документы. Сохранность файлов при реальной атаке не измерялась.</p>
 <details><summary>Результаты всех парных запусков с паузой</summary><div class="table"><table><thead><tr><th>Сеанс</th><th>Порядок</th><th>Без остановки</th><th>На Mac</th><th>В Windows</th><th>Разница</th></tr></thead><tbody id="all"></tbody></table></div>
 <p class="small">O — наблюдение, F — остановка по сигналу с Mac, E — остановка по локальному сигналу в Windows. Каждая перестановка встречается дважды.</p></details>
 </section>
 <section id="context">
-<p class="kicker">Новая серия ETW · 128 обучающих и 216 контрольных запусков</p>
-<h2>Что изменилось, когда модель увидела чтение</h2>
-<p>Прежний детектор часто реагировал на обычный экспорт. В этой серии обе модели оценивали одни и те же процессы без регистрации экспорта и без остановки. Новый лес учитывает, читал ли процесс файл перед записью и насколько изменился объём данных.</p>
+<p class="kicker">События ETW · 128 обучающих и 216 контрольных запусков</p>
+<h2>Влияние чтения перед записью</h2>
+<p>Оба леса оценивали одни и те же процессы без регистрации экспорта и остановки. Дополнительные признаки учитывают чтение перед записью и изменение объёма данных.</p>
 <div class="table"><table><thead><tr><th>Метод</th><th>Обнаружено</th><th>Вовремя</th><th>Ложные тревоги</th><th>Сбал. точность</th></tr></thead><tbody id="ctx-table"></tbody></table></div>
-<p class="small">Для двух лесов время сигнала измерено в Windows. Для остальных методов выполнен пересчёт по записи. Один запуск учитывается один раз. Сбалансированная точность даёт равный вес каждому из двух классов.</p>
+<p class="small">Время тревоги обоих лесов измерено в Windows. Остальные методы проверены по записи. Сбалансированная точность даёт равный вес каждому классу.</p>
 <div class="pairoverview">
-<h3>Проследите, как меняется оценка в двух процессах</h3>
-<p>В каждом задании созданы новые документы. В первом процессе контрольные записи сохранились, во втором часть записей исчезла. Эту проверку выполняли отдельно после завершения работы.</p>
+<h3>Оценки двух процессов</h3>
+<p>Первый процесс сохранил все записи, второй потерял часть из них. Содержимое документов проверено после завершения работы.</p>
 <div class="row"><label>Пара заданий<select id="pair"></select></label><label>Сеанс<select id="pair-session"></select></label></div>
 <div class="slider"><label for="pair-step">Переименовано <output id="pair-count"></output></label><input id="pair-step" type="range" min="2" max="16" value="2" step="1"></div>
 <div id="pair-cards" class="paircards"></div>
@@ -182,14 +181,14 @@ nav{gap:18px}
 </div>
 <details><summary>Откуда взялись 12 пропусков</summary>
 <p id="same-inputs"></p>
-<p>Для одинаковых входов детерминированная модель выдаёт одинаковое решение. Отсутствие сигнала в такой ситуации не гарантирует сохранность содержимого. Выберите последнюю пару в списке выше, чтобы увидеть пример.</p>
+<p>В последней паре все десять признаков совпали при разных результатах. По этим признакам модель не могла отличить потерю записей от обычной обработки.</p>
 </details>
 </section>
 <section id="exports">
 <p class="kicker">Проверка на новых заданиях · 8 сеансов Windows</p>
-<h2>Что изменилось после дообучения</h2>
+<h2>Результаты дообучения</h2>
 <p id="controls-summary"></p>
-<p>Один процесс сохранял все строки, другой пропускал или дублировал записи. Я перечитал готовые файлы и сверил строки с оригиналами. Зелёная полоса показывает найденные потери, оранжевая — ложные тревоги.</p>
+<p>Готовые таблицы сверены с оригиналами. Зелёная полоса показывает обнаруженные потери строк, оранжевая — ложные тревоги.</p>
 <div class="row"><label for="export-type">Операция</label><select id="export-type"><option value="all">Все шесть операций</option></select></div>
 <div class="table" role="region" aria-label="Сравнение методов на полных и неполных отчётах"><table>
 <thead><tr><th>Метод</th><th>Потери найдены</th><th>Ложные тревоги</th><th>Сбал. точность</th></tr></thead>
@@ -201,8 +200,8 @@ nav{gap:18px}
 </section>
 <section id="reprod">
 <p class="kicker">Внешняя проверка · журналы Process Monitor из REPROD</p>
-<h2>Сигналы на записях запусков вымогателей</h2>
-<p>После пилота из шести журналов я выбрал ещё 89 записей. Получил и обработал первые 31 по заданному порядку. Загрузка остальных 58 прервалась. Модели и пороги зафиксированы заранее. Для сигнала по журналу достаточно одного срабатывания у любого экземпляра исходного процесса.</p>
+<h2>Сигналы в журналах вымогателей</h2>
+<p>После пилота из шести журналов удалось получить 31 из 89 выбранных записей. Модели и пороги зафиксированы заранее. Журнал засчитан при срабатывании хотя бы на одном экземпляре исходного процесса.</p>
 <div class="row"><label for="cohort">Группа</label><select id="cohort">
 <option value="overall">Вся серия (31 журнал)</option>
 <option value="checkpoint">Первые 23 по плану</option>
@@ -233,7 +232,7 @@ nav{gap:18px}
 <section id="activity">
 <p class="kicker">Дополнительная проверка · те же журналы REPROD</p>
 <h2>Если файл сначала переименовали</h2>
-<p>Изначально детектор ждал записи и последующего переименования. В шести пропущенных журналах процесс сначала переименовывал файл, затем записывал данные по новому пути. Я добавил этот вариант и повторил расчёт. Эти же журналы подсказали идею, поэтому результат требует независимой проверки.</p>
+<p>В шести пропущенных журналах процесс сначала переименовал файл, затем записал данные по новому пути. Эти записи подсказали изменение алгоритма. Для независимой проверки нужны другие журналы.</p>
 <div id="move-counts" class="readout"></div>
 <div class="sequence" id="move-parts" aria-hidden="true"></div>
 <p class="small" id="move-total"></p>
@@ -243,7 +242,7 @@ nav{gap:18px}
 </table></div>
 <p id="move-explain" class="small" aria-live="polite"></p>
 <h3>Ложные тревоги на обычных документах</h3>
-<p>Ранний сигнал полезен, только если он помогает отличать потерю данных от обычной конвертации. Я записал файловые операции в Windows и после каждого запуска проверил, сохранились ли идентификаторы всех строк.</p>
+<p>В Windows после каждого преобразования таблицы проверяли сохранность идентификаторов строк и сопоставляли результат с сигналом детектора.</p>
 <div class="row"><label for="move-phase">Серия Windows</label><select id="move-phase">
 <option value="first">Первый тест</option>
 <option value="stress">Строки разной длины</option>
@@ -264,22 +263,22 @@ nav{gap:18px}
 </select></div>
 <p id="move-diff" aria-live="polite"></p>
 <details><summary>Как устроена парная проверка</summary><p id="move-design"></p>
-<p>Я обучил второй лес на первой обучающей серии и на опыте со строками разной длины. Для сравнения подходят только новые задания, которых не было в обучении. В каждой паре исходные значения совпадают, меняется только число пробелов. Все решения доступны в таблицах из архива демонстрации.</p></details>
+<p>Второй лес обучен на исходной серии и на строках разной длины. Для сравнения использованы новые задания. В каждой паре меняется число пробелов при тех же значениях в таблице.</p></details>
 </section>
 <section id="api">
-<p class="kicker">Отдельное исследование · опубликованные последовательности Windows API</p>
-<h2>Что даёт порядок вызовов</h2>
-<p>В наборе Oliveira у каждой трассы есть метка и 100 числовых кодов. Одинаковые первые 20 кодов всегда оставались в одной группе. Каждая трасса попала в проверку один раз. Эти модели работают с готовыми последовательностями, их оценки не управляют процессами Windows.</p>
+<p class="kicker">Отдельный опыт · опубликованные трассы</p>
+<h2>Порядок вызовов Windows API</h2>
+<p>В наборе Oliveira у каждой трассы есть метка и 100 кодов API. Трассы с одинаковыми первыми 20 кодами оставались в одной группе. Каждая трасса вошла в проверку один раз.</p>
 <div class="row"><label>Данные для решения<select id="api-length"><option value="20">20 вызовов</option><option value="50">50 вызовов</option><option value="100" selected>100 вызовов</option><option value="limited">100 с подбором порога</option></select></label>
 <label>Проверка<select id="api-fold"><option value="0">Все пять частей</option></select></label></div>
 <p id="api-sizes" class="small"></p>
 <div class="table"><table><thead><tr><th>Метод</th><th>Обнаружено вредоносных</th><th>Ложные тревоги</th><th>Сбал. точность</th></tr></thead><tbody id="api-table"></tbody></table></div>
 <p class="takeaway" id="api-note" aria-live="polite"></p>
 <details><summary>Что означает подбор порога</summary><p>Для каждого разбиения порог выбирали внутри обучающей части. Цель — обнаружить максимум вредоносных трасс при доле ложных тревог до 5% на внутренней проверке. На новых данных эта доля может быть выше. Одиночное правило не имеет дополнительного порога.</p>
-<p>Количество вызовов не задаёт задержку в миллисекундах. Эти записи не содержат отметок времени, а качество классификации относится только к данному набору.</p></details>
+<p>В записях нет отметок времени. По числу вызовов нельзя определить задержку в миллисекундах.</p></details>
 </section>
 </main>
-<footer class="wrap">Расчёты выполняются в браузере без сети. <a href="https://github.com/RomanKazz/traceguard/blob/main/docs/early.md">Открыть методику на GitHub</a></footer>
+<footer class="wrap">Расчёты выполняются в браузере без сети. <a href="https://github.com/RomanKazz/traceguard/blob/main/docs/README.md">Методика и результаты</a></footer>
 <script>
 'use strict';
 const data=@@DATA@@;
@@ -315,11 +314,12 @@ function bar(label,value,total,color){
 function update(){
  const selected=sample?sessions[sample-1]:null, amount=selected?1:n, paced=mode==='paced', denominator=(paced?32:Number(mode))*amount;
  $('saved').replaceChildren();$('speed').replaceChildren();$('parts').replaceChildren();
- $('caption').textContent=paced?'Стенд запускает свой дочерний процесс и останавливает его по первой тревоге. В каждом запуске 32 файла по 1 МиБ, пауза между файлами 200 мс.':'Программа проверяет сигнал остановки между документами и завершает работу сама. Тестовые файлы по 1 КиБ меняются без искусственных пауз.';
+ $('caption').textContent=paced?'Стенд останавливает свой тестовый процесс по первой тревоге. За запуск он меняет до 32 файлов по 1 МиБ с паузой 200 мс между файлами.':'Программа проверяет сигнал остановки между документами и завершает работу сама. Тестовые файлы по 1 КиБ меняются без искусственных пауз.';
  if(paced){
    const counts=[...'OFE'].map(k=>selected?selected.modes[k].saved:summary.paced[k].total);
    ['Без остановки','По сигналу с Mac','По сигналу из Windows'].forEach((label,i)=>bar(label,counts[i],denominator,i===2?'win':''));
-   $('effect').textContent='Локальный сигнал позволил сохранить дополнительно '+(counts[2]-counts[1])+' из '+denominator+' файлов. '+(selected?'Порядок запуска режимов — '+selected.order+'.':'В среднем за запуск сохранилось на '+val(summary.change.mean)+' файлов больше.');
+   $('effect').textContent='Локальный анализ сохранил на '+(counts[2]-counts[1])+' файлов больше, чем обработка на Mac.'+
+     (selected?'':' В среднем — на '+val(summary.change.mean)+' за запуск.');
  }else{
    const counts=['observe-','respond-'].map(k=>selected?selected.cooperative[k+mode].saved:summary.cooperative[k+mode].total);
    bar('Без реакции',counts[0],denominator);bar('С проверкой сигнала',counts[1],denominator,'win');
@@ -387,7 +387,7 @@ function showLog(){
  const reversed=data.activity.logs.find(r=>r.member===entry.member);
  if(entry.status==='unattributed')out.textContent='Исходный процесс не найден. Результат неизвестен.';
  else if(entry.status==='incomplete')out.textContent=prefix+'Часть обязательных полей не подтверждена. Результат неизвестен.';
- else if(entry.status==='no_gate')out.textContent=prefix+'Не появилось ни одного подходящего окна. Все три метода остались без сигнала.'+(reversed?.first.forest?' В дополнительной проверке записи после переименования появился сигнал. См. раздел «Порядок операций».':'');
+ else if(entry.status==='no_gate')out.textContent=prefix+'Не появилось ни одного подходящего окна. Все три метода остались без сигнала.'+(reversed?.first.forest?' В дополнительной проверке записи после переименования появился сигнал. См. раздел «Переименование».':'');
  else{
   const signals=coverageMethods.filter(([key])=>entry.alerts[key]).map(([,label])=>label);
   out.textContent=prefix+'Окон для оценки — '+val(entry.windows)+'. '+
