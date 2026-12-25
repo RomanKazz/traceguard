@@ -12,6 +12,7 @@ sealed class LocalDetector : IDisposable {
         public ExportEvidence? Evidence;
         public PairContext? Context;
         public MoveActivity? Moves;
+        public WriteBatch? Writes;
         public bool Notified;
     }
     sealed class Request(Instance owner, string op, string path, ulong handle) {
@@ -31,6 +32,9 @@ sealed class LocalDetector : IDisposable {
     readonly bool recordContext;
     readonly StreamingForest? contextModel;
     readonly ActivityLog? activity;
+    readonly WriteLog? writes;
+    public string? WriteHash => writes?.Hash;
+    public int WriteCount => writes?.Count ?? 0;
     readonly List<Instance> observed = new();
     long last;
     public string Hash => model.Hash;
@@ -41,12 +45,16 @@ sealed class LocalDetector : IDisposable {
     public int ActivityCount => activity?.Count ?? 0;
     public int Count => published.Count;
     public LocalDetector(string output, string root, string modelPath, bool recordContext=false, string? contextPath=null,
-                         bool recordActivity=false, string? activityPath=null) {
+                         bool recordActivity=false, string? activityPath=null, string? writePath=null) {
         this.output=output;
         this.recordContext=recordContext;
         contextModel=contextPath==null ? null : new StreamingForest(contextPath, context:true);
         prefix=root.ToLowerInvariant()+"\\";
         model=new StreamingForest(modelPath);
+        if (writePath!=null) {
+            if (!recordContext) throw new ArgumentException("Write scoring is observation only");
+            writes=new WriteLog(output,writePath);
+        }
         if (recordActivity) {
             if (!recordContext) throw new ArgumentException("Activity mode must be passive");
             activity=new ActivityLog(output,activityPath==null ? null : new StreamingForest(activityPath,activity:true));
@@ -119,6 +127,7 @@ sealed class LocalDetector : IDisposable {
                 observed.Add(owner);
             }
             owner.Context.Observe(change, bytes);
+            writes?.Observe(owner.Writes??=new WriteBatch(),owner.Pid,owner.Start,owner.Context.Events,received);
             if (activity!=null)
                 activity.Observe(owner.Pid,owner.Start,owner.Moves??=new MoveActivity(),owner.Context.Events[^1],received);
             if (change.Op=="read") return; // Reads never change the legacy window or its gate.
@@ -180,6 +189,7 @@ sealed class LocalDetector : IDisposable {
     }
     public void Dispose() {
         log.Dispose();
+        writes?.Dispose();
         if (activity!=null) {
             activity.Dispose();
             File.WriteAllLines(Path.Combine(output,"activity-events.jsonl"),observed.Select(o=>

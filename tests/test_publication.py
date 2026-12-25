@@ -79,30 +79,12 @@ class PublishedEvidence(unittest.TestCase):
                 rows = slide.findall(".//{*}tbl/{*}tr")
                 return [["".join(cell.itertext()) for cell in row.findall("{*}tc")[1:]] for row in rows[1:]]
 
-            logs = load(ROOT / "experiments/activity_results.json")["reused_logs"]
-            known = logs["known"]
-            results = [
-                [
-                    f"{n} из {known}"
-                    for n in (
-                        logs["combined_alerts"]["forest"],
-                        logs["combined_alerts"]["volume"],
-                        known - logs["combined_scored"],
-                    )
-                ]
-            ]
-            for cohort in ("holdout", "validation"):
-                data = load(ROOT / f"experiments/reprod_{cohort}_results.json")
-                known = data["known"]
+            logs = load(ROOT / "experiments/writes_results.json")["reprod"]
+            results = []
+            for series in ("extension", "holdout", "validation"):
+                data = logs[series]
                 results.append(
-                    [
-                        f"{n} из {known}"
-                        for n in (
-                            data["totals"]["original_combined"],
-                            data["totals"]["rule_combined"],
-                            len(data["no_windows"]),
-                        )
-                    ]
+                    [f"{data['counts'][key]} из {data['known']}" for key in ("prior", "forest", "union")]
                 )
             self.assertEqual(data_rows(8), results)
             data = load(ROOT / "experiments/activity_holdout_results.json")

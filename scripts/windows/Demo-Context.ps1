@@ -3,7 +3,7 @@
 # Bounded ETW observation. No process intervention or user-supplied documents.
 [CmdletBinding()]
 param(
-    [ValidateSet('demo','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest','moveStress','moveMatched','moveHoldout')][string]$Phase = 'demo',
+    [ValidateSet('demo','writes','smoke','train','test','benign','exports','moveSmoke','moveDemo','moveTrain','moveTest','moveStress','moveMatched','moveHoldout')][string]$Phase = 'demo',
     [ValidateRange(1,12)][int]$Slot = 1,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId = [guid]::NewGuid().ToString('N'),
     [switch]$Reconcile,
@@ -15,9 +15,15 @@ $planPath = "$project\experiments\context.json"
 $plan = Get-Content -Raw -LiteralPath $planPath | ConvertFrom-Json
 $activity = $Phase -like 'move*'
 if ($Reconcile -and $Phase -ne 'moveHoldout') { throw 'Reconciliation requires generated holdout exports' }
-$scored = $activity -or $Phase -in @('demo','test','benign','exports')
+$scored = $activity -or $Phase -in @('demo','writes','test','benign','exports')
 if ($Phase -eq 'train' -and $Slot -gt $plan.train_sessions) { throw 'Development slot outside plan' }
 switch ($Phase) {
+    'writes' {
+        $challenge = "$project\experiments\writes.json"
+        $controls = Get-Content -Raw -LiteralPath $challenge | ConvertFrom-Json
+        if ($Slot -gt $controls.sessions) { throw 'Write slot outside plan' }
+        $jobs = $controls.pairs
+    }
     'train' { $jobs = $plan.train }
     'test'  { $jobs = $plan.test }
     'smoke' { $jobs = @($plan.train[0],$plan.train[3]) }
@@ -65,7 +71,7 @@ for ($i=0; $i -lt $jobs.Count; $i++) {
     $count = $plan.counts[($Slot + $i) % $plan.counts.Count]
     $pace = $plan.pace_ms[($Slot - 1 + 3*$i) % $plan.pace_ms.Count]
     $seed = $plan.seed + 100*$Slot + $i
-    if ($scored) { $seed += 10000 }
+    if ($Phase -eq 'writes') { $seed += 20000 } elseif ($scored) { $seed += 10000 }
     foreach ($name in $jobs[$i]) {
         $draft += [pscustomobject]@{task=$name; seed=$seed; count=$count; delay=$pace}
     }
@@ -107,6 +113,12 @@ $activityHash = $null
 $comparison = $null
 $candidate = $null
 $options = @()
+if ($Phase -eq 'writes') {
+    $mode = '--writes-demo'
+    $options = @('-p:EnableSourceControlManagerQueries=false','-p:IncludeSourceRevisionInInformationalVersion=false')
+    Copy-Item -LiteralPath "$project\experiments\writes_forest.json" -Destination "$output\writes-model.json"
+    if ((Get-FileDigest "$output\writes-model.json") -cne $controls.model) { throw 'Unexpected write forest' }
+}
 if ($activity) {
     $mode = '--activity-record'
     $options = @('-p:EnableSourceControlManagerQueries=false','-p:IncludeSourceRevisionInInformationalVersion=false')
@@ -226,7 +238,12 @@ $record = [ordered]@{
     phase=$Phase; slot=$Slot; cases=$cases; plan=(Get-FileDigest $planPath)
     collector=(Get-FileDigest "$output\LiveAi\TraceGuard.LiveAi.dll")
 }
-if ($activity) {
+if ($Phase -eq 'writes') {
+    if ($info.write_forest -cne $controls.model -or $info.local_scores -ne 0) { throw 'Unexpected decisions' }
+    $record.plan = Get-FileDigest $challenge
+    $record.fixture = Get-FileDigest "$output\ContextFixtures\TraceGuard.ContextFixtures.dll"
+    $record.powershell = Get-FileDigest $PSCommandPath
+} elseif ($activity) {
     if (!$info.activity_enabled -or $info.activity_forest -cne $activityHash -or $info.activity_mixed -cne $candidate -or
         $info.activity_comparison -cne $comparison) { throw 'Unexpected activity collector' }
     $record.plan = Get-FileDigest $challenge
@@ -281,11 +298,12 @@ if ($Reconcile) {
     } | ConvertTo-Json -Compress -Depth 6))
 }
 if ($ExportStudy) {
-    $group = if ($activity) { 'activity-v1' } elseif ($Phase -eq 'benign') { 'benign-transfer-v1' } elseif ($Phase -eq 'exports') { 'export-generalization-v1' } else { 'context-v1' }
+    $group = if ($Phase -eq 'writes') { 'writes-v1' } elseif ($activity) { 'activity-v1' } elseif ($Phase -eq 'benign') { 'benign-transfer-v1' } elseif ($Phase -eq 'exports') { 'export-generalization-v1' } else { 'context-v1' }
     if ($Reconcile) { $group = 'review-v1' }
     $share = "$project\recordings\$group\$RunId"
     New-Item -Type Directory -Path $share | Out-Null
     $files = @('cases.json','collector-summary.json','collector-resources.json','early-decisions.jsonl','early-publication.json','context-events.jsonl')
+    if ($Phase -eq 'writes') { $files += @('write-decisions.jsonl','write-publication.json') }
     if ($activity) { $files += @('activity-events.jsonl','activity-decisions.jsonl','activity-publication.json') }
     if ($Reconcile) { $files += 'review.json' }
     foreach ($file in $files) {

@@ -128,6 +128,7 @@ def run_guest(phase, slot, token):
             "train",
             "test",
             "benign",
+            "writes",
             "exports",
             "moveTrain",
             "moveTest",

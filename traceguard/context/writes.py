@@ -4,7 +4,7 @@ from collections import deque
 import json
 
 from .features import CREATE, READ, WRITE, DELETE, DATA, DEV, NAMES, PLAN_DATA, volumes
-from .evidence import encode, evaluate, inspect_trees, tasks
+from .evidence import evaluate, inspect_trees, tasks
 from .learn import calibrate, fit
 from ..collection_v2 import digest
 from ..native_suite import load
@@ -23,6 +23,7 @@ def replay(events, frequency):
     batch = {}
     last = -1
     for i, e in enumerate(events):
+        require(isinstance(e, (list, tuple)) and len(e) == 6, "Malformed write tuple")
         tick, op, src, _, size, _ = e
         require(
             type(tick) is int
@@ -33,7 +34,8 @@ def replay(events, frequency):
             and type(size) is int
             and 0 <= size < 2**53
             and type(src) is int
-            and (src > 0 or op >= 5),
+            and (0 < src < 2**53 if op < 5 else src == 0)
+            and (op in (READ, WRITE) or not size),
             "Invalid write event",
         )
         last = tick

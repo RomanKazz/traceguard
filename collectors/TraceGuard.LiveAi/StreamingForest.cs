@@ -8,13 +8,15 @@ sealed class StreamingForest {
     readonly int width;
     public string Hash { get; }
     public double Threshold { get; }
-    public StreamingForest(string path, bool context = false, bool activity = false, string? comparisonTo = null) {
+    public StreamingForest(string path, bool context = false, bool activity = false, string? comparisonTo = null, bool writes=false) {
         var bytes = File.ReadAllBytes(path);
         if (bytes.Length > 2_000_000) throw new InvalidDataException("Model exceeds size limit");
         Hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         using var doc = JsonDocument.Parse(bytes);
         var model = doc.RootElement;
-        var schema = activity ? MoveActivity.Names : context ? PairContext.Names : null;
+        if (writes && (activity || context || comparisonTo!=null || model.GetProperty("paths").GetInt32()!=8))
+            throw new InvalidDataException("Invalid write model");
+        var schema = writes ? WriteBatch.Names : activity ? MoveActivity.Names : context ? PairContext.Names : null;
         width = schema?.Length ?? 17;
         if (comparisonTo != null) {
             if (!activity || model.GetProperty("model_sha256").GetString()!=comparisonTo)
@@ -25,7 +27,7 @@ sealed class StreamingForest {
             Threshold = schema!=null ? model.GetProperty("threshold").GetDouble() : .5;
             trees = model.GetProperty("trees").Deserialize<double[][][]>()!;
             var names = model.GetProperty("names").Deserialize<string[]>()!;
-            if (model.GetProperty("version").GetInt32() != (activity ? 3 : context ? 2 : 1) || names.Length!=width
+            if (model.GetProperty("version").GetInt32() != (writes ? 4 : activity ? 3 : context ? 2 : 1) || names.Length!=width
                 || (schema!=null && !names.SequenceEqual(schema)))
                 throw new InvalidDataException("Unknown forest schema");
         }

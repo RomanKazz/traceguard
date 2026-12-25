@@ -132,6 +132,8 @@ def main():
     reprod_extension.extra_check(reprod_extension.check())
     from .activity.__main__ import check as activity_check
     activity_check(retrain=True, local=True)
+    from .context.write_study import check as write_check
+    write_check(refit=True, local=True)
     check_page()
     print('Проверка завершена успешно')
     return 0

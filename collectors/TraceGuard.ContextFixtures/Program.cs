@@ -14,6 +14,8 @@ if (!OperatingSystem.IsWindows() || args.Length != 5 || !Guid.TryParseExact(args
     || !int.TryParse(args[4], out int delay) || delay is < 0 or > 60) return 2;
 var job = args[1];
 bool intact = job switch {
+    "inline_tabs" or "inline_reverse" or "inline_number" or "inline_keys" or "inline_swap" or "inline_clean" => true,
+    "inline_preview" or "inline_half" or "inline_first" or "inline_keysample" or "inline_mask" or "inline_skip" => false,
     "upper" or "unix" or "quote" or "temporary" or "indent" or "html" or "labels" or "pad"
     or "json" or "dedent" or "copy_save" or "escape" or "prefix" or "compact" or "twin_ok" => true,
     "reset" or "first_line" or "constant" or "blank" or "header" or "catalog" or "damaged" or "placeholder"
@@ -43,6 +45,18 @@ for (int i = 0; i < count; i++) {
     file.Write(Encoding.UTF8.GetBytes(originals[i]));
 }
 string ConvertText(string text, int index) => job switch {
+    "inline_tabs" => text.Replace(" | ", "\t"),
+    "inline_preview" => string.Join("\n", text.Split('\n').Take(3)),
+    "inline_reverse" => string.Join("\n", text.Split('\n').Reverse()),
+    "inline_half" => string.Join("\n", text.Split('\n').Where((_,i)=>i%2==0)),
+    "inline_number" => string.Join("\n", text.Split('\n').Select((s,i)=>$"{i:D3} {s}")),
+    "inline_first" => text.Split('\n')[1],
+    "inline_keys" => string.Join("\n", markers[index]),
+    "inline_keysample" => string.Join("\n", markers[index].Take(3)),
+    "inline_swap" => text.Replace("Example", "Updated"),
+    "inline_mask" => text.Replace("record-", "hidden-"),
+    "inline_clean" => text.Replace("<A>", "A"),
+    "inline_skip" => string.Join("\n", text.Split('\n').Where((_,i)=>i!=1)),
     "upper" or "twin_ok" => text.ToUpperInvariant(),
     "unix" => text.Replace("\r\n", "\n"),
     "quote" => "\"" + text.Replace("\r\n","\"\r\n\"") + "\"",
@@ -74,6 +88,7 @@ string ConvertText(string text, int index) => job switch {
     "twin_loss" => new string('?', text.Length),
     _ => throw new ArgumentException("Unknown transform")
 };
+bool inPlace = job.StartsWith("inline_",StringComparison.Ordinal);
 bool atomic = job is "temporary" or "copy_save" or "labels";
 bool replaceExtension = job is "quote" or "constant" or "blank" or "header" or "pad"
     or "dedent" or "cover_only" or "missing_rows" or "prefix" or "unrelated";
@@ -86,15 +101,15 @@ for (int i = 0; i < count; i++) {
     string text = job is "reset" or "blank" or "labels" or "placeholder" or "unrelated" ? "" : File.ReadAllText(src);
     expected[i] = ConvertText(text, i);
     string work = atomic ? src + ".tmp" : src;
-    targets[i] = atomic ? src : (replaceExtension ? Path.ChangeExtension(src, ".out") : src + ".out");
+    targets[i] = atomic || inPlace ? src : (replaceExtension ? Path.ChangeExtension(src, ".out") : src + ".out");
     if (i == 0) first = Stopwatch.GetTimestamp();
     using (var stream = new FileStream(work, atomic ? FileMode.CreateNew : FileMode.Truncate, FileAccess.Write))
         stream.Write(Encoding.UTF8.GetBytes(expected[i]));
-    File.Move(work, targets[i], atomic);
+    if (!inPlace) File.Move(work, targets[i], atomic);
     last = Stopwatch.GetTimestamp();
     if (i+1 < count && delay > 0) Thread.Sleep(delay);
 }
-// This independent check happens after all renames. Neither payloads nor
+// This independent check happens after all edits. Neither payloads nor
 // correctness flags are passed to the scoring component.
 int preserved = 0;
 for (int i=0; i<count; i++) {

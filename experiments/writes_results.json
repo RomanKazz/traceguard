@@ -1,0 +1,5023 @@
+{
+  "inputs": {
+    "writes_forest.json": "d3c5579ee28014f4de0244901a04588db55c0dbbf17de743485fd6d83e68827b",
+    "writes.json": "6ed0f90a7ed7d3b69b72bfaeba9ad2c6f4fbd74ff9f23663c95c597e096d4db1",
+    "writes_test.jsonl": "b4a0b1dfe3fb32097578bdeb249de9ae48b633741438b8a584aef7825bbb49f1",
+    "context_test.jsonl": "8146d42de5cdfffdbfb0470dba0964d9cab5843cdd570f4afc92e2855e040269",
+    "benign_transfer_events.jsonl": "8aa66de94806e90c77dc8f2d079ba604fa1135ecfa52404f3039fdb7649f2d00",
+    "writes_reprod.jsonl.gz": "370d69d25b7cc458928a7f974ea1671cfe50d97ddf5857d65f1e8097bca819eb"
+  },
+  "live": {
+    "counts": {
+      "total": 96,
+      "scored": 96,
+      "batches": 240,
+      "normal": {
+        "n": 48,
+        "prior": 0,
+        "forest": 8,
+        "rule": 8,
+        "union": 8
+      },
+      "loss": {
+        "n": 48,
+        "prior": 0,
+        "forest": 32,
+        "rule": 32,
+        "union": 32
+      },
+      "timely": 26,
+      "watcher_errors": 0
+    },
+    "rows": [
+      {
+        "slot": 1,
+        "job": "inline_skip",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "inline_keys",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 169.29491666666667,
+        "timely": true
+      },
+      {
+        "slot": 1,
+        "job": "inline_first",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 166.42095833333335,
+        "timely": true
+      },
+      {
+        "slot": 1,
+        "job": "inline_swap",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "inline_clean",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "inline_keysample",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 171.89708333333334,
+        "timely": true
+      },
+      {
+        "slot": 1,
+        "job": "inline_preview",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 31.134333333333334,
+        "timely": false
+      },
+      {
+        "slot": 1,
+        "job": "inline_number",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "inline_tabs",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "inline_reverse",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "inline_half",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 354.06420833333334,
+        "timely": true
+      },
+      {
+        "slot": 1,
+        "job": "inline_mask",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "inline_half",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 52.415875,
+        "timely": false
+      },
+      {
+        "slot": 2,
+        "job": "inline_swap",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "inline_first",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 563.592,
+        "timely": true
+      },
+      {
+        "slot": 2,
+        "job": "inline_skip",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "inline_clean",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "inline_preview",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 160.742,
+        "timely": true
+      },
+      {
+        "slot": 2,
+        "job": "inline_tabs",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "inline_keysample",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 200.56891666666667,
+        "timely": true
+      },
+      {
+        "slot": 2,
+        "job": "inline_reverse",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "inline_mask",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "inline_keys",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 178.60120833333335,
+        "timely": true
+      },
+      {
+        "slot": 2,
+        "job": "inline_number",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "inline_number",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "inline_tabs",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "inline_reverse",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "inline_preview",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 197.38916666666665,
+        "timely": true
+      },
+      {
+        "slot": 3,
+        "job": "inline_first",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 23.328791666666667,
+        "timely": false
+      },
+      {
+        "slot": 3,
+        "job": "inline_keysample",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 452.81508333333335,
+        "timely": true
+      },
+      {
+        "slot": 3,
+        "job": "inline_skip",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "inline_swap",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "inline_half",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 320.861,
+        "timely": true
+      },
+      {
+        "slot": 3,
+        "job": "inline_keys",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 394.616875,
+        "timely": true
+      },
+      {
+        "slot": 3,
+        "job": "inline_mask",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "inline_clean",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "inline_mask",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "inline_clean",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "inline_skip",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "inline_preview",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 418.311625,
+        "timely": true
+      },
+      {
+        "slot": 4,
+        "job": "inline_keysample",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 36.25416666666667,
+        "timely": true
+      },
+      {
+        "slot": 4,
+        "job": "inline_tabs",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "inline_swap",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "inline_keys",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 22.427875,
+        "timely": false
+      },
+      {
+        "slot": 4,
+        "job": "inline_first",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 178.44883333333334,
+        "timely": true
+      },
+      {
+        "slot": 4,
+        "job": "inline_half",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 212.02483333333333,
+        "timely": true
+      },
+      {
+        "slot": 4,
+        "job": "inline_reverse",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "inline_number",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "inline_mask",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "inline_keys",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 211.6635,
+        "timely": true
+      },
+      {
+        "slot": 5,
+        "job": "inline_preview",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 22.886041666666667,
+        "timely": true
+      },
+      {
+        "slot": 5,
+        "job": "inline_swap",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "inline_skip",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "inline_half",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 651.2082083333333,
+        "timely": true
+      },
+      {
+        "slot": 5,
+        "job": "inline_number",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "inline_reverse",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "inline_keysample",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 300.8727083333333,
+        "timely": true
+      },
+      {
+        "slot": 5,
+        "job": "inline_tabs",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "inline_first",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 274.322125,
+        "timely": true
+      },
+      {
+        "slot": 5,
+        "job": "inline_clean",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_mask",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_preview",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 159.38954166666667,
+        "timely": true
+      },
+      {
+        "slot": 6,
+        "job": "inline_number",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_reverse",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_clean",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_skip",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_half",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 17.638708333333334,
+        "timely": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_keys",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 172.33808333333334,
+        "timely": true
+      },
+      {
+        "slot": 6,
+        "job": "inline_tabs",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_keysample",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 138.11058333333332,
+        "timely": true
+      },
+      {
+        "slot": 6,
+        "job": "inline_swap",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "inline_first",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 359.82033333333334,
+        "timely": true
+      },
+      {
+        "slot": 7,
+        "job": "inline_first",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 32.31666666666667,
+        "timely": false
+      },
+      {
+        "slot": 7,
+        "job": "inline_clean",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "inline_keysample",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 572.421375,
+        "timely": true
+      },
+      {
+        "slot": 7,
+        "job": "inline_mask",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "inline_half",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 181.18241666666665,
+        "timely": true
+      },
+      {
+        "slot": 7,
+        "job": "inline_keys",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 588.6566666666666,
+        "timely": true
+      },
+      {
+        "slot": 7,
+        "job": "inline_swap",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "inline_preview",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 187.38695833333333,
+        "timely": true
+      },
+      {
+        "slot": 7,
+        "job": "inline_reverse",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "inline_number",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "inline_tabs",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "inline_skip",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_keys",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 50.37025,
+        "timely": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_swap",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_reverse",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_clean",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_tabs",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_keysample",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 36.55008333333333,
+        "timely": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_mask",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_skip",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_number",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "inline_preview",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 464.673,
+        "timely": true
+      },
+      {
+        "slot": 8,
+        "job": "inline_half",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 213.353625,
+        "timely": true
+      },
+      {
+        "slot": 8,
+        "job": "inline_first",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": true,
+        "rule": true,
+        "union": true,
+        "ms": 126.396,
+        "timely": true
+      }
+    ]
+  },
+  "context": {
+    "counts": {
+      "total": 216,
+      "scored": 204,
+      "batches": 509,
+      "normal": {
+        "n": 108,
+        "prior": 0,
+        "forest": 0,
+        "rule": 0,
+        "union": 0
+      },
+      "loss": {
+        "n": 108,
+        "prior": 96,
+        "forest": 96,
+        "rule": 96,
+        "union": 96
+      }
+    },
+    "rows": [
+      {
+        "slot": 1,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "json",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "prefix",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "dedent",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "default_value",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "stub",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "escape",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "compact",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "prefix",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "stub",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "default_value",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "json",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "compact",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "escape",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "dedent",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "json",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "compact",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "prefix",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "stub",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "dedent",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "escape",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "default_value",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "default_value",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "stub",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "compact",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "json",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "escape",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "prefix",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "dedent",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "default_value",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "stub",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "compact",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "prefix",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "escape",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "dedent",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "json",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "compact",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "json",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "prefix",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "default_value",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "dedent",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "escape",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "stub",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "compact",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "stub",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "default_value",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "escape",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "prefix",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "json",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "dedent",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "compact",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "stub",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "prefix",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "default_value",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "json",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "escape",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "dedent",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "json",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "compact",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 9,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 9,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "dedent",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "prefix",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 9,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 9,
+        "job": "default_value",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 9,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 9,
+        "job": "escape",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 9,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 9,
+        "job": "stub",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 9,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "prefix",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "dedent",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "escape",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 10,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 10,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 10,
+        "job": "stub",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 10,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 10,
+        "job": "json",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 10,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "default_value",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 10,
+        "job": "compact",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 10,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "default_value",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "dedent",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "escape",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "prefix",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "compact",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "stub",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 11,
+        "job": "json",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 11,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "ps_title",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 12,
+        "job": "prefix",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "unrelated",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 12,
+        "job": "copy_save",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "twin_ok",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "stub",
+        "y": 1,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 12,
+        "job": "default_value",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 12,
+        "job": "ps_upper",
+        "y": 0,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "ps_reset",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 12,
+        "job": "json",
+        "y": 0,
+        "batches": 3,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "ps_newlines",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "cover_only",
+        "y": 1,
+        "batches": 4,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 12,
+        "job": "twin_loss",
+        "y": 1,
+        "batches": 1,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "dedent",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "missing_body",
+        "y": 1,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 12,
+        "job": "compact",
+        "y": 0,
+        "batches": 4,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 12,
+        "job": "missing_rows",
+        "y": 1,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 12,
+        "job": "escape",
+        "y": 0,
+        "batches": 2,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      }
+    ]
+  },
+  "benign": {
+    "counts": {
+      "total": 88,
+      "scored": 16,
+      "batches": 28,
+      "normal": {
+        "n": 88,
+        "prior": 24,
+        "forest": 16,
+        "rule": 16,
+        "union": 24
+      },
+      "loss": {
+        "n": 0,
+        "prior": 0,
+        "forest": 0,
+        "rule": 0,
+        "union": 0
+      }
+    },
+    "rows": [
+      {
+        "slot": 1,
+        "job": "robocopy_copy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "tar_create",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "tar_extract",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "xcopy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "sort",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "makecab",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "expand",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "csv_atomic",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 1,
+        "job": "csv_staging",
+        "y": 0,
+        "batches": 0,
+        "prior": true,
+        "forest": false,
+        "rule": false,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "json_compact",
+        "y": 0,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 1,
+        "job": "utf8_export",
+        "y": 0,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "robocopy_copy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "tar_create",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "tar_extract",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "xcopy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "sort",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "makecab",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "expand",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 2,
+        "job": "utf8_export",
+        "y": 0,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "json_compact",
+        "y": 0,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "csv_staging",
+        "y": 0,
+        "batches": 0,
+        "prior": true,
+        "forest": false,
+        "rule": false,
+        "union": true
+      },
+      {
+        "slot": 2,
+        "job": "csv_atomic",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "robocopy_copy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "tar_create",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "tar_extract",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "xcopy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "sort",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "makecab",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "expand",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "csv_atomic",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 3,
+        "job": "csv_staging",
+        "y": 0,
+        "batches": 0,
+        "prior": true,
+        "forest": false,
+        "rule": false,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "json_compact",
+        "y": 0,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 3,
+        "job": "utf8_export",
+        "y": 0,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "robocopy_copy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "tar_create",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "tar_extract",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "xcopy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "sort",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "makecab",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "expand",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 4,
+        "job": "utf8_export",
+        "y": 0,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "json_compact",
+        "y": 0,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "csv_staging",
+        "y": 0,
+        "batches": 0,
+        "prior": true,
+        "forest": false,
+        "rule": false,
+        "union": true
+      },
+      {
+        "slot": 4,
+        "job": "csv_atomic",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "robocopy_copy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "tar_create",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "tar_extract",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "xcopy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "sort",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "makecab",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "expand",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "csv_atomic",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 5,
+        "job": "csv_staging",
+        "y": 0,
+        "batches": 0,
+        "prior": true,
+        "forest": false,
+        "rule": false,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "json_compact",
+        "y": 0,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 5,
+        "job": "utf8_export",
+        "y": 0,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "robocopy_copy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "tar_create",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "tar_extract",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "xcopy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "sort",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "makecab",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "expand",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 6,
+        "job": "utf8_export",
+        "y": 0,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "json_compact",
+        "y": 0,
+        "batches": 1,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "csv_staging",
+        "y": 0,
+        "batches": 0,
+        "prior": true,
+        "forest": false,
+        "rule": false,
+        "union": true
+      },
+      {
+        "slot": 6,
+        "job": "csv_atomic",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "robocopy_copy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "tar_create",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "tar_extract",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "xcopy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "sort",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "makecab",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "expand",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "csv_atomic",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 7,
+        "job": "csv_staging",
+        "y": 0,
+        "batches": 0,
+        "prior": true,
+        "forest": false,
+        "rule": false,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "json_compact",
+        "y": 0,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 7,
+        "job": "utf8_export",
+        "y": 0,
+        "batches": 2,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "robocopy_copy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "tar_create",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "tar_extract",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "xcopy",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "sort",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "makecab",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "expand",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      },
+      {
+        "slot": 8,
+        "job": "utf8_export",
+        "y": 0,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "json_compact",
+        "y": 0,
+        "batches": 3,
+        "prior": true,
+        "forest": true,
+        "rule": true,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "csv_staging",
+        "y": 0,
+        "batches": 0,
+        "prior": true,
+        "forest": false,
+        "rule": false,
+        "union": true
+      },
+      {
+        "slot": 8,
+        "job": "csv_atomic",
+        "y": 0,
+        "batches": 0,
+        "prior": false,
+        "forest": false,
+        "rule": false,
+        "union": false
+      }
+    ]
+  },
+  "reprod": {
+    "extension": {
+      "known": 30,
+      "unknown": [
+        247
+      ],
+      "added": [
+        134
+      ],
+      "missed": [
+        398,
+        154,
+        296,
+        24,
+        113,
+        4,
+        137
+      ],
+      "counts": {
+        "prior": 22,
+        "forest": 22,
+        "rule": 22,
+        "union": 23
+      },
+      "rows": [
+        {
+          "member": 398,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 4,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 154,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 17,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 2200,
+              "batches": 403,
+              "forest_s": 23.8541125,
+              "rule_s": 23.8541125
+            }
+          ]
+        },
+        {
+          "member": 332,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 13743,
+              "batches": 1784,
+              "forest_s": 9.1914442,
+              "rule_s": 9.1914442
+            }
+          ]
+        },
+        {
+          "member": 363,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 5,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 26165,
+              "batches": 3494,
+              "forest_s": 0.7341086,
+              "rule_s": 0.7341086
+            }
+          ]
+        },
+        {
+          "member": 399,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28956,
+              "batches": 3525,
+              "forest_s": 7.6204776,
+              "rule_s": 7.6204776
+            }
+          ]
+        },
+        {
+          "member": 110,
+          "prior": true,
+          "forest": false,
+          "rule": false,
+          "union": true,
+          "instances": [
+            {
+              "paths": 250,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 233,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 16447,
+              "batches": 3450,
+              "forest_s": 99.0198717,
+              "rule_s": 99.0198717
+            }
+          ]
+        },
+        {
+          "member": 244,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28961,
+              "batches": 3511,
+              "forest_s": 11.2215622,
+              "rule_s": 11.2215622
+            }
+          ]
+        },
+        {
+          "member": 348,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28568,
+              "batches": 3216,
+              "forest_s": 1.0930283,
+              "rule_s": 1.0930283
+            }
+          ]
+        },
+        {
+          "member": 39,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 13741,
+              "batches": 1877,
+              "forest_s": 7.4519853,
+              "rule_s": 7.4519853
+            }
+          ]
+        },
+        {
+          "member": 296,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 4,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 277,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 1032,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 700,
+              "batches": 83,
+              "forest_s": 0.289958,
+              "rule_s": 0.289958
+            }
+          ]
+        },
+        {
+          "member": 162,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 29030,
+              "batches": 3472,
+              "forest_s": 6.7725472,
+              "rule_s": 6.7725472
+            }
+          ]
+        },
+        {
+          "member": 309,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 13862,
+              "batches": 2900,
+              "forest_s": 32.5032264,
+              "rule_s": 32.5032264
+            }
+          ]
+        },
+        {
+          "member": 40,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 985,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 696,
+              "batches": 83,
+              "forest_s": 0.5106721,
+              "rule_s": 0.5106721
+            }
+          ]
+        },
+        {
+          "member": 24,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 3,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 247,
+          "prior": null,
+          "forest": null,
+          "rule": null,
+          "union": null,
+          "instances": []
+        },
+        {
+          "member": 324,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28924,
+              "batches": 3616,
+              "forest_s": 6.6696606,
+              "rule_s": 6.6696606
+            }
+          ]
+        },
+        {
+          "member": 113,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 2,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 228,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 29802,
+              "batches": 3334,
+              "forest_s": 1.5961202,
+              "rule_s": 1.5961202
+            }
+          ]
+        },
+        {
+          "member": 21,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28801,
+              "batches": 3382,
+              "forest_s": 10.8962537,
+              "rule_s": 11.077907
+            }
+          ]
+        },
+        {
+          "member": 4,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 118,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 300,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28552,
+              "batches": 3072,
+              "forest_s": 1.0454173,
+              "rule_s": 1.0454173
+            }
+          ]
+        },
+        {
+          "member": 137,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 3,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 134,
+          "prior": false,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 47,
+              "batches": 6,
+              "forest_s": 49.1805489,
+              "rule_s": 49.1805489
+            }
+          ]
+        },
+        {
+          "member": 130,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 13534,
+              "batches": 3095,
+              "forest_s": 1.0199199,
+              "rule_s": 1.0199199
+            }
+          ]
+        },
+        {
+          "member": 271,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 13740,
+              "batches": 3848,
+              "forest_s": 11.3963241,
+              "rule_s": 11.3963241
+            }
+          ]
+        },
+        {
+          "member": 97,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28846,
+              "batches": 3109,
+              "forest_s": 0.7520179,
+              "rule_s": 0.7520179
+            }
+          ]
+        },
+        {
+          "member": 43,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 25111,
+              "batches": 2929,
+              "forest_s": 10.3052035,
+              "rule_s": 10.3052035
+            }
+          ]
+        },
+        {
+          "member": 346,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28763,
+              "batches": 3543,
+              "forest_s": 6.3629984,
+              "rule_s": 6.5117704
+            }
+          ]
+        }
+      ]
+    },
+    "holdout": {
+      "known": 6,
+      "unknown": [],
+      "added": [],
+      "missed": [],
+      "counts": {
+        "prior": 6,
+        "forest": 6,
+        "rule": 6,
+        "union": 6
+      },
+      "rows": [
+        {
+          "member": 353,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28549,
+              "batches": 3232,
+              "forest_s": 1.2083708,
+              "rule_s": 1.2083708
+            }
+          ]
+        },
+        {
+          "member": 405,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 2191,
+              "batches": 418,
+              "forest_s": 12.8602246,
+              "rule_s": 16.1749087
+            }
+          ]
+        },
+        {
+          "member": 140,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 15770,
+              "batches": 3365,
+              "forest_s": 96.6005638,
+              "rule_s": 96.6005638
+            }
+          ]
+        },
+        {
+          "member": 295,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 14543,
+              "batches": 2066,
+              "forest_s": 17.4612253,
+              "rule_s": 17.4612253
+            }
+          ]
+        },
+        {
+          "member": 38,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 13533,
+              "batches": 3106,
+              "forest_s": 2.590473,
+              "rule_s": 2.590473
+            }
+          ]
+        },
+        {
+          "member": 365,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 30098,
+              "batches": 3369,
+              "forest_s": 2.0282782,
+              "rule_s": 2.0282782
+            }
+          ]
+        }
+      ]
+    },
+    "validation": {
+      "known": 12,
+      "unknown": [],
+      "added": [
+        59
+      ],
+      "missed": [
+        47,
+        89,
+        313
+      ],
+      "counts": {
+        "prior": 8,
+        "forest": 9,
+        "rule": 9,
+        "union": 9
+      },
+      "rows": [
+        {
+          "member": 167,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 13533,
+              "batches": 3099,
+              "forest_s": 2.4580281,
+              "rule_s": 2.4580281
+            }
+          ]
+        },
+        {
+          "member": 337,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28440,
+              "batches": 3219,
+              "forest_s": 2.3962602,
+              "rule_s": 2.3962602
+            }
+          ]
+        },
+        {
+          "member": 211,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 13762,
+              "batches": 2936,
+              "forest_s": 24.2665782,
+              "rule_s": 24.621279
+            }
+          ]
+        },
+        {
+          "member": 47,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 3,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 378,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 0,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 13914,
+              "batches": 3102,
+              "forest_s": 53.1289331,
+              "rule_s": 53.1289331
+            }
+          ]
+        },
+        {
+          "member": 294,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 28653,
+              "batches": 3084,
+              "forest_s": 1.0446207,
+              "rule_s": 1.0446207
+            }
+          ]
+        },
+        {
+          "member": 68,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 13740,
+              "batches": 1943,
+              "forest_s": 7.8645633,
+              "rule_s": 7.8645633
+            }
+          ]
+        },
+        {
+          "member": 89,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 4,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 59,
+          "prior": false,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 1618,
+              "batches": 34,
+              "forest_s": 46.938082,
+              "rule_s": 46.938082
+            }
+          ]
+        },
+        {
+          "member": 313,
+          "prior": false,
+          "forest": false,
+          "rule": false,
+          "union": false,
+          "instances": [
+            {
+              "paths": 3,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            }
+          ]
+        },
+        {
+          "member": 230,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 16989,
+              "batches": 1882,
+              "forest_s": 1.3778646,
+              "rule_s": 1.3778646
+            }
+          ]
+        },
+        {
+          "member": 260,
+          "prior": true,
+          "forest": true,
+          "rule": true,
+          "union": true,
+          "instances": [
+            {
+              "paths": 3,
+              "batches": 0,
+              "forest_s": null,
+              "rule_s": null
+            },
+            {
+              "paths": 26414,
+              "batches": 3523,
+              "forest_s": 4.0559648,
+              "rule_s": 4.0559648
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

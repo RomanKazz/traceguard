@@ -241,7 +241,7 @@ footer a{color:var(--green)}
 <div class="table"><table><thead><tr><th>Журнал</th><th>Записей</th><th>Смен имени</th><th>Общих путей</th></tr></thead><tbody id="missed-rows"></tbody></table></div>
 <p class="small">Для подсчёта общих путей берутся и старые, и новые имена за всё время работы. Совпадение имени само по себе ещё не означает, что записи и смена имени произошли в нужном порядке за одну секунду.</p>
 </div>
-<p class="small">Метки взяты из записей запусков вымогателей. Они не показывают, сколько времени заняла бы остановка. Для оценки ложных тревог нужны записи обычных программ.</p>
+<p class="small">Эти результаты получены до проверки <a href="#writes">записи без переименования</a>. Метки взяты из записей запусков вымогателей. Они не показывают, сколько времени заняла бы остановка. Для оценки ложных тревог нужны записи обычных программ.</p>
 </details>
 <details id="pilot"><summary>Пилотная серия из шести журналов</summary>
 <p>Первые шесть журналов выбраны до расчёта решений. В новую серию они не входят. Один журнал может содержать тысячи перекрывающихся окон.</p>
@@ -294,6 +294,17 @@ footer a{color:var(--green)}
 <div class="table"><table><thead><tr><th>Этап проверки</th><th>Потери строк</th><th>Обычные</th></tr></thead><tbody id="review-rows"></tbody></table></div>
 <p class="small">Последняя строка показывает несовпадения с эталоном. Этот способ требует заранее известного результата и не измеряет скорость обнаружения.</p>
 </details>
+<details id="writes"><summary>Запись без переименования · 96 запусков Windows</summary>
+<p>Программа редактировала файлы, сохраняя их имена. В каждой паре одна версия задания сохраняла все идентификаторы строк, другая теряла часть. Отдельный лес оценивал записи по восьми разным путям за секунду. Остановка отключена.</p>
+<div class="row"><label for="write-slot">Сеанс</label><select id="write-slot"><option value="0">Все сеансы</option></select></div>
+<p id="write-result" class="takeaway" aria-live="polite"></p>
+<div class="table"><table><thead><tr><th>Задание</th><th>Найдено</th><th>Вовремя</th><th>Ложных</th></tr></thead><tbody id="write-tasks"></tbody></table></div>
+<p class="small">Вовремя означает до завершения последней записи. В каждой строке «Найдено» и «Вовремя» относятся к запускам с потерями, «Ложных» — к корректным. До добавления этого режима сигналов не было.</p>
+<p>Все ложные тревоги возникли при сохранении короткого списка ключей. Объём уменьшился, хотя все ключи сохранились. При замене идентификаторов на строки той же длины и при пропуске одной строки оба метода промолчали.</p>
+<h3>Повторный анализ REPROD</h3>
+<div class="table"><table><thead><tr><th>Серия</th><th>Было</th><th>Вместе</th><th>Новый сигнал</th></tr></thead><tbody id="write-logs"></tbody></table></div>
+<p class="small">«Вместе» учитывает сигнал любого из детекторов один раз на журнал. Пропуски в этих данных повлияли на разработку. Для независимой оценки нужны новые журналы.</p>
+</details>
 </section>
 <section id="api">
 <p class="kicker">Отдельный опыт · опубликованные трассы</p>
@@ -335,6 +346,25 @@ function displayBurst(){
 data.burst.repeat.saved_per_run.forEach((v,i)=>$('burst-pair').add(new Option('Пара '+(i+1),String(i))));
 $('burst-pair').onchange=displayBurst;
 displayBurst();
+const writeNames=['Табуляция','Порядок строк','Нумерация','Список ключей','Замена текста','Очистка строк'];
+const writeRows=data.writes.live;
+for(const i of [...new Set(writeRows.map(r=>r.slot))]) $('write-slot').add(new Option('Сеанс '+i,String(i)));
+function displayWrites(){
+ const slot=Number($('write-slot').value);
+ const selected=writeRows.filter(r=>!slot || r.slot===slot);
+ const alerts=(rows,y,key)=>rows.filter(r=>r.y===y && r[key]).length;
+ const totals=(y,key)=>frac(alerts(selected,y,key),selected.filter(r=>r.y===y).length);
+ $('write-result').textContent='Лес выявил '+totals(1,'forest')+', ложных тревог — '+totals(0,'forest')+'. Правило по объёму выявило '+totals(1,'rule')+', ложных тревог — '+totals(0,'rule')+'.';
+ $('write-tasks').replaceChildren();
+ data.writes.pairs.forEach((jobs,i)=>{
+  const rows=selected.filter(r=>jobs.includes(r.job));
+  row('write-tasks',[writeNames[i],alerts(rows,1,'forest'),alerts(rows,1,'timely'),alerts(rows,0,'forest')]);
+ });
+}
+$('write-slot').onchange=displayWrites;
+displayWrites();
+data.writes.series.forEach(([n,before,after,added],i)=>row('write-logs',
+ [['Первая','Вторая','Третья'][i],frac(before,n),frac(after,n),added.map(x=>'№ '+x).join(', ')||'—']));
 function displayHeldOut(){
  const series=data.new_logs[$('fresh-series').value], t=series.totals;
  $('fresh-result').textContent='Журналов с известным процессом — '+series.known+' из '+series.records.length+'. Из них с сигналом леса — '+t.original_combined+', с сигналом правила — '+t.rule_combined+'. Без подходящих окон — '+series.no_windows.length+'.';

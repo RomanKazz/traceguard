@@ -199,7 +199,16 @@ def activity_overview():
 def render():
     data = load(RESULT)
     reports = load(exports.RESULTS)
+    writes = load(activity.DATA / "writes_results.json")
     payload = dict(
+        writes=dict(
+            pairs=load(activity.DATA / "writes.json")["pairs"],
+            live=writes["live"]["rows"],
+            series=[
+                [s["known"], s["counts"]["prior"], s["counts"]["union"], s["added"]]
+                for s in writes["reprod"].values()
+            ],
+        ),
         summary=data["summary"],
         sessions=data["sessions"],
         attempts=data["attempts"],

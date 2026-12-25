@@ -12,8 +12,9 @@ if (args.Length == 1 && args[0] == "--self-test") { ScopeFilter.Test(); Activity
 if (args.Length == 2 && args[0] == "--check-model") { ReplayCheck.Run(args[1]); return 0; }
 bool activity = args.Length>0 && args[^1] is "--activity-record" or "--activity-demo";
 bool scoreActivity = activity && args[^1]=="--activity-demo";
-bool recordContext = activity || (args.Length>0 && args[^1] is "--context-record" or "--context-demo");
-bool scoreContext = activity || (recordContext && args[^1]=="--context-demo");
+bool writes = args.Length>0 && args[^1]=="--writes-demo";
+bool recordContext = writes || activity || (args.Length>0 && args[^1] is "--context-record" or "--context-demo");
+bool scoreContext = writes || activity || (recordContext && args[^1]=="--context-demo");
 bool demo = recordContext || (args.Length>0 && args[^1]=="--demo");
 bool local = demo || (args.Length>0 && args[^1]=="--local");
 if (local) args=args[..^1];
@@ -32,7 +33,8 @@ var filter = new ScopeFilter(root);
 Directory.CreateDirectory(output); Directory.CreateDirectory(transport);
 using var detector = local ? new LocalDetector(output,root,Path.Combine(output,"forest.json"),
     recordContext,scoreContext ? Path.Combine(output,"context-model.json") : null,
-    activity,scoreActivity ? Path.Combine(output,"activity-model.json") : null) : null;
+    activity,scoreActivity ? Path.Combine(output,"activity-model.json") : null,
+    writes ? Path.Combine(output,"writes-model.json") : null) : null;
 string acknowledgements = Path.Combine(transport, "predictions");
 Directory.CreateDirectory(acknowledgements);
 using var raw = new StreamWriter(Path.Combine(output, "decoded.jsonl"));
@@ -234,6 +236,7 @@ finally {
         File.WriteAllText(Path.Combine(output, "collector-summary.json"), JsonSerializer.Serialize(new {
             session_name = name, kernel_callbacks = callbacks, exported_events = exported, flush_ms=flushMs, flushes,
             local_forest=detector?.Hash,context_forest=detector?.ContextHash,
+            write_forest=detector?.WriteHash, write_scores=detector?.WriteCount,
             local_scores=detector?.Count, activity_scores=detector?.ActivityCount,
             activity_forest=detector?.ActivityHash, activity_comparison=detector?.ComparisonHash, activity_mixed=detector?.CandidateHash,
             activity_enabled=activity, wakeups, watcher_errors=watcherErrors,

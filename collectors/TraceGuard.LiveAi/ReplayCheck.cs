@@ -47,6 +47,42 @@ static class ReplayCheck {
         CheckRecordedInputs(directory, forest, extended: false);
         CheckRecordedInputs(directory, forest, extended: true);
         ActivityCheck.Run(directory);
+        CheckWrites(directory);
+    }
+
+    static void CheckWrites(string directory) {
+        string Input(string name)=>Path.Combine(directory,"writes_"+name);
+        var model=new StreamingForest(Input("forest.json"),writes:true);
+        using var report=JsonDocument.Parse(File.ReadAllBytes(Input("results.json")));
+        var counts=report.RootElement.GetProperty("live").GetProperty("counts");
+        int processes=0, decisions=0;
+        foreach (var line in File.ReadLines(Input("test.jsonl"))) {
+            using var doc=JsonDocument.Parse(line);
+            var session=doc.RootElement;
+            long frequency=session.GetProperty("frequency").GetInt64();
+            foreach (var job in session.GetProperty("cases").EnumerateObject()) {
+                var history=new List<long[]>();
+                var observer=new WriteBatch();
+                var expected=job.Value.GetProperty("scores");
+                int n=0;
+                foreach (var row in job.Value.GetProperty("events").EnumerateArray()) {
+                    history.Add(row.Deserialize<long[]>()!);
+                    var x=observer.Observe(history,frequency);
+                    if (x==null) continue;
+                    var item=expected[n++];
+                    var score=model.Score(x);
+                    if (item[0].GetInt32()!=history.Count-1 || Math.Abs(score-item[1].GetDouble())>=1e-12
+                        || item[2].GetBoolean()!=(score>=model.Threshold))
+                        throw new InvalidDataException("Write replay mismatch");
+                }
+                if (n!=expected.GetArrayLength()) throw new InvalidDataException("Missing write decisions");
+                decisions+=n;
+                processes++;
+            }
+        }
+        if (counts.GetProperty("batches").GetInt32()!=decisions || counts.GetProperty("total").GetInt32()!=processes)
+            throw new InvalidDataException("Incomplete write trial");
+        Console.WriteLine(JsonSerializer.Serialize(new {data="writes",processes,decisions}));
     }
 
     static void CheckContext(string directory, string modelName, string data, string resultFile) {

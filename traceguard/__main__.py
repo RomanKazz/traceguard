@@ -45,6 +45,8 @@ def main(argv=None) -> int:
             reprod_extension.extra_check(reprod_extension.check())
             from .activity.__main__ import check as activity_check
             activity_check(retrain=args.refit, strict=args.exact)
+            from .context.write_study import check as write_check
+            write_check(refit=args.refit, exact=args.exact)
         except (ValueError, KeyError, TypeError, IndexError, OSError, ImportError) as exc:
             print("Ошибка проверки. " + str(exc), file=sys.stderr)
             return 1
